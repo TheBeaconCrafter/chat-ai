@@ -5,12 +5,128 @@
 </p>
 
 <h3 align="center">
-A Seamless Slurm-Native Solution for HPC-Based Services
+Chat AI, calmer: a fork of the Academic Cloud Chat AI web interface
 </h3>
 
 <p align="center">
-<a href="https://docs.ai.gwdg.de/user/ai-services/chat-ai/index.html"><b>Documentation</b></a> | <a href="https://doi.org/10.1007/s11227-026-08508-3"><b>Paper</b></a>
+<a href="#what-this-fork-changes"><b>What changed</b></a> | <a href="#before-and-after"><b>Before and after</b></a> | <a href="#quick-installation-guide"><b>Install</b></a> | <a href="https://github.com/gwdg/chat-ai"><b>Upstream</b></a>
 </p>
+
+<p align="center">
+<img alt="The redesigned chat view" src="assets/readme/after-chat.png" width="100%">
+</p>
+
+This is a fork of [gwdg/chat-ai](https://github.com/gwdg/chat-ai), the web interface behind
+[Chat AI](https://chat-ai.academiccloud.de) on Academic Cloud. It fixes almost everything that bugged
+me about using it every day: the loud colours, the crowded sidebar, the banners and nags in every chat,
+the settings you could not find, and a handful of things that were simply broken. It is a drop-in
+replacement. It talks to the same SAIA gateway, keeps all chats in the browser as before, reads the
+same `secrets/front.json`, and migrates an existing profile without losing anything.
+
+The rest of this README after the comparison is the upstream documentation, which still applies
+unchanged.
+
+## What this fork changes
+
+### Look and feel
+
+- **A calmer theme.** A quieter dark palette, a much softer light mode, Inter as the UI font, and
+  one consistent set of planes (page and sidebar behind, cards in front).
+- **Scrollbars that look like scrollbars.** One thin, rounded scrollbar everywhere, replacing the
+  classic Windows bar with arrow buttons in the sidebar, modals and popovers.
+- **No banners in the chat.** The hallucination banner above every chat is now one quiet line in the
+  bottom bar. Imprint, privacy, terms and docs moved into a Help menu in the header.
+- **Quiet notices by default.** The web-search and fork disclaimers that only ask you to click
+  "OK" are skipped, and you can switch them back on in Settings. Decisions that matter, such as MCP
+  per-call confirmations and shared-link imports, still ask.
+- **Calmer dialogs.** A dimmed overlay, neutral titles, ghost-style footers and sentence-case labels.
+  Green is reserved for the "your data is safe" lock.
+- **No more blue buttons.** Code block, scroll-to-bottom and undo buttons use the same neutral
+  style as the rest of the app.
+
+### Sidebar
+
+- **Flat and aligned.** Every row, heading and icon shares one left edge. Pinned chats get a real
+  pin instead of a dash. Topics, chats and workspaces line up with each other.
+- **Full height.** The usage card and the user card sit at the very bottom of the window, whether
+  the sidebar is open or collapsed.
+- **An icon rail when collapsed**, with New chat, Search, Ask Chatty, Workspaces, Persona and your
+  profile, instead of a column of mixed controls.
+- **Search chats dialog** (Ctrl/Cmd+K). It searches titles and message text, is fully keyboard
+  navigable, and opens the chat at the matching message. Optional semantic search adds a "Related"
+  section.
+- **No more "Untitled Chat" clutter.** A chat only exists once its first message is sent. Until
+  then New chat stays highlighted, the empty chat is not listed anywhere, and pressing New chat
+  again keeps it instead of creating another one. Leftover empty drafts are cleaned up on their own.
+- Advanced sections (Agents, MCP servers) only appear in advanced mode.
+
+### Chat
+
+- **One composer card.** It has a fixed size with no resize handle, all controls in one toolbar,
+  and a model pill that opens a searchable model picker with family marks, load, the
+  external-data triangle and the E2EE lock.
+- **Answer versions.** Regenerating keeps the previous answers (`< 1/3 >`), and you can regenerate
+  once with another model.
+- **Continue**, for answers cut off at the length limit.
+- **Usage in the chat title**: tokens, cost and how much of the context window is used. A long chat
+  suggests summarising into a new one.
+- **Sources** are listed under web-search answers.
+- **Calmer tool-call cards.** Each card shows an icon, the tool, the file and the folder, plus a
+  clear running, done or failed state. Input and output are on expand.
+- **Code blocks show while the answer is still streaming.** Switching from rendered HTML back to
+  code opens the code expanded, and rendered HTML no longer sits on a pink background.
+- **A persona chip** under the chat title, instead of a large banner card.
+- **Keyboard shortcuts** with a help sheet (Ctrl/Cmd+/).
+- **Dictation into the text box** for every model without native audio input.
+- **Audio and video attachments** get Transcribe, Transcribe with speakers, Translate to English,
+  and SRT/VTT subtitles.
+
+### Settings
+
+- **Settings search.** Type to find a setting across all tabs and jump straight to it.
+- **Cleaner layouts.** Settings are grouped into labelled sections with consistent rows.
+- **Simpler chat settings popover.** Memories, reasoning and the system prompt are on top, and the
+  rest sits behind "More settings". It no longer slides under the header.
+- **A Usage tab that shows your usage.** Personal and organisation budgets for external and
+  internal models, plus the gateway's request limits (per 10 s, hour and day). It used to say "No
+  usage limits are recorded for this account".
+
+### Reliability
+
+- **Readable rate-limit errors.** A 429 says which limit was hit and when it resets, for example
+  "Your organisation's daily limit is reached. It resets in 4 h."
+- **Cold starts are waited out.** A 503 "Model Not Loaded" is retried for up to two minutes with a
+  "starting on the cluster" notice, instead of failing.
+- **Unavailable models are greyed out** in the model picker.
+- **It works without OPFS.** Chats still send on plain-http LAN deployments, using in-memory storage.
+- **MCP server discovery** finds the GWDG [chat-ai-tools](https://github.com/gwdg/chat-ai-tools)
+  servers and offers them as presets.
+- **Rendering on by default.** Mermaid, charts, Typst, LaTeX and HTML blocks render without
+  toggling anything first. The heavy WASM renderers still ask once before they download.
+
+## Before and after
+
+All screenshots use the same dummy chats. The left column is upstream `main`; the right column is
+this fork.
+
+| | Before (upstream) | After (this fork) |
+| --- | --- | --- |
+| **Chat** | <img src="assets/readme/before-chat.png" alt="Upstream chat view" width="420"> | <img src="assets/readme/after-chat.png" alt="Redesigned chat view" width="420"> |
+| **Collapsed sidebar** | <img src="assets/readme/before-rail.png" alt="Upstream collapsed sidebar" width="420"> | <img src="assets/readme/after-rail.png" alt="Icon rail" width="420"> |
+| **Light mode** | <img src="assets/readme/before-light.png" alt="Upstream light mode" width="420"> | <img src="assets/readme/after-light.png" alt="Softer light mode" width="420"> |
+| **Usage settings** | <img src="assets/readme/before-usage.png" alt="Upstream usage tab, empty" width="420"> | <img src="assets/readme/after-usage.png" alt="Usage tab with budgets and request limits" width="420"> |
+
+The settings search is new, so there is nothing upstream to compare it with:
+
+<p align="center">
+<img alt="Settings search finding a setting across tabs" src="assets/readme/after-settings-search.png" width="70%">
+</p>
+
+## About the upstream project
+
+Upstream: [Documentation](https://docs.ai.gwdg.de/user/ai-services/chat-ai/index.html) |
+[Paper](https://doi.org/10.1007/s11227-026-08508-3) |
+[Repository](https://github.com/gwdg/chat-ai)
 
 This repository contains the stand-alone web interface of Chat AI. The implementation of the remaining components of the complete architecture can be found in two other repos:
 - Server components, incl. the OpenAI-compatible API gateway (SAIA): https://github.com/gwdg/saia-hub 
@@ -22,9 +138,6 @@ This repository contains the stand-alone web interface of Chat AI. The implement
 
 Together these repos provide the entire underyling mechanism for Chat AI, which can be generalized as a slurm-native HPC web service.
 
-<p align="center">
-<img alt="Web Interface" src="assets/example.jpg" width="100%">
-</p>
 
 ## Quick Installation Guide
 
