@@ -112,6 +112,7 @@ this fork.
 | | Before (upstream) | After (this fork) |
 | --- | --- | --- |
 | **Chat** | <img src="assets/readme/before-chat.png" alt="Upstream chat view" width="420"> | <img src="assets/readme/after-chat.png" alt="Redesigned chat view" width="420"> |
+| **Model picker** | <img src="assets/readme/before-models.png" alt="Upstream model selector" width="420"> | <img src="assets/readme/after-models.png" alt="Searchable model picker with family marks and load" width="420"> |
 | **Collapsed sidebar** | <img src="assets/readme/before-rail.png" alt="Upstream collapsed sidebar" width="420"> | <img src="assets/readme/after-rail.png" alt="Icon rail" width="420"> |
 | **Light mode** | <img src="assets/readme/before-light.png" alt="Upstream light mode" width="420"> | <img src="assets/readme/after-light.png" alt="Softer light mode" width="420"> |
 | **Usage settings** | <img src="assets/readme/before-usage.png" alt="Upstream usage tab, empty" width="420"> | <img src="assets/readme/after-usage.png" alt="Usage tab with budgets and request limits" width="420"> |
