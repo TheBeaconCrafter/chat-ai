@@ -174,7 +174,7 @@ export default function GitRemoteModal({
         ) : (
           <>
             <label className="flex flex-col gap-1">
-              <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-base-content/55">
+              <span className="flex items-center gap-1 text-xs font-medium text-base-content/50">
                 <Link size={11} />
                 {t("workspace.git.remote_url")}
               </span>
@@ -197,7 +197,7 @@ export default function GitRemoteModal({
             </label>
 
             <div className="rounded-lg border border-base-300 p-2">
-              <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-base-content/55">
+              <p className="mb-1.5 text-xs font-medium text-base-content/50">
                 {t("workspace.git.credentials_this_session")}
               </p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">

@@ -108,7 +108,7 @@ const SessionRow = ({
             <>
               {workspaces.length > 0 && (
                 <>
-                  <div className="px-2 pb-0.5 pt-1 text-[10px] font-semibold uppercase tracking-wide text-base-content/45">
+                  <div className="px-2 pb-0.5 pt-1 text-xs font-medium text-base-content/50">
                     {t("agents.attach_to_workspace")}
                   </div>
                   {workspaces.map((workspace) => {
@@ -271,7 +271,7 @@ export default function AgentSessionList({
     >
       {showHeader && (
         <div className="mb-1 flex items-center justify-between px-1">
-          <span className="flex min-w-0 items-center gap-1 truncate text-[10px] font-semibold uppercase tracking-wide text-base-content/45">
+          <span className="flex min-w-0 items-center gap-1 truncate text-xs font-medium text-base-content/50">
             <span className="truncate">
               {t("agents.sessions")}
               {tree?.all?.length ? ` (${tree.all.length})` : ""}

@@ -139,7 +139,7 @@ export default function MigrateDataModal({
                 </button>
 
                 <button
-                  className="btn btn-ghost text-accent dark:text-primary md:w-fit w-full min-w-[150px] select-none"
+                  className="btn btn-ghost md:w-fit w-full min-w-[150px] select-none"
                   onClick={() => setBackupComplete(true)}
                 >
                   <Trans i18nKey="common.skip_backup" />
@@ -149,7 +149,7 @@ export default function MigrateDataModal({
             {backupComplete && (
               <button
                 onClick={handleMigrate}
-                className="btn btn-success w-full md:w-auto min-w-[150px] select-none"
+                className="btn btn-accent w-full md:w-auto min-w-[150px] select-none"
               >
                 <Trans i18nKey="common.upgrade_chat_ai" />
               </button>

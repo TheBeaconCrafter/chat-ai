@@ -232,7 +232,7 @@ export default function AgentWorkspaceButton({
 
           {enabled && (
             <div className="mt-2 border-t border-base-300 pt-2">
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-base-content/50">
+              <p className="text-xs font-medium text-base-content/50">
                 {t("agents.bridge.options")}
               </p>
               <div className="mt-1.5 flex flex-col gap-1 text-[11px]">
@@ -265,7 +265,7 @@ export default function AgentWorkspaceButton({
               entirely (config/brandPolicy.js); the whole section is then absent. */}
           {isBrandExternalAllowed("mcp") && (
           <div className="mt-2 border-t border-base-300 pt-2">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-base-content/50">
+            <p className="text-xs font-medium text-base-content/50">
               {t("agents.bridge.mcp_servers")}
             </p>
             <p className="mt-0.5 text-[10px] leading-snug text-base-content/50">
@@ -409,7 +409,7 @@ export default function AgentWorkspaceButton({
           )}
 
           <div className="mt-3 flex items-center justify-between gap-2 border-t border-base-300 pt-2">
-            <span className="text-[10px] font-semibold uppercase tracking-wide text-base-content/50">
+            <span className="text-xs font-medium text-base-content/50">
               {t("agents.workspaces")}
             </span>
             <span className="text-[10px] text-base-content/50">

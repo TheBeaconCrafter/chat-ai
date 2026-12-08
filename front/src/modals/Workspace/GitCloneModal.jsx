@@ -93,7 +93,7 @@ export default function GitCloneModal({
         <GitFolderLine path={displayPath} />
 
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-base-content/55">
+          <span className="text-xs font-medium text-base-content/50">
             {t("workspace.git.repository_url")}
           </span>
           <input
@@ -129,7 +129,7 @@ export default function GitCloneModal({
         </div>
 
         <div className="rounded-lg border border-base-300 p-2">
-          <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-base-content/55">
+          <p className="mb-1.5 text-xs font-medium text-base-content/50">
             {t("workspace.git.credentials_optional")}
           </p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">

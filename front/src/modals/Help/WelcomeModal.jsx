@@ -38,13 +38,13 @@ export default function WelcomeModal({ isOpen, onClose, onRunTour }) {
         <div className="flex flex-col md:flex-row gap-2 justify-center w-full">
             <button
                 onClick={() => { onRunTour(); onClose(); }}
-                className="btn btn-success btn-lg shadow-lg w-full md:w-auto min-w-[150px] select-none"
+                className="btn btn-accent btn-lg w-full md:w-auto min-w-[150px] select-none"
             >
                 <Trans i18nKey="tour.start_tour" />
             </button>
             {/* Skip Tour Button */}
             <button
-                className="btn btn-ghost text-accent dark:text-primary md:w-fit w-full min-w-[150px] select-none"
+                className="btn btn-ghost md:w-fit w-full min-w-[150px] select-none"
                 onClick={handleSkipTour}
             >
                 <Trans i18nKey="tour.skip_tour" />

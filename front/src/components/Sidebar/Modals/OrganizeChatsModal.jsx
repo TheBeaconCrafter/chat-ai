@@ -552,7 +552,7 @@ export default function OrganizeChatsModal({
                 <>
           {aiAssessment && (
             <section>
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-base-content/70">
+              <h3 className="mb-2 text-xs font-medium text-base-content/50">
                 {t("sorter.assessment_title")}
               </h3>
               <p className="whitespace-pre-line rounded-xl border border-base-300 bg-base-200 px-3 py-2 text-xs leading-relaxed text-base-content">
@@ -562,7 +562,7 @@ export default function OrganizeChatsModal({
           )}
           <section>
             <div className="mb-2 flex items-center justify-between gap-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-base-content/70">
+              <h3 className="text-xs font-medium text-base-content/50">
                 {t("sorter.preview_title")}
               </h3>
               {proposal.moves.length > 0 && (
@@ -693,7 +693,7 @@ export default function OrganizeChatsModal({
 
                       {stylePickerTopicKey === topic.key && (
                         <div className="mb-2 ml-1 rounded-xl border border-base-300 p-2">
-                          <div className="mb-1 text-[10px] font-medium uppercase tracking-wide text-base-content/70">
+                          <div className="mb-1 text-xs font-medium text-base-content/50">
                             {t("folders.choose_color")}
                           </div>
                           <div className="flex flex-wrap gap-1.5">
@@ -722,7 +722,7 @@ export default function OrganizeChatsModal({
                               />
                             ))}
                           </div>
-                          <div className="mb-1 mt-2 text-[10px] font-medium uppercase tracking-wide text-base-content/70">
+                          <div className="mb-1 mt-2 text-xs font-medium text-base-content/50">
                             {t("folders.choose_icon")}
                           </div>
                           <div className="grid grid-cols-7 gap-1">
@@ -842,7 +842,7 @@ export default function OrganizeChatsModal({
 
           <section>
             <div className="mb-2 flex items-center justify-between gap-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-base-content/70">
+              <h3 className="text-xs font-medium text-base-content/50">
                 {t("sorter.deletions_title")}
               </h3>
               {proposal.deletions.length > 0 && (

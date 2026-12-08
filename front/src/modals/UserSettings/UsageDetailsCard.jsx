@@ -264,7 +264,7 @@ export default function UsageDetailsCard({
               {groups.map((group) => (
                 <span
                   key={group.key}
-                  className="min-w-0 truncate text-[10px] font-semibold uppercase tracking-wide text-base-content/70"
+                  className="min-w-0 truncate text-xs font-medium text-base-content/50"
                   title={group.label ?? undefined}
                 >
                   {group.label}
@@ -274,7 +274,7 @@ export default function UsageDetailsCard({
             {tableSections.map((section) => (
               <div key={section.key} className="mt-2">
                 <p
-                  className="truncate text-[10px] font-semibold uppercase tracking-wide text-base-content/50"
+                  className="truncate text-xs font-medium text-base-content/50"
                   title={section.title}
                 >
                   {section.title}
@@ -312,7 +312,7 @@ export default function UsageDetailsCard({
               <div key={group.key} className="min-w-0">
                 {group.label && (
                   <p
-                    className="mb-1.5 truncate text-[10px] font-semibold uppercase tracking-wide text-base-content/70"
+                    className="mb-1.5 truncate text-xs font-medium text-base-content/50"
                     title={group.label}
                   >
                     {group.label}
@@ -322,7 +322,7 @@ export default function UsageDetailsCard({
                   {group.sections.map((section) => (
                     <div key={section.key} className="min-w-0">
                       <p
-                        className="mb-1 truncate text-[10px] font-semibold uppercase tracking-wide text-base-content/50"
+                        className="mb-1 truncate text-xs font-medium text-base-content/50"
                         title={section.title}
                       >
                         {section.title}

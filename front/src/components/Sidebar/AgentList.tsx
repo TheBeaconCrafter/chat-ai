@@ -817,7 +817,7 @@ export default function AgentList({
                   })}
                   {unassigned.size > 0 && (
                     <div>
-                      <div className="flex items-center gap-1 px-1 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-base-content/45">
+                      <div className="flex items-center gap-1 px-1 py-0.5 text-xs font-medium text-base-content/50">
                         <button
                           type="button"
                           onClick={() => dispatch(toggleTopic(unassignedKey))}

@@ -125,7 +125,7 @@ export default function FeedbackHistoryModal({ isOpen, onClose }) {
 
         {!loading && !error && items.length > 0 && (
           <>
-            <p className="text-xs font-medium uppercase tracking-wide text-base-content/60">
+            <p className="text-xs font-medium text-base-content/50">
               {t("user_settings.profile.feedback.count", {
                 count: items.length,
               })}

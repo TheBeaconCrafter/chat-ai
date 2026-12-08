@@ -181,7 +181,7 @@ export default function AgentAssistantParts({
                 )}
                 {detail.input !== undefined && (
                   <div>
-                    <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-base-content/45">
+                    <p className="mb-1 text-xs font-medium text-base-content/50">
                       {t("agents.tool_input")}
                     </p>
                     <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded bg-base-200 p-2 font-mono text-[11px]">
@@ -191,7 +191,7 @@ export default function AgentAssistantParts({
                 )}
                 {detail.output !== undefined && (
                   <div>
-                    <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-base-content/45">
+                    <p className="mb-1 text-xs font-medium text-base-content/50">
                       {t("agents.tool_output")}
                     </p>
                     <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-words rounded bg-base-200 p-2 font-mono text-[11px]">

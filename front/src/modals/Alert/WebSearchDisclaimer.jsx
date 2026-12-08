@@ -26,7 +26,7 @@ export default function WebSearchDisclaimer({ isOpen, onClose, onAgree }) {
             <Trans i18nKey="common.understand" />
           </button>
           <button
-            className="btn btn-ghost text-primary dark:text-accent md:w-fit w-full min-w-[150px] select-none"
+            className="btn btn-ghost md:w-fit w-full min-w-[150px] select-none"
             onClick={onClose}
           >
             <Trans i18nKey="common.cancel" />

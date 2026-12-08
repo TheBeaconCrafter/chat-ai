@@ -315,7 +315,7 @@ export default function AttachAgentSessionModal({
               <div className="max-h-72 space-y-2 overflow-y-auto">
                 {pickerGroups.map(({ agent: target, tree: targetTree, rows: items }) => (
                   <section key={target.id} data-guide="attach-session-agent">
-                    <div className="flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-base-content/60">
+                    <div className="flex items-center gap-1 px-2 py-0.5 text-xs font-medium text-base-content/50">
                       <Bot size={11} className="shrink-0" />
                       <span className="min-w-0 flex-1 truncate">
                         {target.name || target.id}

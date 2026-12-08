@@ -122,7 +122,7 @@ export default function ImportSettingsDisclaimerModal({
             <Trans i18nKey="common.disallow" />
           </button>
           <button
-            className="btn btn-ghost text-primary dark:text-accent md:w-fit w-full min-w-[150px] select-none"
+            className="btn btn-ghost md:w-fit w-full min-w-[150px] select-none"
             onClick={handleCancel}
           >
             <Trans i18nKey="common.cancel" />

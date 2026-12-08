@@ -121,7 +121,7 @@ export default function UseCaseCatalog({ open: controlledOpen, onOpenChange }) {
 
             {grouped.map((group) => (
               <div key={group.category} className="mb-2 last:mb-0">
-                <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-base-content/60">
+                <p className="px-2 py-1 text-xs font-medium text-base-content/50">
                   {t(`use_cases.categories.${group.category}`)}
                 </p>
 

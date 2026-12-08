@@ -177,7 +177,7 @@ export default function WorkspaceAgentPanel({
     >
       {framed && (
         <div className="flex items-center justify-between px-1 py-0.5">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-base-content/45">
+          <span className="text-xs font-medium text-base-content/50">
             {t("workspace.agent.title")}
           </span>
         </div>
@@ -213,7 +213,7 @@ export default function WorkspaceAgentPanel({
       {pickerKind && (
         <div className="mt-1.5 border-t border-base-300 pt-1.5">
           <div className="flex items-center justify-between px-1 pb-1">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-base-content/45">
+            <span className="text-xs font-medium text-base-content/50">
               {t("workspace.agent.choose_existing")}
             </span>
             <button

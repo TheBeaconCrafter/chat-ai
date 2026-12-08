@@ -177,7 +177,7 @@ export default function GitChangesModal({
               className="rounded-lg border border-base-300"
             >
               <header className="flex items-center gap-1.5 border-b border-base-300 px-2 py-1.5">
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-base-content/60">
+                <span className="text-xs font-medium text-base-content/50">
                   {t("workspace.git.staged_section", { count: staged.length })}
                 </span>
                 {staged.length > 0 && (
@@ -230,7 +230,7 @@ export default function GitChangesModal({
               className="rounded-lg border border-base-300"
             >
               <header className="flex items-center gap-1.5 border-b border-base-300 px-2 py-1.5">
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-base-content/60">
+                <span className="text-xs font-medium text-base-content/50">
                   {t("workspace.git.unstaged_section", {
                     count: unstaged.length,
                   })}
@@ -320,7 +320,7 @@ export default function GitChangesModal({
           className="flex flex-col gap-2 rounded-lg border border-base-300 p-2"
         >
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] font-semibold uppercase tracking-wide text-base-content/55">
+            <span className="text-xs font-medium text-base-content/50">
               {t("workspace.git.commit_message")}
             </span>
             <textarea

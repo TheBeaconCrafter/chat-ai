@@ -95,7 +95,7 @@ export default function ShareSettingsModal({
         </div>
         {/* Share settings button */}
         <button
-          className="btn btn-success md:w-fit w-full min-w-[150px] select-none"
+          className="btn btn-accent md:w-fit w-full min-w-[150px] select-none"
           onClick={() => handleShareSettings(shareArcana, shareMcpServers)}
         >
           <Trans i18nKey="common.share" />

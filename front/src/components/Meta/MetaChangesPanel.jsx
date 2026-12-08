@@ -242,7 +242,7 @@ export default function MetaChangesPanel({
           <ChevronLeft size={16} />
         </button>
         <span
-          className="mt-3 text-[10px] font-semibold uppercase tracking-wider text-base-content/45"
+          className="mt-3 text-xs font-medium text-base-content/50"
           style={{ writingMode: "vertical-rl" }}
         >
           {activeContentTab ? activeContentTab.label : changesTitle}
