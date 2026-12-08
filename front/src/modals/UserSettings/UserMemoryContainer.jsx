@@ -70,7 +70,7 @@ export default function UserMemoryContainer({ localState }) {
     <section className="flex flex-col gap-4">
       <div>
         <div className="flex items-center gap-2">
-          <Brain className="h-4 w-4 text-accent" aria-hidden="true" />
+          <Brain className="h-4 w-4 text-base-content/50" aria-hidden="true" />
           <h3 className="text-sm font-medium text-base-content">
             {t("user_settings.memory.title")}
           </h3>

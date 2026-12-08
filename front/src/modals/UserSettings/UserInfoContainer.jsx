@@ -24,7 +24,7 @@ export default function UserInfoContainer({ userData }) {
       <section className="flex flex-col gap-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent/10 text-sm font-semibold text-accent">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-base-300 text-sm font-semibold text-base-content/80">
               {initials || "?"}
             </div>
             <div className="min-w-0">

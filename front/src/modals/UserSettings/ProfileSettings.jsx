@@ -172,7 +172,7 @@ export default function ProfileSettings({
             data-guide="profile-feedback-history"
           >
             <h3 className="flex items-center gap-2 text-sm font-medium text-base-content">
-              <MessageSquareWarning className="h-4 w-4 text-accent" />
+              <MessageSquareWarning className="h-4 w-4 text-base-content/50" />
               {t("user_settings.profile.feedback.label")}
             </h3>
             <p className="mt-1 text-xs text-base-content/70">
@@ -229,7 +229,7 @@ export default function ProfileSettings({
               onClick={() => setActiveSection(section.id)}
               className={`flex min-h-9 flex-1 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 sm:flex-none sm:justify-start ${
                 selected
-                  ? "bg-base-100 text-accent shadow-sm"
+                  ? "bg-base-100 text-base-content shadow-sm"
                   : "text-base-content/70 hover:bg-base-100/70 hover:text-base-content"
               }`}
             >

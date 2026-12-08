@@ -54,7 +54,7 @@ export default function DefaultModelSelector({ modelsData }) {
       <div
         role="group"
         aria-label={t("user_settings.default_model.list_label")}
-        className="max-h-52 overflow-y-auto rounded-lg border border-base-300"
+        className="overflow-hidden rounded-xl border border-base-300 [&>[data-guide=model-picker]]:max-h-80"
       >
         <ModelSelectorWrapper
           modelsData={modelsData}
@@ -64,6 +64,7 @@ export default function DefaultModelSelector({ modelsData }) {
           onChange={handleChange}
           inHeader={false}
           listOnly
+          compact
         />
       </div>
     </section>

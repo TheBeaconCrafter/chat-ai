@@ -215,7 +215,7 @@ export default function AddAgentModal({
                       setError("");
                     }}
                     className={`tab h-auto min-w-0 whitespace-normal px-2 py-2 text-center text-xs font-medium leading-tight ${
-                      selected ? "tab-active text-accent!" : ""
+                      selected ? "tab-active" : ""
                     }`}
                   >
                     {t(`agents.mode_${option}`)}

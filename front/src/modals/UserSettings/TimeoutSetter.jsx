@@ -27,7 +27,7 @@ export default function TimeoutSetter() {
     <section className="flex flex-col gap-3">
       <div>
         <div className="flex items-center gap-2">
-          <Clock3 className="h-4 w-4 text-accent" aria-hidden="true" />
+          <Clock3 className="h-4 w-4 text-base-content/50" aria-hidden="true" />
           <h3 className="text-sm font-medium text-base-content">
             {t("user_settings.timeout.title")}
           </h3>

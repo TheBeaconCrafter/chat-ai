@@ -709,7 +709,7 @@ export default function EncryptionSettings({ modelsData }) {
 
       <section className="flex flex-col gap-3" data-guide="e2ee-add">
         <div className="flex items-center gap-2">
-          <Upload className="h-4 w-4 text-accent" aria-hidden="true" />
+          <Upload className="h-4 w-4 text-base-content/50" aria-hidden="true" />
           <h3 className="text-sm font-medium text-base-content">
             {t("e2ee.add_keys_title")}
           </h3>
@@ -731,7 +731,7 @@ export default function EncryptionSettings({ modelsData }) {
                 setMode(value);
                 setError("");
               }}
-              className={`tab min-w-0 text-xs font-medium ${mode === value ? "tab-active text-accent!" : ""}`}
+              className={`tab min-w-0 text-xs font-medium ${mode === value ? "tab-active" : ""}`}
             >
               <span className="block truncate">
                 {t(`e2ee.modes.${value}`)}
@@ -980,7 +980,7 @@ export default function EncryptionSettings({ modelsData }) {
       <section className="flex flex-col gap-3" data-guide="e2ee-models">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Lock className="h-4 w-4 text-accent" aria-hidden="true" />
+            <Lock className="h-4 w-4 text-base-content/50" aria-hidden="true" />
             <h3 className="text-sm font-medium text-base-content">
               {t("e2ee.models_title")}
             </h3>
@@ -1059,7 +1059,7 @@ export default function EncryptionSettings({ modelsData }) {
       <section className="flex flex-col gap-3" data-guide="e2ee-keys">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <KeyRound className="h-4 w-4 text-accent" aria-hidden="true" />
+            <KeyRound className="h-4 w-4 text-base-content/50" aria-hidden="true" />
             <h3 className="text-sm font-medium text-base-content">
               {t("e2ee.keys_title")}
             </h3>

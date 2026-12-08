@@ -127,7 +127,7 @@ export function MemoryPreference() {
               "user_settings.chat_preferences.memory.help_label",
             )}
             title={t("user_settings.chat_preferences.memory.help_label")}
-            className="btn btn-ghost btn-xs btn-square text-accent"
+            className="btn btn-ghost btn-xs btn-square text-base-content/40 hover:text-base-content/70"
           >
             <HelpCircle className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -150,7 +150,7 @@ export function MemoryPreference() {
               type="button"
               aria-pressed={selected}
               onClick={() => dispatch(setMemoryMode(option.value))}
-              className={`tab min-w-0 text-xs font-medium ${selected ? "tab-active text-accent!" : ""}`}
+              className={`tab min-w-0 text-xs font-medium ${selected ? "tab-active" : ""}`}
             >
               <span className="block truncate">
                 {t(
@@ -373,7 +373,7 @@ function SegmentedPreference({ label, description, options, value, onChange }) {
               type="button"
               aria-pressed={selected}
               onClick={() => onChange(option.value)}
-              className={`tab text-xs font-medium ${selected ? "tab-active text-accent!" : ""}`}
+              className={`tab text-xs font-medium ${selected ? "tab-active" : ""}`}
             >
               {option.label}
             </button>

@@ -280,8 +280,8 @@ export default function UserSettingsModal({
                 data-guide={`settings-tab-${tab.id}`}
                 className={`flex min-h-10 min-w-max items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 md:w-full ${
                   selected
-                    ? "bg-base-100 text-accent shadow-sm"
-                    : "text-base-content/70 hover:bg-base-100/70 hover:text-base-content"
+                    ? "bg-base-300/70 text-base-content"
+                    : "text-base-content/70 hover:bg-base-300/40 hover:text-base-content"
                 } ${
                   selected && highlightActiveTab
                     ? "ring-2 ring-accent ring-offset-2 ring-offset-base-200"

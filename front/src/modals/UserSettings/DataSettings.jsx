@@ -142,7 +142,7 @@ export default function DataSettings({ userData, initialSection = null }) {
               onClick={() => setActiveSection(section.id)}
               className={`flex min-h-9 flex-1 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 sm:flex-none sm:justify-start ${
                 selected
-                  ? "bg-base-100 text-accent shadow-sm"
+                  ? "bg-base-100 text-base-content shadow-sm"
                   : "text-base-content/70 hover:bg-base-100/70 hover:text-base-content"
               }`}
             >
