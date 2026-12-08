@@ -31,7 +31,7 @@ let persistRequested = false;
 function requestPersistence() {
   if (persistRequested) return;
   persistRequested = true;
-  navigator.storage.persist?.().catch(() => {});
+  navigator.storage?.persist?.().catch(() => {});
 }
 
 /** Bytes stored in this conversation's browser (OPFS) workspace. */

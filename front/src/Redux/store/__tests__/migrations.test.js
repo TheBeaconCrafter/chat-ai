@@ -7,7 +7,7 @@ import { migrations } from "../migrations";
  * in place therefore has to return the state as well, or an upgrade resets
  * every persisted setting to its default.
  */
-const migrateFrom = (state, inboundVersion, currentVersion = 12) =>
+const migrateFrom = (state, inboundVersion, currentVersion = 13) =>
   Object.keys(migrations)
     .map(Number)
     .filter((version) => version > inboundVersion && version <= currentVersion)
@@ -130,5 +130,18 @@ describe("redux migration 12", () => {
       html_render_mode: "render",
       timeout: 300000,
     });
+  });
+});
+
+describe("redux migration 13", () => {
+  it("moves a profile from Off to Learn and keeps Recall", () => {
+    expect(
+      migrateFrom({ user_settings: { memory_mode: 0 } }, 12).user_settings
+        .memory_mode,
+    ).toBe(2);
+    expect(
+      migrateFrom({ user_settings: { memory_mode: 1 } }, 12).user_settings
+        .memory_mode,
+    ).toBe(1);
   });
 });

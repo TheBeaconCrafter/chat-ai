@@ -5,6 +5,8 @@
 //
 // The tree used to be `conversations/<id>`. The first access moves it, so existing chats keep
 // their files without a migration step that has to run at startup.
+import { storageRoot } from "./memoryDirectory";
+
 const CHATS_DIR = "chats";
 const LEGACY_CHATS_DIR = "conversations";
 
@@ -21,7 +23,9 @@ export const chatStorageSourceId = (
 export const chatStorageMountPath = (conversationId: string) =>
   `/chats/${conversationId}`;
 
-const opfsRoot = () => navigator.storage.getDirectory();
+// Falls back to an in-memory tree where OPFS is missing (plain http on a LAN IP,
+// older browsers), so a chat still works; see workspace/memoryDirectory.ts.
+const opfsRoot = () => storageRoot();
 
 const findDir = async (
   parent: FileSystemDirectoryHandle,

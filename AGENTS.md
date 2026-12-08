@@ -1176,6 +1176,11 @@ an image whose path is already attached, or that is an upload below `/artefacts`
 `/artefacts` writes are the user's inputs and never attached back; a path written twice keeps one
 attachment.
 
+On a page without OPFS (not a secure context — plain http on a LAN IP — or an old browser),
+`workspace/memoryDirectory.ts#storageRoot` stands in with an in-memory tree, so sends still work and
+the agent's files last until reload. Read the root through `storageRoot()`, never
+`navigator.storage.getDirectory()` directly, and guard other `navigator.storage` calls with `?.`.
+
 **A chat's files always live in its own OPFS tree at `chats/<conversation id>**
 (`workspace/chatStorage.ts`). Attaching a chat to a workspace never copies or moves them: the
 workspace gets one derived `chat` source plus a mount at `/chats/<conversation id>`

@@ -13,7 +13,8 @@ function baseInitialState() {
     default_memory_group: "default",
     mcp_servers: [],
     timeout: 300000,
-    memory_mode: 0,
+    // Learn by default: memories are recalled and new ones are learned.
+    memory_mode: 2,
     suggest_user_prompts: false,
     html_render_mode: "render",
     html_load_external: false,
@@ -693,6 +694,7 @@ export const selectTimeout = (state) => state.user_settings.timeout;
 export const selectDefaultModel = (state) => state.user_settings.model;
 export const selectMemoryMode = (state) => {
   const memoryMode = state.user_settings.memory_mode;
+  if (memoryMode === undefined) return 2;
   return [0, 1, 2].includes(memoryMode) ? memoryMode : 0;
 };
 export const selectSuggestUserPrompts = (state) =>

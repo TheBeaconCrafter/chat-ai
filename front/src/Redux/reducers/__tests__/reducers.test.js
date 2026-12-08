@@ -297,6 +297,7 @@ describe("user settings reducer", () => {
 
   it("falls back to safe selector values", () => {
     expect(selectMemoryMode({ user_settings: { memory_mode: 99 } })).toBe(0);
+    expect(selectMemoryMode({ user_settings: {} })).toBe(2);
     expect(selectConversationSummaries({ user_settings: {} })).toBe(true);
     expect(selectShowTimestamps({ user_settings: {} })).toBe(false);
     expect(selectAdvancedMode({ user_settings: {} })).toBe(false);
@@ -733,7 +734,7 @@ describe("deployment user settings defaults", () => {
   it("uses the built-in defaults when the config sets nothing", () => {
     stubSettings(undefined);
     const settings = getDefaultUserSettings();
-    expect(settings.memory_mode).toBe(0);
+    expect(settings.memory_mode).toBe(2);
     expect(settings.advanced_mode).toBe(false);
     expect(settings.mcp_tool_policy).toBe("ask");
     expect(settings.send_with_enter).toBeNull();
@@ -773,7 +774,7 @@ describe("deployment user settings defaults", () => {
     });
     const settings = getDefaultUserSettings();
     expect(settings).not.toHaveProperty("not_a_setting");
-    expect(settings.memory_mode).toBe(0);
+    expect(settings.memory_mode).toBe(2);
     expect(settings.mcp_tool_policy).toBe("ask");
     expect(settings.html_sanitization).toBe("strict");
     expect(settings.advanced_mode).toBe(false);
@@ -785,15 +786,15 @@ describe("deployment user settings defaults", () => {
     for (const raw of ["{not json", "[]", "null", "42", "true"]) {
       vi.stubEnv("VITE_USER_SETTINGS", raw);
       const settings = getDefaultUserSettings();
-      expect(settings.memory_mode).toBe(0);
+      expect(settings.memory_mode).toBe(2);
       expect(settings.mcp_tool_policy).toBe("ask");
     }
   });
 
   it("keeps the reducer's initial state independent of later env changes", () => {
     const state = init(userSettingsReducer);
-    stubSettings({ memory_mode: 2, advanced_mode: true });
-    expect(state.memory_mode).toBe(0);
+    stubSettings({ memory_mode: 1, advanced_mode: true });
+    expect(state.memory_mode).toBe(2);
     expect(state.advanced_mode).toBe(false);
   });
 });

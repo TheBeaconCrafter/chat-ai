@@ -161,7 +161,8 @@ export class BrowserProvider implements FileProvider {
   async quota(): Promise<QuotaInfo | null> {
     const usage = await sourceUsage(this.storageId);
     try {
-      const estimate = await navigator.storage.estimate();
+      const estimate = await navigator.storage?.estimate?.();
+      if (!estimate) throw new Error("No storage estimate");
       const quota = estimate.quota ?? 0;
       return {
         usage,

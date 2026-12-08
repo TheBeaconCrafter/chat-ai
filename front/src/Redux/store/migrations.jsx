@@ -206,5 +206,14 @@ export const migrations = {
     console.log("Migrating redux to v12");
     return state;
   },
+  13: (state) => {
+    // Learn became the default memory mode. A profile still on Off (the old
+    // default) is moved to Learn once; Recall stays as chosen.
+    state.user_settings = state.user_settings ?? {};
+    const mode = state.user_settings.memory_mode;
+    if (mode === undefined || mode === 0) state.user_settings.memory_mode = 2;
+    console.log("Migrating redux to v13");
+    return state;
+  },
   // Future migrations here (e.g., 12: (state) => {...})
 };

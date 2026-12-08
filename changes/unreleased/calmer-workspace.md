@@ -13,4 +13,8 @@ New setting **Quiet notices** (`user_settings.quiet_disclaimers`, Chat tab, off 
 
 Rendering is now on by default: Typst, LaTeX, Graphviz, Vega-Lite and Chart.js blocks start rendered and HTML blocks start in **Render** (sandboxed, strict by default). Redux persist migration 12 switches the same settings on once for existing profiles, so the Advanced tab matches; Typst and LaTeX still ask once before downloading their WASM.
 
-Apart from those two changes, no data, storage or API behaviour changed; every `data-guide` hook used by the feature guides is kept.
+Memory now defaults to **Learn**; migration 13 moves profiles still on Off (the old default) to Learn once and keeps Recall.
+
+Fix: on a page that is not a secure context (the app opened over plain http on a LAN IP, e.g. from a phone) the browser has no `navigator.storage`, and every agent send failed with "navigator.storage.getDirectory is undefined". Chat storage now falls back to an in-memory tree (`workspace/memoryDirectory.ts`) whose files last until reload, and the other `navigator.storage` / `crypto.randomUUID` uses on that path are guarded.
+
+Apart from those changes, no data, storage or API behaviour changed; every `data-guide` hook used by the feature guides is kept.

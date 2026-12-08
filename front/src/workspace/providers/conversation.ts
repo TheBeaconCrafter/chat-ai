@@ -235,7 +235,8 @@ export class ConversationStorageProvider implements FileProvider {
 
   async quota(): Promise<QuotaInfo | null> {
     try {
-      const estimate = await navigator.storage.estimate();
+      const estimate = await navigator.storage?.estimate?.();
+      if (!estimate) return null;
       const quota = estimate.quota ?? 0;
       const usage = estimate.usage ?? 0;
       return {
