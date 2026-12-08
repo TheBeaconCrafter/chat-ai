@@ -1,14 +1,16 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { Chat, Search } from "@carbon/icons-react";
 
 import BaseModal from "../../../modals/BaseModal";
-import { useConversationList } from "../../../db";
+import { searchMessages, useConversationList } from "../../../db";
 
 // The dialog shows the newest chats first and stops at a page that still
 // scrolls comfortably; the query is what narrows a long history down.
 const MAX_RESULTS = 50;
+const MAX_MESSAGE_RESULTS = 12;
+const MESSAGE_SEARCH_DELAY_MS = 200;
 
 const lastActivity = (conversation) =>
   conversation.lastModified ??
@@ -42,6 +44,36 @@ export default function SearchChatsModal({ isOpen, onClose, currentId = null }) 
     return matching.slice(0, MAX_RESULTS);
   }, [conversations, normalized, untitled]);
 
+  // Message text is searched in IndexedDB, debounced so typing stays fluid.
+  const [messageHits, setMessageHits] = useState([]);
+  useEffect(() => {
+    if (normalized.length < 2) {
+      setMessageHits([]);
+      return undefined;
+    }
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      searchMessages(normalized, MAX_MESSAGE_RESULTS)
+        .then((hits) => {
+          if (!cancelled) setMessageHits(hits || []);
+        })
+        .catch(() => {
+          if (!cancelled) setMessageHits([]);
+        });
+    }, MESSAGE_SEARCH_DELAY_MS);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [normalized]);
+
+  const openMessage = (hit) => {
+    onClose?.();
+    navigate(
+      `/chat/${hit.conversationId}?message=${encodeURIComponent(hit.messageId)}`,
+    );
+  };
+
   const open = (id) => {
     onClose?.();
     if (id === currentId) return;
@@ -71,9 +103,13 @@ export default function SearchChatsModal({ isOpen, onClose, currentId = null }) 
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === "Enter" && results[0]) {
+            if (event.key !== "Enter") return;
+            if (results[0]) {
               event.preventDefault();
               open(results[0].id);
+            } else if (messageHits[0]) {
+              event.preventDefault();
+              openMessage(messageHits[0]);
             }
           }}
           placeholder={t("shell.search_placeholder")}
@@ -82,8 +118,14 @@ export default function SearchChatsModal({ isOpen, onClose, currentId = null }) 
         />
       </label>
 
-      <ul className="-mx-2 max-h-80 overflow-y-auto" role="listbox">
-        {results.length === 0 ? (
+      <div className="-mx-2 max-h-96 overflow-y-auto">
+      {normalized && results.length > 0 && (
+        <p className="px-2 pb-1 text-xs font-medium text-base-content/50">
+          {t("shell.search_chats_section")}
+        </p>
+      )}
+      <ul role="listbox">
+        {results.length === 0 && messageHits.length === 0 ? (
           <li className="px-2 py-6 text-center text-sm text-base-content/60">
             {normalized
               ? t("shell.search_no_results", { query: query.trim() })
@@ -112,6 +154,38 @@ export default function SearchChatsModal({ isOpen, onClose, currentId = null }) 
           ))
         )}
       </ul>
+      {messageHits.length > 0 && (
+        <>
+          <p className="px-2 pb-1 pt-3 text-xs font-medium text-base-content/50">
+            {t("shell.search_messages_section")}
+          </p>
+          <ul data-guide="search-message-results">
+            {messageHits.map((hit) => (
+              <li key={hit.messageId}>
+                <button
+                  type="button"
+                  onClick={() => openMessage(hit)}
+                  className="flex w-full flex-col gap-0.5 rounded-lg px-2 py-2 text-left transition hover:bg-base-200"
+                >
+                  <span className="truncate text-sm text-base-content/80">
+                    {hit.conversationTitle || untitled}
+                  </span>
+                  <span className="line-clamp-2 text-xs text-base-content/60">
+                    <span className="font-medium">
+                      {hit.role === "user"
+                        ? t("shell.search_role_user")
+                        : t("shell.search_role_assistant")}
+                      {": "}
+                    </span>
+                    {hit.snippet}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      </div>
 
       <p className="border-t border-base-300 pt-3 text-xs text-base-content/50">
         {t("shell.search_scope")}

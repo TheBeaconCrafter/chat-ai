@@ -917,8 +917,8 @@ export const featureGuides = {
   search_chats: {
     titleKey: "feature_guide.search_chats.title",
     prompt:
-      "Search chats by title from the sidebar search button.",
-    keywords: ["search chats", "search conversation", "find a chat", "search"],
+      "Search chats by title and message text from the sidebar search button or with Ctrl/Cmd+K. Message hits open the chat at that message.",
+    keywords: ["search chats", "search conversation", "find a chat", "search", "search messages", "ctrl+k"],
     steps: [
       {
         target: '[data-guide="search-chats"]',
@@ -930,6 +930,19 @@ export const featureGuides = {
         prepare: openSearch,
         textKey: "feature_guide.search_chats.step2",
         check: searchHasQuery,
+      },
+    ],
+  },
+  keyboard_shortcuts: {
+    titleKey: "feature_guide.keyboard_shortcuts.title",
+    prompt:
+      "Keyboard shortcuts: Ctrl/Cmd+K search, Ctrl/Cmd+Shift+O new chat, Ctrl/Cmd+Shift+S sidebar, Shift+Esc focus the message box, Ctrl/Cmd+Shift+C copy the last answer, Esc stop the answer, Ctrl/Cmd+/ show the list. The keyboard button in the footer opens the list.",
+    keywords: ["keyboard", "shortcut", "shortcuts", "hotkey", "tastenkürzel", "ctrl+k"],
+    steps: [
+      {
+        target: '[data-guide="shortcuts-button"]',
+        textKey: "feature_guide.keyboard_shortcuts.step1",
+        completeOnTargetClick: true,
       },
     ],
   },
@@ -2340,6 +2353,7 @@ export const FEATURE_CATEGORIES = {
   ],
   chats: [
     "search_chats",
+    "keyboard_shortcuts",
     "manage_topics",
     "attach_chat_to_workspace",
     "sort_group_chats",
@@ -2433,6 +2447,7 @@ const germanGuideKeywords = {
   workspace_edit_storage: ["speicher bearbeit", "speicherort", "quelle hinzufüg", "quelle einhäng", "ordner hinzufüg", "speicher hinzufüg"],
   workspace_saia_fs: ["saia dateien", "saia-dateien", "saia dateisystem", "kontoordner", "saia-fs"],
   tools_overview: ["werkzeuge", "tools", "gwdg tools", "tool nutzung", "werkzeug verwend"],
+  keyboard_shortcuts: ["tastenkürzel", "tastatur", "kurzbefehl", "hotkey", "shortcut"],
   search_chats: ["chats durchsuch", "chat durchsuch", "chat such", "unterhaltung such", "chat find", "suche nach chat"],
   manage_topics: ["thema", "themen", "topic", "themen erstell", "chats organisier"],
   sort_group_chats: ["chats sortier", "chats gruppier", "sortier", "gruppier", "nach datum sortier", "speichergröße", "nach größe sortier"],

@@ -6,7 +6,8 @@ import { useTranslation } from "react-i18next";
 import { useToast } from "../../hooks/useToast";
 import { useAttachments } from "../../hooks/useAttachments";
 
-import { isAgentEnabled } from "../../apis/agentEndpoints";
+import { transcribeAudio } from "../../apis/agentEndpoints";
+import { appendDictation } from "../../utils/dictation";
 import { Microphone } from "@carbon/icons-react";
 
 export default function MicButton({
@@ -32,7 +33,13 @@ export default function MicButton({
     : false;
 
     const model = localState.settings.model;
-    const isAudioSupported = (isAgentEnabled() || model?.input?.includes("audio") || localState?.settings?.enable_tools)
+    // A model that hears audio itself gets the recording as an attachment; for
+    // every other model the recording is transcribed into the text box
+    // (`/audio/transcriptions`), so dictation works with any model.
+    const attachesAudio = !!model?.input?.includes("audio");
+    const [isTranscribing, setIsTranscribing] = useState(false);
+    const isAudioSupported =
+        typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
 
     const handleAudioClick = () => {
         if (loading) return;
@@ -158,18 +165,43 @@ export default function MicButton({
                 type: mimeType,
             });
 
-            // Convert to WAV format for better compatibility
-            await addAudioAttachment({
-                localState,
-                setLocalState,
-                audioBlob,
-                type: mimeType,
-            });
-
-            // Clean up
+            // Release the microphone first; transcription can take a moment.
             if (streamRef.current) {
                 streamRef.current.getTracks().forEach((track) => track.stop());
                 streamRef.current = null;
+            }
+
+            if (attachesAudio) {
+                // Convert to WAV format for better compatibility
+                await addAudioAttachment({
+                    localState,
+                    setLocalState,
+                    audioBlob,
+                    type: mimeType,
+                });
+                return;
+            }
+
+            setIsTranscribing(true);
+            try {
+                const bytes = new Uint8Array(await audioBlob.arrayBuffer());
+                const text = (
+                    await transcribeAudio(bytes, `dictation.${fileExtension}`)
+                ).trim();
+                if (!text) {
+                    notifyError(t("conversation.prompt.dictation_empty"));
+                    return;
+                }
+                setLocalState((prev) => appendDictation(prev, text));
+            } catch (error) {
+                console.error("Dictation failed:", error);
+                notifyError(
+                    t("conversation.prompt.dictation_failed", {
+                        error: error?.message || "",
+                    }),
+                );
+            } finally {
+                setIsTranscribing(false);
             }
             };
 
@@ -209,7 +241,11 @@ export default function MicButton({
             text={
                 isRecording
                 ? t("common.record_stop")
-                : t("common.record_start")
+                : isTranscribing
+                ? t("conversation.prompt.dictation_busy")
+                : attachesAudio
+                ? t("common.record_start")
+                : t("conversation.prompt.dictate")
             }
             >
             <button
@@ -226,9 +262,16 @@ export default function MicButton({
                 onMouseLeave={handleAudioMouseUp} // Stop recording if mouse leaves while holding
                 onTouchStart={handleAudioMouseDown} // Mobile support
                 onTouchEnd={handleAudioMouseUp} // Mobile support
-                disabled={loading}
+                disabled={loading || isTranscribing}
+                aria-label={
+                    attachesAudio
+                        ? t("common.record_start")
+                        : t("conversation.prompt.dictate")
+                }
             >
-                {isRecording ? (
+                {isTranscribing ? (
+                <span className="loading loading-spinner loading-xs" />
+                ) : isRecording ? (
                 // Stop icon when recording
                 <div className="w-3 h-3 bg-base-100 rounded-sm"></div>
                 ) : (

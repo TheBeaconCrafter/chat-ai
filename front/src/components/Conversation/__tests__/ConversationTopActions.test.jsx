@@ -91,7 +91,8 @@ describe("Conversation top and floating actions", () => {
     expect(closeButton.className).not.toMatch(/(^|\s)(absolute|fixed)(\s|$)/);
 
     const title = screen.getByRole("heading", { level: 1, name: "Grant proposal" });
-    const titleRow = title.parentElement;
+    // The heading shares a column with the usage line; the row holds both.
+    const titleRow = title.parentElement.parentElement;
     expect(titleRow).toContainElement(closeButton);
 
     // The title row scrolls with the messages and comes before the notice.

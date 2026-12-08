@@ -139,6 +139,7 @@ export default function PromptTextArea({
             }`}
             value={prompt}
             name="prompt"
+            data-composer="true"
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="off"

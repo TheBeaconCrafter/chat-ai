@@ -22,6 +22,11 @@ import MetaActionCard from "./MetaActionCard";
 import FeedbackButtons from "./FeedbackButtons";
 import ForkButton from "./ForkButton";
 import SpeakButton from "./SpeakButton";
+import VersionSwitcher from "./VersionSwitcher";
+import RegenerateMenu from "./RegenerateMenu";
+import SourcesList from "./SourcesList";
+import ContinueButton from "./ContinueButton";
+import { inheritedVersions } from "../../../utils/answerVersions";
 import AgentSteps from "./AgentSteps";
 import ToolForm from "./ToolForm";
 import MessageTimestamp from "../MessageTimestamp";
@@ -318,7 +323,56 @@ export default React.memo(({ localState, setLocalState, message_index, modelsDat
     const newState = { ...localState, messages: newMessages };
 
     setLocalState(newState);
-    await sendMessage({ localState: newState, setLocalState });
+    // A failed regeneration still carries the versions it was meant to extend.
+    const alternatives = Array.isArray(message?.meta?.alternatives)
+      ? message.meta.alternatives
+      : null;
+    await sendMessage({ localState: newState, setLocalState, alternatives });
+  };
+
+  // Regenerate this answer (optionally once with another model), keeping the
+  // current answer as a version. Later turns are dropped, so only that asks.
+  const regenerateAnswer = (model = null) => {
+    const run = () => {
+      const alternatives = inheritedVersions(message);
+      const newMessages = localState.messages.slice(0, message_index);
+      const newState = { ...localState, messages: newMessages, flush: true };
+      setLocalState(newState);
+      const requestState = model
+        ? { ...newState, settings: { ...newState.settings, model } }
+        : newState;
+      sendMessage({ localState: requestState, setLocalState, alternatives });
+    };
+    if (localState.messages.length > message_index + 2) {
+      confirmAction(
+        {
+          warningKey: "warn_regenerate",
+          messageKey: "alert.regenerate_confirm",
+          confirmKey: "alert.regenerate_yes",
+          danger: true,
+        },
+        run,
+      );
+    } else {
+      run();
+    }
+  };
+
+  // The latest answer stopped at the model's output limit: ask it to go on.
+  const isLatestAnswer = message_index === localState.messages.length - 2;
+  const canContinue =
+    isLatestAnswer && !loading && message?.meta?.finishReason === "length";
+  const continueAnswer = () => {
+    const messages = [...localState.messages];
+    const draftIndex = messages.length - 1;
+    if (messages[draftIndex]?.role !== "user") return;
+    messages[draftIndex] = {
+      ...messages[draftIndex],
+      content: [{ type: "text", text: t("conversation.continue_prompt") }],
+    };
+    const nextState = { ...localState, messages };
+    setLocalState(nextState);
+    sendMessage({ localState: nextState, setLocalState });
   };
 
   const handleForkConversation = useCallback(
@@ -374,7 +428,7 @@ export default React.memo(({ localState, setLocalState, message_index, modelsDat
     <div
       key={message_index}
       ref={assistantMessage}
-      className={`group/answer text-base-content overflow-hidden
+      className={`group/answer text-base-content overflow-x-clip
           ${editMode ? "px-1 pt-1" : "px-1 pt-5"}`}
     >
       {isContentEmpty ? (
@@ -394,7 +448,7 @@ export default React.memo(({ localState, setLocalState, message_index, modelsDat
                 disabled={loading}
               >
                 <RotateCw className="w-4 h-4" />
-                Try Again
+                {t("conversation.try_again")}
               </button>
             </div>
           )}
@@ -550,6 +604,8 @@ export default React.memo(({ localState, setLocalState, message_index, modelsDat
                     />
                   ) : null
                 )}
+              <SourcesList sources={message?.meta?.sources} />
+              {canContinue && <ContinueButton onContinue={continueAnswer} />}
               <MessageTimestamp message={message} className="pt-1" />
               {/* Bottom panel for message */}
               <div className="group flex w-full items-center justify-between gap-2 text-base-content/50 transition-opacity duration-200 md:opacity-40 md:group-hover/answer:opacity-100 md:focus-within:opacity-100">
@@ -568,10 +624,25 @@ export default React.memo(({ localState, setLocalState, message_index, modelsDat
                       />
                     </span>
                   )}
+                  <VersionSwitcher
+                    message={message}
+                    message_index={message_index}
+                    setLocalState={setLocalState}
+                    disabled={loading}
+                  />
                   <CopyButton message={message} appendText={copyWatermark} />
                   <SpeakButton message={message} />
                   <ForkButton handleForkConversation={handleForkConversation} />
                   <EditButton setEditMode={setEditMode} />
+                  {message_index > 0 &&
+                    localState.messages[message_index - 1]?.role === "user" && (
+                      <RegenerateMenu
+                        modelsData={modelsData}
+                        currentModel={localState.settings?.model}
+                        onRegenerate={regenerateAnswer}
+                        disabled={loading}
+                      />
+                    )}
                   {/* Vertical seperator like | */}
                   <div className="mx-1 hidden h-4 w-px bg-base-300 md:flex"></div>
                   {/* Render Mode Selector on the bottom left*/}

@@ -18,6 +18,8 @@ import Motto, { PersonaStartRow } from "./Motto";
 import UndoButton from "./UndoButton";
 import Tooltip from "../Others/Tooltip";
 import CloseChatButton from "./CloseChatButton";
+import { ChatUsageLine, LongChatNotice, useChatUsage } from "./ChatUsageSummary";
+import { useModal } from "../../modals/ModalContext";
 import { useWindowSize } from "../../hooks/useWindowSize";
 
 export default function Conversation({
@@ -42,6 +44,8 @@ export default function Conversation({
   // On a wide screen the empty chat's hero sits in the middle, so the model
   // list opens below the composer; once docked at the bottom it opens above.
   const { windowWidth } = useWindowSize();
+  const chatUsage = useChatUsage(localState, modelsData);
+  const modal = useModal();
   const modelPlacement = emptyConversation && windowWidth >= 768 ? "bottom" : "top";
 
   // --- Core scroll state ---
@@ -420,10 +424,13 @@ export default function Conversation({
           >
             {/* The chat's title, with its close control in the same row. */}
             <div className="mb-3 flex items-start gap-3 border-b border-base-300 pb-4">
-              <h1 className="min-w-0 flex-1 break-words text-xl font-semibold leading-snug text-base-content md:text-2xl">
-                {localState?.title ||
-                  t("conversation.untitled", { defaultValue: "Untitled Chat" })}
-              </h1>
+              <div className="min-w-0 flex-1">
+                <h1 className="break-words text-xl font-semibold leading-snug text-base-content md:text-2xl">
+                  {localState?.title ||
+                    t("conversation.untitled", { defaultValue: "Untitled Chat" })}
+                </h1>
+                <ChatUsageLine usage={chatUsage} />
+              </div>
               {!hideCloseButton && localState?.id && (
                 <CloseChatButton
                   localState={localState}
@@ -473,6 +480,12 @@ export default function Conversation({
                 )}
               </div>
             ))}
+            <LongChatNotice
+              usage={chatUsage}
+              onSummarize={() =>
+                modal?.openModal("summarizeChat", { localState, setLocalState })
+              }
+            />
           </div>
           </div>
 

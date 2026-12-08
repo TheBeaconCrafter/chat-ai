@@ -58,6 +58,8 @@ export interface TurnUpdate {
 
 export interface TurnResult extends TurnUpdate {
   usage: { prompt_tokens: number; completion_tokens: number; total_tokens: number };
+  /** "length" when the last model call stopped at the token limit. */
+  finishReason?: string | null;
   error?: string;
 }
 
@@ -616,6 +618,8 @@ export async function runAgentTurn({
       usage.completion_tokens += message.usage.output;
     }
     usage.total_tokens = usage.prompt_tokens + usage.completion_tokens;
+    const lastAssistant = [...done].reverse().find((message) => message.role === "assistant");
+    const finishReason = (lastAssistant as any)?.stopReason === "length" ? "length" : null;
 
     // vLLM without --enable-auto-tool-choice rejects any request with tools. If the very first
     // request failed that way, remember the model and redo the turn without tools.
@@ -623,7 +627,7 @@ export async function runAgentTurn({
       markToolless(spec.id);
       return runAgentTurn({ conversationId, uiMessages, systemPrompt, settings, persona, onUpdate });
     }
-    return { ...snapshot(), usage, error };
+    return { ...snapshot(), usage, finishReason, error };
   } finally {
     attachedWorkspace?.close();
   }

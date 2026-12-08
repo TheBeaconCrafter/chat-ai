@@ -14,6 +14,11 @@ import { isBrandExternalAllowed } from "../config/brandPolicy";
 import { brandChatToolsFor } from "./brandChatTools";
 import { confirmMcpNameChange } from "./mcpNameChange";
 import { BINARY_DOCUMENT_TYPES, modelSupportsFileType } from "./modelCapabilities";
+import {
+  addSource,
+  sourceFromWebsearchEvent,
+  sourcesFromAgentMessages,
+} from "./messageSources";
 
 /**
  * The Browser agent is the default workflow. A model without tool support cannot run it, so that
@@ -327,6 +332,7 @@ const sendMessage = async ({
   formSubmission = null,
   setTitleOnce = true,
   speechMode = false,
+  alternatives = null,
 }) => {
   const conversationId = localState.id
   const effectiveMcpServers = resolveMcpServers(
@@ -523,6 +529,7 @@ const sendMessage = async ({
             content: [{ type: "text", text: "" }],
             loading: true,
             createdAt: now,
+            ...(alternatives?.length ? { meta: { alternatives } } : {}),
           },
           { role: "user", content: [{ type: "text", text: "" }] },
         ],
@@ -540,6 +547,8 @@ const sendMessage = async ({
       let inThinking = false;
       let message_text = "";
       let capturedSpeechTranscript = "";
+      let finishReason = null;
+      const sources = [];
 
       // A brand feature's function tools may need one or two more model calls in
       // the same turn: the model asks for a tool, the app runs it, and the answer
@@ -559,6 +568,8 @@ const sendMessage = async ({
           // no choices, so index it defensively instead of failing the chunk.
           const delta = chunk?.choices?.[0]?.delta;
           if (chunk?.usage) usage = chunk.usage;
+          const chunkFinish = chunk?.choices?.[0]?.finish_reason;
+          if (chunkFinish) finishReason = chunkFinish;
           // Check if reasoning exists
           if (delta?.reasoning) {
             process_block += delta.reasoning;
@@ -611,6 +622,10 @@ const sendMessage = async ({
                   };
                   return { ...prev, messages, flush: true };
                 });
+              }
+              if (name === "websearch.event") {
+                const source = sourceFromWebsearchEvent(arg);
+                if (source) addSource(sources, source);
               }
               const handled =
                 speechMode && name === "audio_transcription.event"
@@ -786,6 +801,8 @@ const sendMessage = async ({
       return {
         answer: currentContent,
         usage,
+        finishReason,
+        sources,
         speechTranscript: capturedSpeechTranscript,
       }
     }
@@ -832,6 +849,8 @@ const sendMessage = async ({
       return {
         answer: [{ type: "text", text: result.text }, ...result.files],
         usage: result.usage,
+        finishReason: result.finishReason ?? null,
+        sources: sourcesFromAgentMessages(result.agentMessages),
         agent: result.agentMessages,
       };
     }
@@ -853,6 +872,9 @@ const sendMessage = async ({
       meta = {
         model: localState.settings.model?.name || localState.settings.model?.id || "",
         usage,
+        // "length" means the answer was cut off; the UI offers Continue.
+        ...(chatChunk?.finishReason ? { finishReason: chatChunk.finishReason } : {}),
+        ...(chatChunk?.sources?.length ? { sources: chatChunk.sources } : {}),
         ...(chatChunk?.agent ? { agent: chatChunk.agent } : {}),
       };
     } catch (error) {
@@ -866,6 +888,8 @@ const sendMessage = async ({
         error: `${errorType} ${errorStatus}: ${errorMsg.toString()}`
       };
     } finally {
+      // A regenerated answer keeps the versions it replaced.
+      if (alternatives?.length && meta) meta = { ...meta, alternatives };
       // Update choices
       if (choicesModule && suggestUserPrompts) {
         try {

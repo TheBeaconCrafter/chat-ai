@@ -761,8 +761,12 @@ export default {
     },
     search_chats: {
       title: "Search chats",
-      step1: "Click search in the sidebar.",
-      step2: "Type part of a chat title to filter your conversations.",
+      step1: "Click search in the sidebar, or press Ctrl+K (Cmd+K on a Mac).",
+      step2: "Type part of a chat title or of a message to find it.",
+    },
+    keyboard_shortcuts: {
+      title: "Use keyboard shortcuts",
+      step1: "Open the list of keyboard shortcuts here, or press Ctrl+/ (Cmd+/ on a Mac).",
     },
     manage_topics: {
       title: "Organize chats with topics",
@@ -1364,6 +1368,24 @@ export default {
   // Conversation
   conversation: {
     meta_tokens: "tokens",
+    versions: {
+      previous: "Previous version",
+      next: "Next version",
+      position: "Version {{index}} of {{total}}",
+    },
+    regenerate_same: "Regenerate",
+    regenerate_with: "Regenerate with",
+    sources_one: "{{count}} source",
+    sources_other: "{{count}} sources",
+    continue: "Continue",
+    continue_hint: "The answer reached the model's length limit.",
+    continue_prompt: "Continue exactly where you stopped, without repeating anything.",
+    try_again: "Try again",
+    context_label: "Context window used",
+    context_tooltip: "How much of the model's context window the last request used. Every new message resends the whole chat.",
+    context_used: "{{percent}} % context",
+    long_chat: "This chat fills most of the model's context window. Older messages may soon be cut off or answers may get slower and more expensive.",
+    summarize_continue: "Summarize into a new chat",
     meta_cost: "cost",
     local_tools: "Browser & local tools",
     mount_folder: "Share local folder",
@@ -1397,6 +1419,10 @@ export default {
     speech_mode_error_timeout: "The response took too long. Please try again.",
     speech_mode_error_conversation: "This conversation is no longer available.",
     prompt: {
+      dictate: "Dictate",
+      dictation_busy: "Transcribing…",
+      dictation_empty: "No speech was recognized.",
+      dictation_failed: "Dictation failed: {{error}}",
       placeholder: "Ask me",
       attach: "Attach File",
       attach_device: "From device",
@@ -2370,7 +2396,7 @@ export default {
       "Create new sessions on the agent server and write each cached transcript into its instructions? The old sessions are not recreated, and the cached history is sent to this agent's server.",
     restore_agent_sessions_yes: "Restore sessions",
     regenerate_confirm:
-      "Regenerating will delete this response and every message after it, and will apply your current settings. This cannot be undone. To keep this conversation intact, use “Continue in a new chat” instead.",
+      "Regenerating keeps this response as an earlier version, but deletes every message after it, and applies your current settings. This cannot be undone. To keep this conversation intact, use “Continue in a new chat” instead.",
     regenerate_yes: "Regenerate",
     fork_confirm:
       "This copies the conversation up to this message into a new chat. The current conversation stays as it is, so you can try a different answer or different settings without losing anything.",
@@ -3514,5 +3540,20 @@ export default {
     message_actions: "Message actions",
     close_actions: "Close actions",
     answered_by: "Answered by {{model}}",
+    search_chats_section: "Chats",
+    search_messages_section: "Messages",
+    search_role_user: "You",
+    search_role_assistant: "Answer",
+  },
+  shortcuts: {
+    title: "Keyboard shortcuts",
+    search: "Search chats and messages",
+    new_chat: "New chat",
+    toggle_sidebar: "Show or hide the sidebar",
+    focus_composer: "Focus the message box",
+    copy_last: "Copy the last answer",
+    stop: "Stop the answer",
+    help: "Show keyboard shortcuts",
+    copied: "Last answer copied.",
   },
 };

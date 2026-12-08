@@ -13,6 +13,7 @@ import { useMetaChatSend } from "../hooks/useMetaChatSend";
 import { useUpdateModelsData } from "../hooks/useUpdateModelsData";
 import { useUpdateUserData } from "../hooks/useUpdateUserData";
 import { useSettingsDeepLink } from "../hooks/useSettingsDeepLink";
+import { useGlobalShortcuts } from "../hooks/useGlobalShortcuts";
 
 import CollapsibleFooter from "../components/Footer/CollapsibleFooter";
 import MetaChangesPanel from "../components/Meta/MetaChangesPanel";
@@ -47,6 +48,7 @@ export default function MetaChatPage() {
   const userData = useUpdateUserData();
   const metaChatSend = useMetaChatSend(modelsData);
   useSettingsDeepLink({ localState, userData, modelsData });
+  useGlobalShortcuts({ localState });
   const { startGuide, isActive } = useFeatureGuide();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();

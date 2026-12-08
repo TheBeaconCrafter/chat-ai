@@ -7,6 +7,7 @@ import HelpSystemPromptModal from "./Help/HelpSystemPromptModal";
 import HelpModelsModal from "./Help/HelpModelsModal";
 import HelpArcanaModal from "./Help/HelpArcanaModal";
 import HelpTemperatureModal from "./Help/HelpTemperatureModal";
+import ShortcutsModal from "./Help/ShortcutsModal";
 import HelpTopPModal from "./Help/HelpTopPModal";
 import HelpMemoryModal from "./Help/HelpMemoryModal";
 import HelpChoiceProposer from "./Help/HelpChoiceProposer";
@@ -230,6 +231,9 @@ export function ModalProvider({ children }) {
       )}
       {modalType === "organizeChats" && (
         <OrganizeChatsModal isOpen onClose={closeModal} {...modalProps} />
+      )}
+      {modalType === "shortcuts" && (
+        <ShortcutsModal isOpen onClose={closeModal} {...modalProps} />
       )}
       {modalType === "searchChats" && (
         <SearchChatsModal isOpen onClose={closeModal} {...modalProps} />

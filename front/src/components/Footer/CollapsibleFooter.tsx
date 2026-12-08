@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
-import { Debug } from "@carbon/icons-react";
+import { Debug, Keyboard } from "@carbon/icons-react";
 
 import VersionDisplay from "./VersionDisplay";
 import LanguageSelector from "./LanguageSelector";
@@ -143,6 +143,16 @@ export default function CollapsibleFooter({
           <Debug size={16} className="flex-shrink-0" />
         </button>
       )}
+      <button
+        type="button"
+        className="btn btn-ghost btn-xs btn-square hidden touch-manipulation md:inline-flex"
+        data-guide="shortcuts-button"
+        title={t("shortcuts.title")}
+        aria-label={t("shortcuts.title")}
+        onClick={() => openModal("shortcuts")}
+      >
+        <Keyboard size={16} className="flex-shrink-0" />
+      </button>
       <LanguageSelector />
     </>
   );

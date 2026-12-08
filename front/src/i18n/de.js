@@ -773,8 +773,12 @@ export default {
     },
     search_chats: {
       title: "Chats durchsuchen",
-      step1: "Klicken Sie in der Seitenleiste auf Suchen.",
-      step2: "Geben Sie einen Teil eines Chat-Titels ein, um zu filtern.",
+      step1: "Klicken Sie in der Seitenleiste auf Suchen oder drücken Sie Strg+K (Cmd+K auf dem Mac).",
+      step2: "Geben Sie einen Teil eines Chat-Titels oder einer Nachricht ein, um ihn zu finden.",
+    },
+    keyboard_shortcuts: {
+      title: "Tastenkürzel verwenden",
+      step1: "Öffnen Sie hier die Liste der Tastenkürzel oder drücken Sie Strg+/ (Cmd+/ auf dem Mac).",
     },
     manage_topics: {
       title: "Chats mit Themen organisieren",
@@ -1377,6 +1381,24 @@ export default {
   // Conversation
   conversation: {
     meta_tokens: "Token",
+    versions: {
+      previous: "Vorherige Version",
+      next: "Nächste Version",
+      position: "Version {{index}} von {{total}}",
+    },
+    regenerate_same: "Regenerieren",
+    regenerate_with: "Regenerieren mit",
+    sources_one: "{{count}} Quelle",
+    sources_other: "{{count}} Quellen",
+    continue: "Fortsetzen",
+    continue_hint: "Die Antwort hat das Längenlimit des Modells erreicht.",
+    continue_prompt: "Fahre genau dort fort, wo du aufgehört hast, ohne etwas zu wiederholen.",
+    try_again: "Erneut versuchen",
+    context_label: "Genutztes Kontextfenster",
+    context_tooltip: "Wie viel vom Kontextfenster des Modells die letzte Anfrage genutzt hat. Jede neue Nachricht sendet den ganzen Chat erneut.",
+    context_used: "{{percent}} % Kontext",
+    long_chat: "Dieser Chat füllt den Großteil des Kontextfensters des Modells. Ältere Nachrichten könnten bald abgeschnitten werden, und Antworten können langsamer und teurer werden.",
+    summarize_continue: "In neuem Chat zusammenfassen",
     meta_cost: "Kosten",
     local_tools: "Browser & lokale Werkzeuge",
     mount_folder: "Lokalen Ordner teilen",
@@ -1410,6 +1432,10 @@ export default {
     speech_mode_error_timeout: "Die Antwort hat zu lange gedauert. Bitte versuchen Sie es erneut.",
     speech_mode_error_conversation: "Diese Unterhaltung ist nicht mehr verfügbar.",
     prompt: {
+      dictate: "Diktieren",
+      dictation_busy: "Wird transkribiert…",
+      dictation_empty: "Es wurde keine Sprache erkannt.",
+      dictation_failed: "Diktieren fehlgeschlagen: {{error}}",
       placeholder: "Frag mich",
       attach: "Datei anhängen",
       attach_device: "Vom Gerät",
@@ -2388,7 +2414,7 @@ export default {
       "Neue Sitzungen auf dem Agent-Server erstellen und den jeweiligen zwischengespeicherten Verlauf in ihre Anweisungen schreiben? Die alten Sitzungen werden nicht wiederhergestellt und der zwischengespeicherte Verlauf wird an den Server dieses Agenten gesendet.",
     restore_agent_sessions_yes: "Sitzungen wiederherstellen",
     regenerate_confirm:
-      "Beim Regenerieren werden diese Antwort und alle nachfolgenden Nachrichten gelöscht und die aktuellen Einstellungen angewendet. Dies kann nicht rückgängig gemacht werden. Um diese Unterhaltung zu behalten, verwenden Sie stattdessen „In neuem Chat fortfahren“.",
+      "Beim Regenerieren bleibt diese Antwort als frühere Version erhalten, aber alle nachfolgenden Nachrichten werden gelöscht und die aktuellen Einstellungen angewendet. Dies kann nicht rückgängig gemacht werden. Um diese Unterhaltung zu behalten, verwenden Sie stattdessen „In neuem Chat fortfahren“.",
     regenerate_yes: "Regenerieren",
     fork_confirm:
       "Die Unterhaltung wird bis zu dieser Nachricht in einen neuen Chat kopiert. Die aktuelle Unterhaltung bleibt unverändert, Sie können also eine andere Antwort oder andere Einstellungen ausprobieren, ohne etwas zu verlieren.",
@@ -3548,5 +3574,20 @@ export default {
     message_actions: "Aktionen zur Nachricht",
     close_actions: "Aktionen schließen",
     answered_by: "Beantwortet von {{model}}",
+    search_chats_section: "Chats",
+    search_messages_section: "Nachrichten",
+    search_role_user: "Sie",
+    search_role_assistant: "Antwort",
+  },
+  shortcuts: {
+    title: "Tastenkürzel",
+    search: "Chats und Nachrichten durchsuchen",
+    new_chat: "Neuer Chat",
+    toggle_sidebar: "Seitenleiste ein- oder ausblenden",
+    focus_composer: "Eingabefeld fokussieren",
+    copy_last: "Letzte Antwort kopieren",
+    stop: "Antwort stoppen",
+    help: "Tastenkürzel anzeigen",
+    copied: "Letzte Antwort kopiert.",
   },
 };

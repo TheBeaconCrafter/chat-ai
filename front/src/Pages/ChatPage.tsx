@@ -12,6 +12,7 @@ import { useUpdateModelsData } from "../hooks/useUpdateModelsData";
 import { useUpdateUserData } from "../hooks/useUpdateUserData";
 import { useWindowSize } from "../hooks/useWindowSize";
 import { useSettingsDeepLink } from "../hooks/useSettingsDeepLink";
+import { useGlobalShortcuts } from "../hooks/useGlobalShortcuts";
 import { useSyncEngine } from "../hooks/useSyncEngine";
 
 import CollapsibleFooter from "../components/Footer/CollapsibleFooter";
@@ -59,6 +60,7 @@ export default function ChatPage() {
   const mcpToolPolicy = useSelector(selectMcpToolPolicy);
 
   useSettingsDeepLink({ localState, userData, modelsData });
+  useGlobalShortcuts({ localState });
   // Restores the stored sync status and keeps the five-minute timer alive. The
   // timer does nothing until the vault is unlocked in this tab.
   useSyncEngine();

@@ -35,7 +35,7 @@ export function useSendMessage() {
   if (metaSendMessage) return metaSendMessage;
 
   // Make this async
-  return async ({localState, setLocalState, formSubmission, speechMode = false}) => {
+  return async ({localState, setLocalState, formSubmission, speechMode = false, alternatives = null}) => {
     const override = localState?.settings?.memory_mode_override;
     const effectiveMemoryMode =
       override === undefined || override === null || override === "default"
@@ -79,6 +79,7 @@ export function useSendMessage() {
         formSubmission,
         setTitleOnce,
         speechMode,
+        alternatives,
       });
     } finally {
       window.dispatchEvent(new Event("chatai:message-complete"));

@@ -4,6 +4,7 @@ import { useSendMessage } from "../../../hooks/useSendMessage";
 import { useModal } from "../../../modals/ModalContext";
 import Tooltip from "../../Others/Tooltip";
 import { ACTION_BUTTON, ACTION_ICON } from "../messageActions";
+import { inheritedVersions } from "../../../utils/answerVersions";
 
 export default function RetryButton({
   localState,
@@ -14,28 +15,33 @@ export default function RetryButton({
   const sendMessage = useSendMessage();
   const { confirmAction } = useModal();
 
-  // Drop the current response (and everything after this message), then
-  // resend using the conversation's *current* settings.
+  // Replace the answer with a new one, keeping the old answer as a version
+  // (`< 1/2 >`). Later turns are still dropped, so only that case asks first.
   const regenerate = () => {
+    const previous = localState.messages[message_index + 1];
+    const alternatives = inheritedVersions(previous);
     const newMessages = [...localState.messages];
     newMessages.splice(message_index + 1);
     const newState = { ...localState, messages: newMessages, flush: true };
     setLocalState(newState);
-    sendMessage({ localState: newState, setLocalState });
+    sendMessage({ localState: newState, setLocalState, alternatives });
   };
 
-  // Regenerating is destructive (subsequent messages are lost), so confirm
-  // first unless the user opted out.
+  // Messages after the answer (and the empty draft) would be lost.
+  const dropsLaterTurns = localState.messages.length > message_index + 3;
+
   const handleRetry = () =>
-    confirmAction(
-      {
-        warningKey: "warn_regenerate",
-        messageKey: "alert.regenerate_confirm",
-        confirmKey: "alert.regenerate_yes",
-        danger: true,
-      },
-      regenerate
-    );
+    dropsLaterTurns
+      ? confirmAction(
+          {
+            warningKey: "warn_regenerate",
+            messageKey: "alert.regenerate_confirm",
+            confirmKey: "alert.regenerate_yes",
+            danger: true,
+          },
+          regenerate
+        )
+      : regenerate();
 
   return (
     <Tooltip text={t("common.regenerate")}>

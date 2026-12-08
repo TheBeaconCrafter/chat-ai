@@ -2754,6 +2754,33 @@ look — not an API reference. Beyond the lead, the sections every page shares a
 checkouts, so a claim about the bridge, the registry or `saia-fs` has to be read there; this
 repository does not contain their source.
 
+### 4.35 Answer versions, sources, usage and shortcuts live on the message
+
+- **Answer versions.** Regenerating keeps the replaced answer: `utils/answerVersions.js` stores
+  the other versions in the new assistant message's `meta.alternatives` and the shown one's
+  position in `meta.versionIndex` (unindexed, so no Dexie bump). `sendMessage` takes an
+  `alternatives` argument, puts it on the placeholder and merges it into the final `meta`;
+  `useSendMessage` passes it through, the Meta chat's send ignores it. Regenerating asks first
+  only when later turns would be dropped. "Regenerate with" sends one request with another
+  model and leaves the chat's `settings.model` unchanged.
+- **Finish reason.** `meta.finishReason` is `"length"` when the plain path's last chunk said so,
+  or when the agent's last model call stopped with `stopReason: "length"` (`runAgent` returns
+  `finishReason`). Only then does the latest answer offer Continue, which sends
+  `conversation.continue_prompt` as a normal user turn.
+- **Sources.** `meta.sources` (`utils/messageSources.js`) comes from the gateway's
+  `websearch.event` page events and from the agent's `web_search` result text.
+  `SourcesList` shows text and links only — no favicons — so rendering contacts no third party.
+- **Usage.** `utils/chatUsage.js` sums `meta.usage` for the line under the chat title and
+  compares the last request's tokens with the model's `contextLength`; at 80 % the chat shows
+  a "Summarize into a new chat" notice.
+- **Shortcuts.** `utils/shortcuts.js#SHORTCUTS` is the one list for the handler
+  (`hooks/useGlobalShortcuts`, mounted by `ChatPage` and `MetaChatPage`) and the `shortcuts`
+  help modal; new chat keeps its own handler in `SidebarWrapper`. The composer textarea carries
+  `data-composer` for Shift+Esc.
+- **Dictation.** The mic transcribes into the draft through `/audio/transcriptions` for every
+  model that does not list `audio` in `input`; such a model still gets the recording as an
+  attachment.
+
 ## 5. Conventions
 
 - **Gradual TypeScript.** `.jsx` and `.tsx` coexist. `front/tsconfig.json` is `strict: false`,
