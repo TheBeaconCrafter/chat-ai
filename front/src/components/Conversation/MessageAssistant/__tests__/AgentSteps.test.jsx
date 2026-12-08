@@ -97,6 +97,43 @@ describe("AgentSteps", () => {
     expect(screen.getByText("hello")).toBeInTheDocument();
   });
 
+  it("shows a tool call as its name, file name and folder, with a failure state", () => {
+    render(
+      <AgentSteps
+        isLoading={false}
+        renderMode="Default"
+        agentMessages={[
+          {
+            role: "assistant",
+            content: [
+              {
+                type: "toolCall",
+                id: "call-write",
+                name: "write",
+                arguments: { path: "site/pages/button_example.html", content: "<button>" },
+              },
+            ],
+          },
+          {
+            role: "toolResult",
+            toolCallId: "call-write",
+            content: [{ type: "text", text: "disk full" }],
+            isError: true,
+          },
+        ]}
+      />,
+    );
+
+    const row = screen.getByRole("button", { name: /write/i });
+    expect(row).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByText("button_example.html")).toBeInTheDocument();
+    expect(screen.getByText("site/pages/")).toBeInTheDocument();
+    expect(screen.getByText(/failed|fehlgeschlagen|tool_failed/)).toBeInTheDocument();
+    fireEvent.click(row);
+    expect(row).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("disk full")).toBeInTheDocument();
+  });
+
   it("keeps an image out of the tool result text", () => {
     render(
       <AgentSteps

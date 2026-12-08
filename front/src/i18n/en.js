@@ -1398,6 +1398,8 @@ export default {
     local_tools: "Browser & local tools",
     mount_folder: "Share local folder",
     folder_mounted: "Folder available to the assistant at {{path}}",
+    tool_input: "Input",
+    tool_output: "Output",
     tool_failed: "failed",
     codemode_running: "Running code…",
     codemode_output: "Code output",
@@ -1497,6 +1499,16 @@ export default {
     untitled: "Untitled Chat",
   },
   // Footer
+  ai_services: {
+    open: "Open AI services menu",
+    title: "AI services",
+    image_ai: "Image AI",
+    image_ai_desc: "Create images from a description",
+    voice_ai: "Voice AI",
+    voice_ai_desc: "Turn speech into text",
+    rag_manager: "RAG Manager",
+    rag_manager_desc: "Manage your Arcanas and documents",
+  },
   footer: {
     ai_note_link: "Chatbots can hallucinate",
     ai_note_rest: "— check important information.",

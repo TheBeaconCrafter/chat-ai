@@ -1411,6 +1411,8 @@ export default {
     local_tools: "Browser & lokale Werkzeuge",
     mount_folder: "Lokalen Ordner teilen",
     folder_mounted: "Ordner für den Assistenten unter {{path}} verfügbar",
+    tool_input: "Eingabe",
+    tool_output: "Ausgabe",
     tool_failed: "fehlgeschlagen",
     codemode_running: "Code wird ausgeführt…",
     codemode_output: "Code-Ausgabe",
@@ -1511,6 +1513,16 @@ export default {
     untitled: "Unbenannter Chat",
   },
   // Footer
+  ai_services: {
+    open: "KI-Dienste öffnen",
+    title: "KI-Dienste",
+    image_ai: "Image AI",
+    image_ai_desc: "Bilder aus einer Beschreibung erzeugen",
+    voice_ai: "Voice AI",
+    voice_ai_desc: "Sprache in Text umwandeln",
+    rag_manager: "RAG-Manager",
+    rag_manager_desc: "Arcanas und Dokumente verwalten",
+  },
   footer: {
     ai_note_link: "Chatbots können halluzinieren",
     ai_note_rest: "– prüfen Sie wichtige Angaben.",
