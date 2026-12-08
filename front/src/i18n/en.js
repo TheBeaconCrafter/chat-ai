@@ -934,6 +934,13 @@ export default {
       step3:
         "In the Messages section, turn on Quiet notices. Warnings before deleting or replacing something still appear.",
     },
+    semantic_search: {
+      title: "Search chats by meaning",
+      step1: "Open your user settings.",
+      step2: "Choose the Chat tab.",
+      step3:
+        "Turn on Semantic chat search. Search chats then also lists related messages, even without the exact words.",
+    },
     message_timestamps: {
       title: "Show message timestamps",
       step1: "Open your user settings.",
@@ -3596,5 +3603,12 @@ export default {
     cold_start_failed:
       "{{model}} did not finish starting on the cluster. Please try again in a few minutes.",
     the_model: "The model",
+  },
+  semantic_search: {
+    setting_label: "Semantic chat search",
+    setting_description:
+      "Also find messages by meaning in Search chats and the Meta chat. Message text is sent to the GWDG embedding service to build a local index; it stays within GWDG but cannot be end-to-end encrypted. Turning this off deletes the local index.",
+    related_section: "Related",
+    searching: "Searching related messages…",
   },
 };

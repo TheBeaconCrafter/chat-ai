@@ -947,6 +947,13 @@ export default {
       step3:
         "Aktivieren Sie im Abschnitt Nachrichten die Option Ruhige Hinweise. Warnungen vor dem Löschen oder Ersetzen erscheinen weiterhin.",
     },
+    semantic_search: {
+      title: "Chats nach Bedeutung durchsuchen",
+      step1: "Öffnen Sie Ihre Benutzereinstellungen.",
+      step2: "Wählen Sie den Tab Chat.",
+      step3:
+        "Aktivieren Sie die semantische Chatsuche. Chats durchsuchen zeigt dann auch verwandte Nachrichten, selbst ohne die genauen Wörter.",
+    },
     message_timestamps: {
       title: "Zeitstempel für Nachrichten anzeigen",
       step1: "Öffnen Sie Ihre Benutzereinstellungen.",
@@ -3630,5 +3637,12 @@ export default {
     cold_start_failed:
       "{{model}} konnte auf dem Cluster nicht rechtzeitig gestartet werden. Bitte versuchen Sie es in ein paar Minuten erneut.",
     the_model: "Das Modell",
+  },
+  semantic_search: {
+    setting_label: "Semantische Chatsuche",
+    setting_description:
+      "Findet Nachrichten in Chats durchsuchen und im Meta-Chat auch nach ihrer Bedeutung. Dazu wird der Nachrichtentext an den Embedding-Dienst der GWDG gesendet und ein lokaler Index aufgebaut; die Daten bleiben bei der GWDG, können aber nicht Ende-zu-Ende-verschlüsselt werden. Beim Ausschalten wird der lokale Index gelöscht.",
+    related_section: "Verwandt",
+    searching: "Verwandte Nachrichten werden gesucht…",
   },
 };

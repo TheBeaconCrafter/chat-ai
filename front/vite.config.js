@@ -200,6 +200,10 @@ try {
       // The model that carries a tunneled request; the service's own id.
       process.env["VITE_AGENT_SERVICE_MODEL"] = value;
       console.log("Agent service model:", value);
+    } else if (key == "embeddingModel") {
+      // Model for the opt-in semantic chat search (`/embeddings`).
+      process.env["VITE_EMBEDDING_MODEL"] = value;
+      console.log("Embedding model:", value);
     } else if (key == "explainImageModel") {
       process.env["VITE_EXPLAIN_IMAGE_MODEL"] = value;
       console.log("Explain-image model:", value);

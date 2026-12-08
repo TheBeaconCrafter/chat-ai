@@ -249,14 +249,15 @@ into the nested shape the UI uses. Raw table access (`db.messages`, `db.content_
 
 ### 4.3 Dexie migrations
 
-`db/index.ts` is at **version 19**. A new *indexed* field needs a new `this.version(n).stores({...})`
+`db/index.ts` is at **version 20**. A new *indexed* field needs a new `this.version(n).stores({...})`
 block plus an `.upgrade()` that backfills existing rows — this is how `folderId` (v3),
 `hasFirstPrompt` (v4), `lastOpenedAt` (v5), the workspace tables (v6-v8),
 `workspace_file_references` (v9), the default Arcana filesystem source (v10), the default
 browser source with the shared browser tree (v11), the `arcana_v2` → `arcana_tools` tool-toggle
 rename (v15), the per-workspace browser tree (v16), the `tools.browser_storage` default flip
-(v17), the encrypted-sync bookkeeping tables (v18), and the workspace-tree duplicate collapse
-(v19) were added. A field that is only stored and never
+(v17), the encrypted-sync bookkeeping tables (v18), the workspace-tree duplicate collapse
+(v19), and the semantic-search `message_embeddings` cache (v20, no backfill: it is built lazily)
+were added. A field that is only stored and never
 queried needs **no** version bump; Dexie keeps unindexed properties on the row as-is. A version
 bump and `.upgrade()` are still appropriate when existing rows need a backfill. Never edit an
 existing version block: users have live databases.
@@ -2801,6 +2802,34 @@ repository does not contain their source.
 - **Dictation.** The mic transcribes into the draft through `/audio/transcriptions` for every
   model that does not list `audio` in `input`; such a model still gets the recording as an
   attachment.
+
+### 4.36 Semantic chat search is opt-in and fails soft
+
+`user_settings.semantic_search` (default `false`, Chat tab → `SemanticSearchPreference`,
+`data-guide="semantic-search-preference"`, feature guide `semantic_search`) is the only gate: message
+text is sent to the embedding service, which is GWDG-internal but cannot be end-to-end encrypted, so
+nothing is embedded while it is off, and switching it off clears the local index. The Meta chat reads
+it in `get_user_settings` and proposes it through `SET_SETTING` (boolean only).
+
+- **Transport.** `apis/embeddings.js` posts `{model, input[]}` to `<backendPath>/embeddings`;
+  `back/service.mjs` forwards that route like `/websearch`. The model is `embeddingModel` in
+  `front.json` (`VITE_EMBEDDING_MODEL`, default `e5-mistral-7b-instruct`), which is **not** listed in
+  `/models`, so it must never be looked up there. Queries carry the e5 `Instruct: … Query:` prefix;
+  documents do not.
+- **Index.** `message_embeddings` (Dexie v20, `messageId, conversationId`) holds one vector per
+  user/assistant message: `{messageId, conversationId, hash, model, vector: Float32Array}`. The text
+  is `<think>`-stripped, whitespace-collapsed and truncated to 3000 characters before hashing.
+  `utils/semanticSearch.js#refreshEmbeddingIndex` runs on search, re-embeds only rows whose hash or
+  model changed (newest first, 32 per request, at most 512 per refresh) and deletes rows whose
+  message is gone. The Meta chat is never indexed. Raw access is in `db/messageEmbeddings.ts`, and
+  `deleteConversation` deletes a chat's rows in its transaction. The index is a device-local cache:
+  it is not synced, exported or backed up.
+- **Fail soft.** Any embedding error (a deployment without `/embeddings` answers 404) makes
+  `semanticSearchMessages` return `[]`, logs once and skips the endpoint for ten minutes; the search
+  dialog then hides its **Related** section and the Meta chat's `search_messages` returns only
+  keyword hits. Never surface that as an error.
+- `SearchChatsModal` reads the flag through `hooks/useSemanticSearch.js#useSemanticSearchEnabled`,
+  which tolerates a missing Redux provider, and drops related hits the keyword search already lists.
 
 ## 5. Conventions
 

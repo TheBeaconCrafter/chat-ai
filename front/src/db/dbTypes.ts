@@ -406,6 +406,20 @@ export type SyncRecordRow = {
   hash: string
 }
 
+/**
+ * One embedding vector per chat message for the opt-in semantic search.
+ * `hash` is the hash of the indexed text, so an edited message is re-embedded;
+ * `model` names the embedding model the vector came from.
+ */
+export type MessageEmbeddingRow = {
+  messageId: string
+  conversationId: string
+  hash: string
+  model: string
+  vector: Float32Array | number[]
+  updatedAt: number
+}
+
 export type SyncMetaRow = {
   key: string
   value: any

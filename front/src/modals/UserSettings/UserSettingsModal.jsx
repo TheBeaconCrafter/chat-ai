@@ -28,6 +28,7 @@ import {
 } from "./ChatPreferences";
 import DataSettings from "./DataSettings";
 import UsageSettings from "./UsageSettings";
+import SemanticSearchPreference from "./SemanticSearchPreference";
 import EncryptionSettings from "./EncryptionSettings";
 import {
   isAgentsEnabled,
@@ -221,6 +222,7 @@ export default function UserSettingsModal({
             <SubmissionPreference />
           </div>
           <ConversationSummaryPreference />
+          <SemanticSearchPreference />
           <MessageDisplayPreference />
           <div data-guide="document-conversion-preference">
             <DocumentConversionPreference />

@@ -393,6 +393,7 @@ export default function MetaActionCard({
     set_title_once:
       "user_settings.chat_preferences.suggestions.title_once.label",
     conversation_summaries: "user_settings.chat_preferences.summaries.label",
+    semantic_search: "semantic_search.setting_label",
     show_timestamps: "user_settings.chat_preferences.messages.timestamps.label",
     quiet_disclaimers: "user_settings.chat_preferences.messages.quiet_disclaimers.label",
     send_with_enter: "user_settings.chat_preferences.submission.label",

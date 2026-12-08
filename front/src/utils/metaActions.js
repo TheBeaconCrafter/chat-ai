@@ -24,6 +24,7 @@ const SUPPORTED_SETTING_KEYS = new Set([
   "collapse_reasoning_while_streaming",
   "document_conversion_mode",
   "conversation_summaries",
+  "semantic_search",
   "show_timestamps",
   "quiet_disclaimers",
   "advanced_mode",
@@ -310,6 +311,7 @@ export function getMetaActionProposals(text) {
           key === "sync_auto" ||
           key === "feedback_enabled" ||
           key === "feedback_send_transcripts" ||
+          key === "semantic_search" ||
           key === "advanced_mode") &&
         typeof payload.value !== "boolean"
       ) {

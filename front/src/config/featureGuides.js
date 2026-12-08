@@ -1604,6 +1604,38 @@ export const featureGuides = {
       },
     ],
   },
+  semantic_search: {
+    titleKey: "feature_guide.semantic_search.title",
+    prompt:
+      "Find chats by meaning, not only by exact words. Open user settings, choose the Chat tab, and enable Semantic chat search. Message text is then sent to the GWDG embedding service to build a local index; Search chats shows a Related section. Turning it off deletes the local index.",
+    keywords: [
+      "semantic search",
+      "related chats",
+      "embeddings",
+      "find by meaning",
+      "semantische suche",
+      "ähnliche chats",
+    ],
+    steps: [
+      {
+        target: ['[data-guide="user-settings"]', ".user-profile-button", ".user-profile-block"],
+        textKey: "feature_guide.semantic_search.step1",
+        completeOnTargetClick: true,
+      },
+      {
+        target: '[data-guide="settings-tab-chat"]',
+        prepare: openUserSettings,
+        textKey: "feature_guide.semantic_search.step2",
+        completeOnTargetClick: true,
+      },
+      {
+        target: '[data-guide="semantic-search-preference"]',
+        prepare: () => selectSettingsTab("chat"),
+        textKey: "feature_guide.semantic_search.step3",
+        completeOnTargetClick: true,
+      },
+    ],
+  },
   rendering: {
     titleKey: "feature_guide.rendering.title",
     prompt:
@@ -2380,6 +2412,7 @@ export const FEATURE_CATEGORIES = {
     "advanced_mode",
     "message_timestamps",
     "quiet_disclaimers",
+    "semantic_search",
     "memories",
     "rendering",
     "reasoning_streaming",

@@ -61,6 +61,7 @@ import {
   runOpencodeShellAndWait,
 } from "../apis/opencodeAgents";
 import { FILE_SEARCH_MARKER, FILE_STAT_MARKER } from "./gitLog";
+import { semanticSearchMessages } from "./semanticSearch";
 
 const MAX_CONVERSATIONS = 400;
 const MAX_CONTEXT_CHARS = 60000;
@@ -205,6 +206,7 @@ function buildSettingsLines(userSettings = {}, interfaceSettings = {}) {
       : []),
     `- Set title only on first prompt: ${yesNo(userSettings.set_title_once)}`,
     `- Conversation summaries: ${yesNo(userSettings.conversation_summaries)}`,
+    `- Semantic chat search (semantic_search; sends message text to the embedding service, not end-to-end encrypted): ${yesNo(userSettings.semantic_search === true)}`,
     `- Show message timestamps: ${yesNo(userSettings.show_timestamps)}`,
     `- Quiet notices (skip web search notice, hallucination banner, fork confirmation): ${yesNo(userSettings.quiet_disclaimers)}`,
     `- Send message with: ${sendWithEnter}`,
@@ -1390,8 +1392,12 @@ export function createMetaToolRunner({
       case "search_messages": {
         const query = String(args.query || "").trim();
         if (!query) return "A search query is required.";
-        const [matches, folders, recent] = await Promise.all([
+        const [matches, related, folders, recent] = await Promise.all([
           searchMessages(query).catch(() => []),
+          // Opt-in: only while the user switched semantic search on. It fails soft.
+          userSettings.semantic_search === true
+            ? semanticSearchMessages(query, { limit: 6 }).catch(() => [])
+            : Promise.resolve([]),
           listFolders(),
           /\b(decisions?|action items?|next steps?|todos?|compare|comparison|agreed|beschlossen|entscheid|aufgaben|nächste schritte|vereinbart|vergleich)\b/i.test(
             query,
@@ -1404,7 +1410,11 @@ export function createMetaToolRunner({
           name: (folder.name || "").trim() || "Untitled topic",
         }));
         const seen = new Set();
-        const combined = [...(matches || []), ...(recent || [])].filter((match) => {
+        const combined = [
+          ...(matches || []),
+          ...(related || []).map(({ score: _score, ...match }) => match),
+          ...(recent || []),
+        ].filter((match) => {
           if (!match?.messageId || seen.has(match.messageId)) return false;
           seen.add(match.messageId);
           return true;

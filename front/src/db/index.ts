@@ -39,7 +39,8 @@ import type {
   WorkspaceBlobRow,
   WorkspaceFileReferenceRow,
   SyncMetaRow,
-  SyncRecordRow
+  SyncRecordRow,
+  MessageEmbeddingRow
 } from "./dbTypes"
 
 // ---------- Dexie DB ----------
@@ -66,6 +67,7 @@ export class AppDB extends Dexie {
   workspace_file_references!: Table<WorkspaceFileReferenceRow, string>
   sync_meta!: Table<SyncMetaRow, string>
   sync_records!: Table<SyncRecordRow, [string, string]>
+  message_embeddings!: Table<MessageEmbeddingRow, string>
 
   constructor() {
     super('app-conversations-db')
@@ -384,6 +386,12 @@ export class AppDB extends Dexie {
     // it and drop the extra blobs. New duplicates are prevented by
     // `applyWorkspaceBundle`.
     this.version(19).stores({}).upgrade(collapseDuplicateWorkspaceNodesUpgrade);
+
+    // Opt-in semantic chat search: one embedding vector per message. The index
+    // is a derived cache built lazily on first search, so no backfill is needed.
+    this.version(20).stores({
+      message_embeddings: 'messageId, conversationId',
+    });
   }
 }
 
@@ -1135,7 +1143,8 @@ export async function deleteConversation(conversationId: string) {
     db.workspace_chats,
     db.workspace_sources,
     db.workspace_mounts,
-    db.workspace_file_references],
+    db.workspace_file_references,
+    db.message_embeddings],
     async () => {
       // Delete all files for this conversation (meta + data)
       const fileIds = await db.files_meta
@@ -1172,6 +1181,10 @@ export async function deleteConversation(conversationId: string) {
         await db.workspace_sources.delete(sourceId);
       }
       await db.workspace_file_references
+        .where('conversationId')
+        .equals(conversationId)
+        .delete();
+      await db.message_embeddings
         .where('conversationId')
         .equals(conversationId)
         .delete();

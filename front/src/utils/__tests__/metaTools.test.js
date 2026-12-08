@@ -63,6 +63,11 @@ vi.mock("../../apis/opencodeAgents", () => ({
   readOpencodeFile: (...args) => agentMocks.read(...args),
 }));
 
+const semantic = vi.hoisted(() => ({ search: vi.fn(async () => []) }));
+vi.mock("../semanticSearch", () => ({
+  semanticSearchMessages: semantic.search,
+}));
+
 vi.mock("../personaCatalog", () => ({
   loadPersonaCatalog: vi.fn(async () => [
     {
@@ -431,6 +436,36 @@ describe("Meta chat local tools", () => {
     await expect(run("search_messages", { query: "png" })).resolves.toContain(
       "create a random png",
     );
+  });
+
+  it("adds semantic hits to search_messages only when the user opted in", async () => {
+    semantic.search.mockClear();
+    semantic.search.mockResolvedValue([
+      {
+        messageId: "message-2",
+        conversationId: "chat-1",
+        conversationTitle: "Random PNG",
+        folderId: null,
+        role: "assistant",
+        createdAt: 2,
+        snippet: "an image with noise",
+        score: 0.8,
+      },
+    ]);
+
+    const off = createMetaToolRunner({ ...context, userSettings: {} });
+    await expect(off("search_messages", { query: "picture" })).resolves.not.toContain(
+      "an image with noise",
+    );
+    expect(semantic.search).not.toHaveBeenCalled();
+
+    const on = createMetaToolRunner({
+      ...context,
+      userSettings: { ...(context.userSettings || {}), semantic_search: true },
+    });
+    const output = await on("search_messages", { query: "picture" });
+    expect(output).toContain("an image with noise");
+    expect(output).toContain("create a random png");
   });
 
   it("links chats to the workspaces that hold them", async () => {

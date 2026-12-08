@@ -470,6 +470,8 @@ app.post("/images/generations", (req, res) =>
   forward(req, res, "/images/generations", JSON.stringify(req.body ?? {}), "application/json"),
 );
 app.post("/websearch", (req, res) => forward(req, res, "/websearch", JSON.stringify(req.body ?? {}), "application/json"));
+// Semantic chat search (opt-in in the browser): OpenAI-compatible embeddings.
+app.post("/embeddings", (req, res) => forward(req, res, "/embeddings", JSON.stringify(req.body ?? {}), "application/json"));
 
 // Bug report forwarding. The browser posts GAIA's multipart shape (a JSON
 // `payload` field plus `screenshots`); the body passes through unchanged, so a
