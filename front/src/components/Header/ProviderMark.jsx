@@ -10,6 +10,9 @@ const FAMILIES = [
   { id: "google", match: /gemma|gemini|google|medgemma/i },
   { id: "meta", match: /llama|meta/i },
   { id: "mistral", match: /mistral|mixtral|codestral|devstral|magistral|pixtral/i },
+  { id: "deepseek", match: /deepseek/i },
+  { id: "eurollm", match: /eurollm/i },
+  { id: "glm", match: /(^|[^a-z])glm|zhipu|z\.ai/i },
 ];
 
 export function modelFamily(model) {
@@ -77,7 +80,47 @@ function MistralMark({ size }) {
   );
 }
 
+function DeepSeekMark({ size }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true">
+      <path
+        d="M14.6 4.2c-.3-.1-.5.1-.7.3-.5-.6-1.3-.9-2.2-.9H8.9C5.4 3.6 2 5.7 1.4 9.3c-.2 1.3.2 2.4 1.1 3.1 1.2.9 3 .9 4.6.4 1.1.6 2.4.7 3.5.2 2.1-.8 3.1-3 3.1-5.3.4-.4.8-.9 1-1.5.2-.5.3-1.4-.1-2Z"
+        fill="#4d6bfe"
+      />
+      <circle cx="11" cy="6.4" r="0.9" fill="#ffffff" />
+      <path d="M4.2 10.6c1.4.6 3 .4 4.3-.5" stroke="#ffffff" strokeWidth="1" fill="none" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function EuroLlmMark({ size }) {
+  const stars = Array.from({ length: 8 }, (_, i) => {
+    const a = (i / 8) * Math.PI * 2;
+    return [8 + Math.cos(a) * 4.4, 8 + Math.sin(a) * 4.4];
+  });
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true">
+      <circle cx="8" cy="8" r="7.4" fill="#1d4ed8" />
+      {stars.map(([x, y]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r="1" fill="#ffcc00" />
+      ))}
+    </svg>
+  );
+}
+
+function GlmMark({ size }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true">
+      <rect x="1" y="1" width="14" height="14" rx="3.5" fill="#2f6bff" />
+      <path d="M4.6 4.8h6.8L4.6 11.2h6.8" stroke="#ffffff" strokeWidth="1.7" fill="none" strokeLinejoin="round" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 const MARKS = {
+  deepseek: DeepSeekMark,
+  eurollm: EuroLlmMark,
+  glm: GlmMark,
   qwen: QwenMark,
   google: GoogleMark,
   meta: MetaMark,

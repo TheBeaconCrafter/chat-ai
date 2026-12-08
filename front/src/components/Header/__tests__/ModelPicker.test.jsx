@@ -72,6 +72,9 @@ describe("modelFamily", () => {
     expect(modelFamily(models[1])).toBe("google");
     expect(modelFamily({ id: "meta-llama-3.1-8b" })).toBe("meta");
     expect(modelFamily({ name: "Mistral Large" })).toBe("mistral");
+    expect(modelFamily({ id: "deepseek-v4-flash-0731" })).toBe("deepseek");
+    expect(modelFamily({ name: "EuroLLM 22B Instruct 2512" })).toBe("eurollm");
+    expect(modelFamily({ id: "glm-5.3-flash", name: "GLM 5.3 Flash" })).toBe("glm");
     expect(modelFamily({ name: "Something else" })).toBeNull();
   });
 });
