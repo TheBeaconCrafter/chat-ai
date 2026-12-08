@@ -6,6 +6,7 @@ import { TriangleAlert } from "lucide-react";
 import DemandIndicator from "./DemandIndicator";
 import ProviderMark from "./ProviderMark";
 import E2eeLock from "../Others/E2eeLock";
+import { isModelOffline } from "../../utils/modelStatus";
 
 /**
  * The composer's model list: a search field and one row per model with its
@@ -82,7 +83,7 @@ export default function ModelPicker({ modelsData = [], selectedModel, onChange, 
                   title={model.name}
                   className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition hover:bg-base-200 ${
                     selected ? "bg-base-200 text-base-content" : "text-base-content/85"
-                  } ${model?.status === "offline" ? "opacity-60" : ""}`}
+                  } ${isModelOffline(model) ? "opacity-60" : ""}`}
                 >
                   <ProviderMark model={model} />
                   <span className="min-w-0 flex-1 truncate">{model.name}</span>
