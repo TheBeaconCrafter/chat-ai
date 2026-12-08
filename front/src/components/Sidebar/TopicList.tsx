@@ -17,6 +17,7 @@ import {
   TrashCan,
 } from "@carbon/icons-react";
 
+import { Inbox } from "lucide-react";
 import type { FolderRow } from "../../db/dbTypes";
 import {
   groupRowTint,
@@ -120,8 +121,8 @@ function GroupHeading({
     collapseIds.length > 0 &&
     collapseIds.every((id) => collapsedIds.includes(id));
   return (
-    <div className="flex items-center justify-between gap-2 px-2 pt-0 pb-1">
-      <span className="min-w-0 truncate text-[10px] font-semibold uppercase tracking-wider text-base-content/45">
+    <div className="flex min-h-8 items-center justify-between gap-2 px-3 py-1">
+      <span className="min-w-0 truncate text-xs font-medium text-base-content/50">
         {label}
       </span>
       <div className="flex items-center gap-0.5">
@@ -198,6 +199,7 @@ export default function TopicList({
       flush?: boolean;
       /** A top-level row on the sidebar's own grid: no icon, text at the rows' inset. */
       plain?: boolean;
+      leadingPin?: boolean;
     },
   ) => ReactNode;
   dateGroups: DateGroup[];
@@ -383,7 +385,7 @@ export default function TopicList({
               onOpenTopic(id);
             }
           }}
-          className={`group flex min-h-9 items-center gap-2 rounded-lg px-1 text-xs transition cursor-pointer bg-[var(--group-tint)] hover:bg-[var(--group-tint-hover)] ${
+          className={`group flex min-h-9 items-center gap-3 rounded-lg px-3 text-sm transition cursor-pointer bg-[var(--group-tint)] hover:bg-[var(--group-tint-hover)] ${
             isActiveTopic ? "text-accent" : "text-base-content"
           } ${isDropTarget ? "ring-2 ring-accent/60" : ""}`}
           style={
@@ -405,31 +407,15 @@ export default function TopicList({
             } as CSSProperties
           }
         >
-          <span className="flex flex-shrink-0 items-center gap-1">
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                toggleTopicCollapse(id);
-              }}
-              aria-expanded={!isCollapsed}
-              aria-label={
-                isCollapsed
-                  ? t("folders.expand_topic")
-                  : t("folders.collapse_topic")
-              }
-              className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md text-base-content/50 transition-colors hover:bg-base-300"
-            >
-              <ChevronDown
-                size={12}
-                className={`pointer-events-none transition-transform duration-200 ${
-                  isCollapsed ? "-rotate-90" : "rotate-0"
-                }`}
+          <span className="flex flex-shrink-0 items-center">
+            {neutral ? (
+              <Inbox
+                size={16}
+                aria-hidden="true"
+                className="pointer-events-none flex-shrink-0 text-base-content/50"
               />
-            </button>
-
-            {neutral ? null : (
-              <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center pointer-events-none">
+            ) : (
+              <span className="flex h-4 w-4 flex-shrink-0 items-center justify-center pointer-events-none">
                 {emoji ? (
                   <span
                     aria-hidden="true"
@@ -513,13 +499,34 @@ export default function TopicList({
                 className="h-6 w-6 flex-shrink-0"
               />
             )}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleTopicCollapse(id);
+                }}
+                aria-expanded={!isCollapsed}
+                aria-label={
+                  isCollapsed
+                    ? t("folders.expand_topic")
+                    : t("folders.collapse_topic")
+                }
+                className="ml-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md text-base-content/50 transition-colors hover:bg-base-300"
+              >
+                <ChevronDown
+                  size={12}
+                  className={`pointer-events-none transition-transform duration-200 ${
+                    isCollapsed ? "-rotate-90" : "rotate-0"
+                  }`}
+                />
+              </button>
           </span>
         </div>
 
         {!isCollapsed && (
           <div
             data-guide="topic-chats"
-            className="relative ml-2 mr-1 flex flex-col gap-1 px-2"
+            className="relative ml-3 mr-1 flex flex-col gap-1 px-2"
           >
             <span
               aria-hidden="true"
@@ -699,11 +706,11 @@ export default function TopicList({
           });
         })}
         {pinnedConversations.map((conv) =>
-          // Pinned chats are not groups: they get a dash where a group shows
-          // its chevron, instead of ">" or a vertical connector line.
+          // Pinned chats are not groups: a pin marks them, never a chevron or
+          // a vertical connector line.
           renderConversationRow(conv, {
             showModified: true,
-            leadingDash: true,
+            leadingPin: true,
           }),
         )}
         {renderTopicMenu()}
@@ -758,9 +765,9 @@ export default function TopicList({
                 data-guide="create-topic"
                 aria-label={t("folders.create_button")}
                 title={t("folders.create_button")}
-                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-secondary transition-colors hover:bg-base-300 dark:text-primary"
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-base-content/50 transition-colors hover:bg-base-300 hover:text-base-content"
               >
-                <BookmarkAdd size={16} />
+                <BookmarkAdd size={14} />
               </button>
             }
           />
@@ -821,13 +828,13 @@ export default function TopicList({
                         toggleTopicCollapse(bucketId);
                       }
                     }}
-                    className="group flex items-center gap-2 rounded-lg px-1 py-2 text-xs transition cursor-pointer border border-transparent text-base-content hover:bg-base-300/50"
+                    className="group flex min-h-9 items-center gap-3 rounded-lg px-3 py-1.5 text-xs transition cursor-pointer border border-transparent text-base-content hover:bg-base-300/50"
                   >
                     <ParentIcon
                       size={14}
                       className="flex-shrink-0 pointer-events-none text-base-content/50"
                     />
-                    <span className="flex-1 truncate select-none pointer-events-none font-semibold uppercase tracking-wide text-[10px] text-base-content/70">
+                    <span className="flex-1 truncate select-none pointer-events-none font-medium text-xs text-base-content/70">
                       {t(`folders.dateBuckets.${group.key}`)}
                     </span>
                     <span className="text-[11px] select-none pointer-events-none font-semibold text-base-content/70">

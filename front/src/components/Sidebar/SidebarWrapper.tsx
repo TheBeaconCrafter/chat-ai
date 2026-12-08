@@ -118,7 +118,7 @@ export default function SidebarWrapper({
 
   return (
     <>
-      <div className="hidden md:flex relative min-w-[3.25rem] min-h-0">
+      <div className="hidden md:flex md:row-span-2 relative min-w-[3.25rem] min-h-0">
         {/**<div className={`hidden h-full md:flex ${showSidebar && isDesktop && "md:hidden"}`}> */}
         <div className={`h-full absolute
                       transition-all duration-300 ease-in-out

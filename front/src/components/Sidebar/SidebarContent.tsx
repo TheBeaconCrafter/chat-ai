@@ -754,7 +754,7 @@ export default function SidebarContent({
     const showSummary = summary.length > 0;
     const showCreated = options.showCreated === true;
     const showDateModified = options.showModified === true;
-    const leadingDash = options.leadingDash === true;
+    const leadingPin = options.leadingPin === true;
     // A chat listed under a topic or a workspace takes that group's colour, so
     // its selected state is a tint of the group, never the neutral grey. It
     // also runs edge to edge between the group's two coloured rules.
@@ -764,7 +764,7 @@ export default function SidebarContent({
     const flush = options.flush === true;
     // A top-level row (no topics yet) lines its title up with the icons of the
     // rows above it: the column's px-3 plus the row's px-3.
-    const plain = options.plain === true;
+    const plain = options.plain === true || leadingPin;
     const accentStyle = accentHex
       ? options.neutral
         ? {
@@ -839,18 +839,16 @@ export default function SidebarContent({
           )}
           {/* Title container */}
           <div className="flex items-center h-full w-full group">
-            {leadingDash && (
-              // Sits exactly where a topic's collapse button sits: that row has
-              // px-1 plus the button's p-1, this row has px-2, so the slot is
-              // pulled 4px left and keeps the same 20px footprint.
-              <span
+            {leadingPin && (
+              // A pinned chat says so with a pin in the slot where the rows
+              // above show their icon.
+              <PinFilled
+                size={14}
                 aria-hidden="true"
-                className="-ml-1 mr-2 flex h-5 w-5 shrink-0 select-none items-center justify-center text-xs leading-none text-base-content/50"
-              >
-                -
-              </span>
+                className="mr-3 shrink-0 text-base-content/40"
+              />
             )}
-            {!leadingDash && !flush && !plain && (
+            {!leadingPin && !flush && !plain && (
               <Chat
                 size={14}
                 aria-hidden="true"

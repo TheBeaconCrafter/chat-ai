@@ -34,7 +34,7 @@ vi.mock("../../../modals/ModalContext", () => ({
 const renderConversationRow = (conv, options = {}) => (
   <div
     data-testid={`conv-${conv.id}`}
-    data-leading-dash={options.leadingDash === true ? "true" : "false"}
+    data-leading-pin={options.leadingPin === true ? "true" : "false"}
     data-accent={options.accentHex ?? ""}
     data-flush={options.flush === true ? "true" : "false"}
     data-neutral={options.neutral === true ? "true" : "false"}
@@ -106,7 +106,7 @@ describe("TopicList pinned variant", () => {
       />,
     );
 
-    expect(screen.getByTestId("conv-c1").dataset.leadingDash).toBe("true");
+    expect(screen.getByTestId("conv-c1").dataset.leadingPin).toBe("true");
 
     // No chevron on the chat row and no vertical connector line.
     const chatRow = screen.getByTestId("conv-c1");
@@ -307,7 +307,7 @@ describe("TopicList group colours", () => {
     }
   });
 
-  it("gives Unsorted Chats no glyph slot at all, so its name can start at the icon", () => {
+  it("gives every group the same 16px icon slot, so all names line up", () => {
     const looseChat = { id: "c11", title: "Loose chat", lastModified: 1 };
     render(
       <TopicList
@@ -317,13 +317,10 @@ describe("TopicList group colours", () => {
       />,
     );
 
-    const slotFor = (name) =>
-      rowFor(name).firstElementChild.querySelector("span.h-6.w-6");
-    // A colourless group has no colour to show, so it keeps no slot: the name
-    // moves into the space the icon would have taken.
-    expect(slotFor("Unsorted Chats")).toBeNull();
-    expect(rowFor("Unsorted Chats").querySelector(".rounded-full")).toBeNull();
-    expect(slotFor("Violet topic")).not.toBeNull();
+    const lead = (name) => rowFor(name).firstElementChild;
+    // Unsorted Chats shows an inbox where a topic shows its icon.
+    expect(lead("Unsorted Chats").querySelector("svg")).not.toBeNull();
+    expect(lead("Violet topic").querySelector("span.h-4.w-4")).not.toBeNull();
     // Its number still sits where a topic's number sits, beside the ••• menu.
     expect(
       rowFor("Unsorted Chats").lastElementChild.querySelector("button"),
@@ -398,7 +395,7 @@ describe("TopicList grouping headings", () => {
   const dateGroup = { key: "today", conversations: [chat] };
   const button = (name) => screen.getByRole("button", { name });
 
-  it("wears the all-caps section type of the by-date and by-size labels", () => {
+  it("wears the quiet sentence-case type of the sidebar's section bands", () => {
     render(
       <TopicList
         {...baseProps}
@@ -407,14 +404,13 @@ describe("TopicList grouping headings", () => {
     );
 
     const label = screen.getByText("Topics");
-    expect(label.className).toContain("text-[10px]");
-    expect(label.className).toContain("font-semibold");
-    expect(label.className).toContain("uppercase");
-    expect(label.className).toContain("tracking-wider");
-    expect(label.className).toContain("text-base-content/45");
+    expect(label.className).toContain("text-xs");
+    expect(label.className).toContain("font-medium");
+    expect(label.className).not.toContain("uppercase");
+    expect(label.className).toContain("text-base-content/50");
   });
 
-  it("sits tight under the CHATS band instead of floating below it", () => {
+  it("starts at the sidebar's shared left edge", () => {
     render(
       <TopicList
         {...baseProps}
@@ -423,10 +419,7 @@ describe("TopicList grouping headings", () => {
     );
 
     const heading = screen.getByText("Topics").parentElement;
-    // No padding of its own on top: the band's own 4px margin and the list's gap
-    // are the whole distance, so the label sits ~8px under the band, not 16px.
-    expect(heading.className).toContain("pt-0");
-    expect(heading.className).not.toContain("py-1");
+    expect(heading.className).toContain("px-3");
   });
 
   it("folds every date bucket from the by-date heading", () => {
@@ -496,7 +489,7 @@ describe("TopicList grouping headings", () => {
 });
 
 describe("TopicList row controls", () => {
-  it("puts the disclosure arrow at the leading edge of the topic row", () => {
+  it("puts the disclosure arrow at the trailing edge of the topic row", () => {
     const topic = { id: "t4", name: "Trailing topic", color: "violet" };
     render(
       <TopicList
@@ -510,16 +503,10 @@ describe("TopicList row controls", () => {
 
     const row = screen.getByText("Trailing topic").closest('[role="button"]');
     const toggle = row.querySelector('button[aria-label="Collapse topic"]');
-    const lead = row.firstElementChild;
-
-    // The chevron opens the row, like the Chats and Workspaces bands; the
-    // emoji/icon slot follows it in the same 4px rhythm.
-    expect(lead.contains(toggle)).toBe(true);
-    expect(lead.firstElementChild).toBe(toggle);
-    expect(lead.className).toContain("gap-1");
+    // The icon leads, like every other sidebar row; the chevron closes the tail.
+    expect(row.firstElementChild.contains(toggle)).toBe(false);
+    expect(row.lastElementChild.lastElementChild).toBe(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
-    // Nothing folds the topic from the tail any more.
-    expect(row.lastElementChild.contains(toggle)).toBe(false);
   });
 
   it("keeps the count and the options menu in one flush tail group", () => {
@@ -539,12 +526,12 @@ describe("TopicList row controls", () => {
     // The count leads the group; no gap utility, so the menu sits flush.
     expect(tail.firstElementChild.textContent).toBe("1");
     expect([...tail.querySelectorAll("button")].map((b) => b.ariaLabel)).toEqual(
-      ["Topic options"],
+      ["Topic options", "Collapse topic"],
     );
     expect(tail.className).not.toContain("gap-");
-    // The band is the same 40px box as a workspace band.
+    // The band is the same box as a workspace band, on the shared left edge.
     expect(row.className).toContain("min-h-9");
-    expect(row.className).toContain("px-1");
+    expect(row.className).toContain("px-3");
     expect(row.className).not.toContain("py-2");
   });
 });
