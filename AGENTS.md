@@ -590,12 +590,20 @@ ids only — pinned topics, regular topics, and the unsorted bucket once it hold
 expand-all once every one of those ids is collapsed. Sections, date buckets, workspaces and agents
 share the same `collapsed_topics` list and must stay untouched.
 
-The Pinned, Chats, Workspace, Agents and MCP Servers sections share one header style: an uppercase
-semibold label row on a `bg-base-200/70` band, with `mx-2 my-1.5 border-t border-base-300` rules
-between the sections in `SidebarContent`. Every header starts with the collapse chevron and then a
-12 px section icon (chat bubble, workspace grid, robot, server; Pinned uses its pin there), so the
-sections stay distinguishable while collapsed. A new sidebar section should reuse that pattern,
-icon included. The Workspace section header and the workspace rows, and the topic rows in
+The Pinned, Chats, Workspace, Agents and MCP Servers sections share one quiet header style: a
+`-mx-2 mb-0.5 flex min-h-8 … rounded-lg px-2 py-1` band whose label is `text-xs font-medium
+text-base-content/50` (sentence case, not uppercase), with `mx-2 my-1.5 border-t border-base-300`
+rules between the sections in `SidebarContent`. Headers start with the collapse chevron; the Chats
+band ("Recent chats", `shell.recent_chats`) has no section icon, the others keep a 12 px one (pin,
+workspace grid, robot, server) so they stay distinguishable while collapsed. A new sidebar section
+should reuse that pattern. The sidebar sits on the `base-200` plane, so row hovers inside it are
+`hover:bg-base-300/50`, never `hover:bg-base-200` (which is invisible there). Workspaces, Agents, MCP
+Servers and the Persona/Import rows are grouped under one collapsible **Workspace tools** row
+(`WORKSPACE_TOOLS_ID = "__workspace_tools__"` in `collapsed_topics`), open by default so the feature
+guides that target those rows still find them. Chat search is not inline any more: the top block's
+**Search chats** row (`data-guide="search-chats"`) opens the `searchChats` modal
+(`Sidebar/Modals/SearchChatsModal.jsx`, input `data-guide="search-input"`), which searches titles of
+this browser's chats, newest first. The Workspace section header and the workspace rows, and the topic rows in
 `TopicList`, are the exception to that pattern: their disclosure chevron sits at the trailing
 edge of the row, after the label (and after the per-row actions), never before the icon.
 Chat rows nested under a workspace reuse the topic chat row's chrome exactly — `rounded-xl
@@ -611,10 +619,20 @@ switch lives in one place only — the profile modal's Advanced tab
 removed from the prompt box's chat settings panel on 2026-11-17 so the prompt
 panel stays to model/temperature; with it off the sidebar is chats, topics and workspaces.
 
-The chat's close control is a circle X (`Conversation/CloseChatButton.jsx`, `data-guide="close-chat"`)
-rendered in normal flow at the top of the messages area, directly below `HallucinationWarning` and any
-persona banner — never floating over the conversation, and never stacked above the undo button, which
-alone stays in the bottom-right cluster.
+The chat's close control is a ghost square X (`Conversation/CloseChatButton.jsx`, `data-guide="close-chat"`)
+rendered in normal flow in the chat's **title row** — the `<h1>` with the chat title at the top of the
+messages column, above `HallucinationWarning` and any persona banner — never floating over the
+conversation, and never stacked above the undo button, which alone stays in the bottom-right cluster.
+
+The composer (`Prompt/Prompt.jsx`) is one `rounded-2xl` card on `bg-base-100`, `max-w-3xl`: the
+textarea on top, then a toolbar with the attach/voice/workspace/tools/settings controls on the left and
+the data-safety indicator, the model pill (`Prompt/ModelButton.jsx`), abort and the square send button
+on the right. The model pill opens `Header/ModelPicker.jsx` (search plus one row per model with its
+family mark from `Header/ProviderMark.jsx`, the yellow triangle for `external` models, the E2EE lock and
+the load) in a Headless UI `PopoverPanel`, because the card is an overflow container; `placement` opens
+it below the card in the empty-chat hero (md and up) and above it once the composer is docked. The
+header mounts a `headless` `ModelSelectorWrapper`, which renders nothing but still runs the fallback
+that replaces a stored model the deployment does not offer (§4.12).
 
 ### 4.16 Meta chat works from conversation summaries, not messages
 
