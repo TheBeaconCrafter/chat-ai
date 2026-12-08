@@ -16,6 +16,7 @@ import { useSendMessage } from "../../../hooks/useSendMessage";
 import { useForkConversation } from "../../../hooks/useForkConversation";
 import { useModal } from "../../../modals/ModalContext";
 import MetaBox from "./MetaBox";
+import ProviderMark from "../../Header/ProviderMark";
 import PersonaCard from "../../Others/PersonaCard";
 import MetaActionCard from "./MetaActionCard";
 import FeedbackButtons from "./FeedbackButtons";
@@ -356,12 +357,25 @@ export default React.memo(({ localState, setLocalState, message_index, modelsDat
     });
   };
 
+  // The model that wrote this answer, resolved against the model list for its
+  // family mark; an id or name the list no longer has still gets a mark.
+  const answerModel = useMemo(() => {
+    const name = message?.meta?.model;
+    if (!name) return null;
+    const list = Array.isArray(modelsData) ? modelsData : [];
+    return (
+      list.find((model) => model?.name === name || model?.id === name) || {
+        name,
+      }
+    );
+  }, [message?.meta?.model, modelsData]);
+
   return (
     <div
       key={message_index}
       ref={assistantMessage}
-      className={`text-base-content overflow-hidden
-          ${editMode ? "px-1 pt-1" : "px-3 pt-3"}`}
+      className={`group/answer text-base-content overflow-hidden
+          ${editMode ? "px-1 pt-1" : "px-1 pt-5"}`}
     >
       {isContentEmpty ? (
         <div
@@ -538,8 +552,8 @@ export default React.memo(({ localState, setLocalState, message_index, modelsDat
                 )}
               <MessageTimestamp message={message} className="pt-1" />
               {/* Bottom panel for message */}
-              <div className="group flex justify-between w-full mt-1 gap-2">
-                {/* Buttons on the bottom right */}
+              <div className="group flex justify-between w-full gap-2 text-base-content/60 opacity-70 md:opacity-40 group-hover/answer:opacity-100 focus-within:opacity-100 transition-opacity duration-200">
+                {/* Buttons on the bottom left */}
                 <div className="flex items-center justify-end gap-3 overflow-hidden">
                   {aiMarkerAsset && (
                     <span
@@ -580,8 +594,16 @@ export default React.memo(({ localState, setLocalState, message_index, modelsDat
                       </button>
                     ))}
                   </div>
-                  { /* Show message metadata */
+                  { /* Show message metadata, led by the answering model's mark */
                   message?.meta && (<div className="w-px h-6 bg-base-300 opacity-25 group-hover:opacity-100 transition-opacity duration-300"></div>)}
+                  {message?.meta?.model && (
+                    <span
+                      className="inline-flex shrink-0"
+                      title={t("shell.answered_by", { model: message.meta.model })}
+                    >
+                      <ProviderMark model={answerModel} size={14} />
+                    </span>
+                  )}
                   {
                   message?.meta && (
                     <MetaBox meta={message.meta} /> 

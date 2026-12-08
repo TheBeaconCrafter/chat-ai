@@ -39,11 +39,11 @@ export default React.memo(({
         <div
             ref={userMessage}
             key={message_index}
-            className={`flex flex-col items-end max-w-full group pt-2`}
+            className={`flex flex-col items-end max-w-full group pt-4`}
             >
             {/* Message content */}
             {!editMode && (
-                <div className="flex flex-row w-fit p-2.5 gap-1.5 text-base-content overflow-y-auto border border-base-300 rounded-xl bg-chat items-start">
+                <div className="flex flex-row w-fit max-w-[85%] px-4 py-2.5 gap-1.5 text-base-content overflow-y-auto rounded-2xl rounded-br-md bg-chat items-start">
                     {/* Display message text */}
                     <MessageTextContainer message={message} />
                 </div>
@@ -77,7 +77,7 @@ export default React.memo(({
             )}
          {/* Buttons area */}
             {!editMode && (
-                <div className="flex flex-row pt-2 w-fit opacity-25 md:opacity-0 group-hover:opacity-100 transition-opacity duration-300 gap-2.5 items-center justify-end ml-auto">
+                <div className="flex flex-row pt-1 w-fit opacity-60 md:opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200 gap-1 items-center justify-end ml-auto text-base-content/60">
                     {/* Retry button */}
                     <RetryButton
                         localState={localState}
