@@ -16,7 +16,7 @@ const renderModal = (onClose = vi.fn()) => {
 // click on the overlay is two events, not one. In this app the page root is one
 // of the dialog's containers, so the overlay itself is what lies outside.
 const clickOutside = () => {
-  const overlay = document.querySelector(".backdrop-blur-sm");
+  const overlay = document.querySelector("[data-modal-overlay]");
   if (!overlay) throw new Error("Overlay not rendered");
   fireEvent.pointerDown(overlay);
   fireEvent.pointerUp(overlay);

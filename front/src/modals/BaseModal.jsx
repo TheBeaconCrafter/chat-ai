@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { Trans } from "react-i18next";
-import cross_sm from "../assets/icons/cross_sm.svg";
+import { Close } from "@carbon/icons-react";
 
 // The app's double-click window. A dialog opened by a click sees the second
 // click of that double click land on its own overlay, and Headless UI would
@@ -63,7 +63,7 @@ export default function BaseModal({
           leaveFrom="opacity-100"
           leaveTo="opacity-0"
         >
-          <div className="fixed inset-0 backdrop-blur-sm bg-black/5" />
+          <div className="fixed inset-0 bg-black/40" data-modal-overlay="" />
         </Transition.Child>
 
         {/* Centered Modal */}
@@ -79,11 +79,11 @@ export default function BaseModal({
               leaveTo="opacity-0 scale-95"
             >
               <Dialog.Panel
-                className={`rounded-box bg-base-100 text-base-content w-full ${maxWidth} shadow-lg`}
+                className={`w-full ${maxWidth} rounded-2xl border border-base-300 bg-base-100 text-base-content shadow-2xl`}
               >
                 {/* Header */}
-                <div className="flex justify-between items-center p-5 pb-3">
-                  <Dialog.Title className="font-semibold text-sm text-accent">
+                <div className="flex items-start justify-between gap-3 p-5 pb-3">
+                  <Dialog.Title className="pt-0.5 text-lg font-semibold leading-snug tracking-tight text-base-content">
                     {titleNode ?? (
                       <Trans i18nKey={titleKey} values={titleValues} />
                     )}
@@ -93,14 +93,10 @@ export default function BaseModal({
                   {!minimal && !isForced && (
                   <button
                     onClick={onClose}
-                    className="btn btn-ghost btn-sm btn-square"
+                    className="btn btn-ghost btn-sm btn-square -mr-1 text-base-content/60 hover:text-base-content"
                     aria-label="Close dialog"
                   >
-                    <img
-                      src={cross_sm}
-                      alt="Close"
-                      className="h-[24px] w-[24px]"
-                    />
+                    <Close size={20} aria-hidden="true" />
                   </button>
                   )}
                 </div>
