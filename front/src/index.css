@@ -17,25 +17,28 @@
   name: "chatai";
   default: true;
   color-scheme: light;
+  /* Light mode mirrors the dark "calmer workspace": soft greys instead of a
+     cold blue-grey, ink instead of pure black, and muted versions of the
+     brand colours so nothing shouts. */
   --color-base-100: #ffffff;
-  --color-base-200: #f3f4f6;
-  --color-base-300: #e5e7eb;
-  --color-base-content: #111111;
-  --color-primary: #b4388d;
+  --color-base-200: #f7f7f8;
+  --color-base-300: #e7e7ea;
+  --color-base-content: #1f2328;
+  --color-primary: #9c4a80;
   --color-primary-content: #ffffff;
-  --color-secondary: #695ea2;
+  --color-secondary: #6b64a0;
   --color-secondary-content: #ffffff;
-  --color-accent: #009ee0;
+  --color-accent: #2a88b8;
   --color-accent-content: #ffffff;
-  --color-neutral: #2b2b2b;
+  --color-neutral: #2f3337;
   --color-neutral-content: #ffffff;
-  --color-info: #2563eb;
+  --color-info: #3b74c9;
   --color-info-content: #ffffff;
-  --color-success: #16a34a;
+  --color-success: #2f8a57;
   --color-success-content: #ffffff;
-  --color-warning: #ca8a04;
+  --color-warning: #b07d1a;
   --color-warning-content: #ffffff;
-  --color-error: #dc2626;
+  --color-error: #c44545;
   --color-error-content: #ffffff;
   --radius-selector: 1rem;
   --radius-field: 0.5rem;
@@ -45,7 +48,7 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-  --chat: #f1f2f4;
+  --chat: #f3f3f5;
 }
 
 /* Dark variant of the chatai theme, applied by the body `dark` class */
@@ -106,22 +109,23 @@
 /* ──────────────────────────────────────────────────────────
    Theme + base
    ────────────────────────────────────────────────────────── */
-/* Light mode (default) */
-:root {
-  /* … keep your other vars … */
-  --scroll-thumb: #9ca3af; /* Tailwind gray-400 */
-  --scroll-track: transparent;
-
-  scrollbar-color: var(--scroll-thumb) var(--scroll-track);
-  scrollbar-width: thin;
+/* Scrollbars: one quiet thumb on a transparent track, in both themes. The
+   colour is recomputed on body because body.dark redefines base-content. */
+:root,
+body {
+  --scroll-thumb: color-mix(in oklab, var(--color-base-content) 22%, transparent);
+  --scroll-thumb-hover: color-mix(in oklab, var(--color-base-content) 38%, transparent);
 }
 
-/* Dark mode */
-.dark {
-  --scroll-thumb: #6b7280; /* Tailwind gray-500 (neutral on dark) */
-  --scroll-track: #1f2937; /* Tailwind gray-800 (subtle track) */
-
-  scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+/* Chromium ignores ::-webkit-scrollbar as soon as an element has
+   scrollbar-color or scrollbar-width, and then draws Windows' classic bar with
+   arrow buttons and a track. Only browsers without the pseudo-elements
+   (Firefox) get the standard properties. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-color: var(--scroll-thumb) transparent;
+    scrollbar-width: thin;
+  }
 }
 
 html,
@@ -166,23 +170,26 @@ body {
    Applies to ALL scrollable elements (no class needed)
    ────────────────────────────────────────────────────────── */
 *::-webkit-scrollbar {
-  width: 2px;
-  height: 2px;
+  width: 10px;
+  height: 10px;
 }
 
 *::-webkit-scrollbar-track {
   background: transparent;
 }
 
+/* The transparent border insets the thumb, so it reads as a 4px pill
+   while the hit area stays 10px wide. */
 *::-webkit-scrollbar-thumb {
-  background-color: var(--color-accent);
-  border-radius: 2px;
-  border: 1px solid transparent;
+  background-color: var(--scroll-thumb);
+  border-radius: 9999px;
+  border: 3px solid transparent;
   background-clip: padding-box;
+  min-height: 32px;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  filter: brightness(0.9);
+  background-color: var(--scroll-thumb-hover);
 }
 
 /* Remove scrollbar buttons */
@@ -280,7 +287,6 @@ body {
   display: inline-block;
   overflow-x: auto; /* let scrollbar show if needed */
   -ms-overflow-style: auto;
-  scrollbar-width: thin; /* Firefox respects global but we ensure thin here */
 }
 
 .react-markdown-output.light pre {

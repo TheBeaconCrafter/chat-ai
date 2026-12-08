@@ -404,8 +404,13 @@ Verified in `back/service.mjs`:
   `/chat/completions`; its success path already copies every header), and the global `cors()`
   lists them in `exposedHeaders` — a new header must be added there too, or a cross-origin page
   cannot read it. The front end records them through `utils/rateLimits.js#rateLimitRecordingFetch`
-  (wrapped around `e2eeFetch` in `openaiClient.js` and `agent/runAgent.ts`); the store is
-  in-memory only, and `RateLimitMeter` / Settings → Usage render only windows that were seen. A
+  (wrapped around `e2eeFetch` in `openaiClient.js` and `agent/runAgent.ts`). The SAIA gateway
+  names its windows `x-ratelimit-{limit,remaining,reset}-requests-{10s,hour,day}`; the bare
+  `x-ratelimit-limit-<window>` form is read too. The last snapshot is cached in
+  `localStorage["chatai.rateLimits"]` so the Usage tab survives a reload, and `RateLimitMeter` /
+  Settings → Usage render only windows that were seen. The Usage tab shows the same per-scope
+  (`external` / `internal`) budgets as the sidebar card (`buildUsageSummary`) when `/user` has no
+  `limits` object. A
   429 is turned into "Your organisation's daily limit is reached. It resets in 4 h." by
   `utils/modelErrors.js#friendlyModelError` in `sendMessage.jsx`.
 - **A 503 "Model Not Loaded" is a cold start, not an outage.** `fetchClient.js#request` and, for
@@ -576,8 +581,8 @@ chats and topics (rendered by `TopicList` with `variant="pinned"`, which renders
 no header, collapse logic or create-topic row) plus pinned workspaces and agents. Those two lists
 are the real components rendered a second time with `variant="pinned"`, so a pinned row is the whole
 subtree (attached chats, agents and sessions) with its own options menu, not a link row. Pinned chats
-are not groups, so they are marked with a leading
-dash in the slot where a topic shows its collapse chevron, and never with a vertical connector line.
+are not groups, so they are marked with a 14 px pin (`leadingPin`) where the rows above show their
+icon, and never with a vertical connector line.
 `SidebarContent` builds one `topicListProps` object and spreads it into both `TopicList` instances.
 Pinned workspaces and agents stay in `WorkspaceList` / `AgentList` as well, so the pinned row is a
 second view, not a move; they are unpinned from the pinned row's options menu or their own row's
@@ -633,7 +638,8 @@ mode only — Agents and MCP Servers below the chats. There is no "Workspace too
 `WORKSPACE_TOOLS_ID` is still exported so old `collapsed_topics` entries stay harmless. While no topic
 exists, topic grouping renders the chats as one flat list (`data-guide="flat-chats"`) with a
 "New topic" row under it, instead of a Topics heading and an Unsorted bucket. The collapsed desktop
-sidebar is an icon rail (`Sidebar/SidebarRail.tsx`, 3.25 rem): new chat, search, Ask Chatty,
+sidebar is an icon rail (`Sidebar/SidebarRail.tsx`, 3.25 rem; `SidebarWrapper` spans both grid rows,
+so the sidebar runs to the window's bottom edge and the footer bar sits under the chat column only): new chat, search, Ask Chatty,
 workspaces, persona, and the user's initials at the bottom. It has no expand button: a click on its
 empty middle opens the sidebar, as does the header's sidebar toggle. The sidebar's usage card
 (`SidebarUsageSummary`) is a link to Settings → Usage (`expandable={!onOpenUsage}`), never an
@@ -2883,6 +2889,11 @@ it in `get_user_settings` and proposes it through `SET_SETTING` (boolean only).
   `interface_settings.dark_mode`. `index.css` re-declares the daisyUI color variables under `.dark`
   (daisyUI themes are otherwise keyed on `data-theme`) and maps Tailwind's `dark:` variant to that
   class. The source of truth is that Redux flag, not the OS preference.
+- **Scrollbars** are styled once in `index.css`: Chromium gets `::-webkit-scrollbar` (a 4 px pill on a
+  transparent track), and only browsers without those pseudo-elements get `scrollbar-color` /
+  `scrollbar-width`, inside `@supports not selector(::-webkit-scrollbar)`. Never set either standard
+  property on an element or in a utility: Chromium then ignores the pseudo-elements and draws the
+  Windows classic bar with arrow buttons.
 - **i18n:** user-facing strings go through `react-i18next` `t()`. `i18n/en.js` and `i18n/de.js`
   currently have identical top-level key sets — add every new key to **both**.
 - **Modals** are opened through the `useModal()` hook from `modals/ModalContext.jsx` and built on
