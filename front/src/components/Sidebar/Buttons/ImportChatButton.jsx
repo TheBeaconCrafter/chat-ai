@@ -201,6 +201,34 @@ export default function ImportChatButton({
     );
   }
 
+  // A labelled row in the sidebar's Workspace tools group.
+  if (variant === "row") {
+    return (
+      <>
+        <input
+          type="file"
+          ref={hiddenFileInputJSON}
+          accept="application/JSON"
+          onChange={handleFilesChangeJSON}
+          className="hidden"
+        />
+        <button
+          type="button"
+          onClick={handleClickJSON}
+          disabled={loading}
+          data-guide="import-chat"
+          className={`flex min-h-9 w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-1.5 text-left text-sm text-base-content/80 transition hover:bg-base-300/50 hover:text-base-content ${
+            loading ? "cursor-not-allowed opacity-50" : ""
+          }`}
+          style={{ WebkitTapHighlightColor: "transparent" }}
+        >
+          <Upload size={16} className="shrink-0 text-base-content/60" />
+          <span className="truncate">{t("shell.import_chat")}</span>
+        </button>
+      </>
+    );
+  }
+
   // Default fallback
   return null;
 }

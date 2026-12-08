@@ -27,7 +27,7 @@ export default function SidebarUserCard({ localState, userData, modelsData }) {
         }
       }}
       aria-label={t("user_settings.title")}
-      className="user-profile-block flex items-center gap-2 px-3 py-3 rounded-2xl cursor-pointer hover:bg-base-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+      className="user-profile-block flex items-center gap-2.5 rounded-lg px-3 py-2.5 cursor-pointer hover:bg-base-300/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
       data-guide="user-settings"
       style={{ WebkitTapHighlightColor: "transparent" }}
     >

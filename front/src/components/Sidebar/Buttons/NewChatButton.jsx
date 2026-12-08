@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { AddFilled } from "@carbon/icons-react";
+import { Add, AddFilled } from "@carbon/icons-react";
 import { useToast } from "../../../hooks/useToast";
 import ShortcutTooltip from "../ShortcutTooltip";
 import { useModal } from "../../../modals/ModalContext";
@@ -54,15 +54,12 @@ export default function NewChatButton({
         <button
           onClick={() => {onNewConversation(topicId);}}
           data-guide="new-chat"
-          className={`cursor-pointer w-full text-base-content font-medium touch-manipulation transition-colors
-            pl-2 pr-4 py-3 rounded-2xl flex items-center justify-start gap-3 text-sm text-accent
- hover:bg-base-200
-            `}
+          className="flex min-h-10 w-full cursor-pointer items-center gap-3 rounded-lg bg-accent/15 px-3 py-2 text-sm font-medium text-accent transition-colors hover:bg-accent/25 touch-manipulation"
           style={{
             WebkitTapHighlightColor: "transparent"
           }}
         >
-          <AddFilled size={22} className="text-accent" />
+          <Add size={18} className="shrink-0" />
           <span className="truncate">
             {t("sidebar.new_conversation")}
           </span>

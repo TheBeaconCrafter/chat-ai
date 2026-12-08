@@ -390,7 +390,7 @@ export default function WorkspaceList({
       <button
         type="button"
         onClick={() => dispatch(toggleTopic("__workspaces__"))}
-        className="flex min-w-0 flex-1 cursor-pointer items-center gap-1 rounded-md text-left text-[11px] font-semibold uppercase tracking-wide text-base-content/70 transition hover:text-base-content"
+        className="flex min-w-0 flex-1 cursor-pointer items-center gap-1 rounded-md text-left text-xs font-medium text-base-content/50 transition hover:text-base-content"
         aria-expanded={!collapsed}
       >
         <ChevronDown
@@ -409,7 +409,7 @@ export default function WorkspaceList({
         type="button"
         onClick={create}
         data-guide="workspace-add-source"
-        className="flex h-6 w-6 items-center justify-center rounded-md text-base-content/50 transition hover:bg-base-200 hover:text-accent"
+        className="flex h-6 w-6 items-center justify-center rounded-md text-base-content/50 transition hover:bg-base-300/50 hover:text-accent"
         title={t("workspace.new_workspace")}
         aria-label={t("workspace.new_workspace")}
       >
@@ -564,7 +564,7 @@ export default function WorkspaceList({
                           );
                         }}
                         data-guide="pin-workspace-menu-item"
-                        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content/80 transition hover:bg-base-200"
+                        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content/80 transition hover:bg-base-300/50"
                       >
                         {workspace.pinned ? (
                           <PinFilled size={14} />
@@ -586,7 +586,7 @@ export default function WorkspaceList({
                           });
                         }}
                         data-guide="workspace-manage"
-                        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content/80 transition hover:bg-base-200"
+                        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content/80 transition hover:bg-base-300/50"
                       >
                         <Edit size={14} />
                         {t("workspace.manage_workspace")}
@@ -598,7 +598,7 @@ export default function WorkspaceList({
                           navigate(`/workspace/${workspace.id}/files`);
                         }}
                         data-guide="workspace-file-manager"
-                        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content/80 transition hover:bg-base-200"
+                        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content/80 transition hover:bg-base-300/50"
                       >
                         <Folder size={14} />
                         {t("workspace.file_manager")}
@@ -614,7 +614,7 @@ export default function WorkspaceList({
                           });
                         }}
                         data-guide="attach-agent-session-menu-item"
-                        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content/80 transition hover:bg-base-200"
+                        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content/80 transition hover:bg-base-300/50"
                       >
                         <Link size={14} />
                         {t("workspace.attach_agent_session")}
@@ -747,7 +747,7 @@ export default function WorkspaceList({
                         className={`group/agent flex items-center gap-1 rounded-md px-1 py-0.5 ${
                           agentActive
                             ? "bg-base-200 text-base-content"
-                            : "hover:bg-base-200"
+                            : "hover:bg-base-300/50"
                         }`}
                       >
                         <button

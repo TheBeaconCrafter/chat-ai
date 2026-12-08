@@ -100,7 +100,7 @@ export default function IconColorPicker({
               aria-label={item.label}
               title={item.label}
               className={`flex h-9 w-9 items-center justify-center rounded-lg transition ${
-                selected ? "" : "text-base-content/70 hover:bg-base-200"
+                selected ? "" : "text-base-content/70 hover:bg-base-300/50"
               }`}
               style={
                 selected

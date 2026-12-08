@@ -97,7 +97,7 @@ export default function AiServicesMenu({ compact = false }: { compact?: boolean 
                 key={item.description}
                 href={item.href}
                 className="group flex flex-col items-center p-2 rounded-xl
- hover:bg-base-200 focus:bg-base-200
+ hover:bg-base-300/50 focus:bg-base-200
                            transition-all duration-150 outline-none border border-transparent hover:border-base-300"
               >
                 <div className="flex

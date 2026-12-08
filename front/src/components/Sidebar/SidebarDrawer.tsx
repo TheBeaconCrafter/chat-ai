@@ -21,7 +21,7 @@ export default function SidebarDrawer({ children }: { children: ReactNode }) {
         id="sidebardrawer"
         className={`brand-sidebar fixed top-0 left-0 pt-1 z-40 h-dvh md:h-dvh transition-transform duration-200
           ${showSidebar ? "translate-x-0" : "-translate-x-full"} 
- bg-base-100 shadow-lg`}
+ border-r border-base-300 bg-base-200 shadow-lg`}
       >
         {children}
       </div>

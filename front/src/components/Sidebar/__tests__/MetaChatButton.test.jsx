@@ -16,28 +16,28 @@ const metaRow = () => {
 };
 
 describe("sidebar Help/Meta chat row", () => {
-  it("is the size of a section band", () => {
+  it("is one of the navigation rows under New chat", () => {
     const row = metaRow();
 
-    expect(row).toContain('className="px-1 pb-1"');
-    expect(row).toMatch(/className={`flex min-h-8 w-full/);
+    // The same quiet row as Search chats, so the two line up glyph for glyph.
+    expect(row).toContain("${NAV_ROW_CLASS}");
+    expect(source).toMatch(/data-guide="search-chats"[\s\S]*?className={NAV_ROW_CLASS}/);
   });
 
-  it("starts its glyph where the New Chat plus starts", () => {
-    const row = metaRow();
-
-    expect(row).toContain("pl-4 pr-1.5");
-    expect(source).toContain(
-      'className="flex items-center justify-between gap-1 px-3 pb-0"',
+  it("sits in the block that starts with New chat", () => {
+    const block = source.slice(
+      source.indexOf('variant={"sidebar"}'),
+      source.indexOf('data-guide="meta-chat"'),
     );
+
+    expect(block).toContain('data-guide="search-chats"');
   });
 
-  it("keeps its own style", () => {
+  it("keeps its own mark and its active state", () => {
     const row = metaRow();
 
-    expect(row).toContain("gap-1.5 rounded-lg py-1");
-    expect(row).toContain("text-left text-xs");
-    expect(row).toContain("hover:bg-base-200 hover:text-base-content");
     expect(row).toContain("<ChattyLogo");
+    expect(row).toContain('location.pathname === "/meta"');
+    expect(row).toContain("bg-accent/10");
   });
 });

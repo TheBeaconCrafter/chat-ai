@@ -450,11 +450,11 @@ export default function AgentList({
   };
 
   const header = variant === "all" && (
-    <div className="-mx-2 mb-1 flex min-h-8 items-center gap-1 rounded-lg bg-base-200/70 px-3 py-1">
+    <div className="-mx-2 mb-0.5 flex min-h-8 items-center gap-1 rounded-lg px-2 py-1">
       <button
         type="button"
         onClick={() => dispatch(toggleTopic("__agents__"))}
-        className="flex min-w-0 flex-1 cursor-pointer items-center gap-1 rounded-md text-left text-[11px] font-semibold uppercase tracking-wide text-base-content/70 transition hover:text-base-content"
+        className="flex min-w-0 flex-1 cursor-pointer items-center gap-1 rounded-md text-left text-xs font-medium text-base-content/50 transition hover:text-base-content"
         aria-expanded={!collapsed}
       >
         <ChevronDown
@@ -473,7 +473,7 @@ export default function AgentList({
         type="button"
         onClick={spawn}
         data-guide="agents-spawn"
-        className="flex h-6 w-6 items-center justify-center rounded-md text-base-content/50 transition hover:bg-base-200 hover:text-accent"
+        className="flex h-6 w-6 items-center justify-center rounded-md text-base-content/50 transition hover:bg-base-300/50 hover:text-accent"
         title={t("agents.spawn")}
         aria-label={t("agents.spawn")}
       >
@@ -513,7 +513,7 @@ export default function AgentList({
               className={`group relative flex min-h-[16px] items-center rounded-xl px-2 py-1 ${
                 active
                   ? "bg-base-200 text-base-content shadow-sm"
-                  : "text-base-content transition-all duration-100 hover:bg-base-200"
+                  : "text-base-content transition-all duration-100 hover:bg-base-300/50"
               }`}
             >
               <button
@@ -594,7 +594,7 @@ export default function AgentList({
                             setAgentPinned(agent.id, agent.pinned !== true);
                           }}
                           data-guide="pin-agent-menu-item"
-                          className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content/80 transition hover:bg-base-200"
+                          className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content/80 transition hover:bg-base-300/50"
                         >
                           {agent.pinned ? (
                             <PinFilled size={14} />
@@ -613,7 +613,7 @@ export default function AgentList({
                             close();
                             openModal("agentEdit", { agent });
                           }}
-                          className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content/80 transition hover:bg-base-200"
+                          className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content/80 transition hover:bg-base-300/50"
                         >
                           <Edit size={14} />
                           {t("common.edit")}

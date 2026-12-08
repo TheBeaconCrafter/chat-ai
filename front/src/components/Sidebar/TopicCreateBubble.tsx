@@ -227,7 +227,7 @@ export default function TopicCreateBubble({
                   className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 cursor-pointer
  border border-base-300
  text-xs font-medium text-base-content
- hover:bg-base-200
+ hover:bg-base-300/50
                              transition-colors disabled:opacity-50"
                 >
                   <Icon size={16} className="shrink-0 text-base-content/70" />

@@ -81,6 +81,27 @@ export default function ImportPersonaButton({
     );
   }
 
+  // A labelled row in the sidebar's Workspace tools group.
+  if (variant === "row") {
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          openModal("importPersona", {
+            topicId: topicId,
+            workspaceId: workspaceId,
+          });
+        }}
+        data-guide="import-persona"
+        className="flex min-h-9 w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-1.5 text-left text-sm text-base-content/80 transition hover:bg-base-300/50 hover:text-base-content"
+        style={{ WebkitTapHighlightColor: "transparent" }}
+      >
+        <Bot size={16} className="shrink-0 text-base-content/60" />
+        <span className="truncate">{t("sidebar.import_persona")}</span>
+      </button>
+    );
+  }
+
   // Default fallback
   return null;
 }

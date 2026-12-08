@@ -23,10 +23,10 @@ import {
   Checkmark,
   ChevronDown,
   ChevronLeft,
-  Close,
   DataBase,
   FolderMoveTo,
   FolderTree,
+  Grid,
   OverflowMenuVertical,
   Pin,
   PinFilled,
@@ -108,6 +108,14 @@ import McpServerList from "./McpServerList";
 import { isFeatureEnabled } from "../../config/deployment";
 import { isBrandExternalAllowed } from "../../config/brandPolicy";
 
+// Collapse id of the "Workspace tools" group (workspaces, agents, MCP servers,
+// personas and import). Open by default, so a tour into it finds its rows.
+export const WORKSPACE_TOOLS_ID = "__workspace_tools__";
+
+// One quiet navigation row: New chat's neighbours and the group toggles.
+const NAV_ROW_CLASS =
+  "flex min-h-9 w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-1.5 text-left text-sm text-base-content/80 transition hover:bg-base-300/50 hover:text-base-content";
+
 export default function SidebarContent({
   localState,
   setLocalState,
@@ -143,6 +151,7 @@ export default function SidebarContent({
     showAdvancedSidebarSections(advancedMode, isAgentsEnabled());
   const collapsedTopicIds = useSelector(selectCollapsedTopics) ?? [];
   const chatsCollapsed = collapsedTopicIds.includes("__chats__");
+  const workspaceToolsCollapsed = collapsedTopicIds.includes(WORKSPACE_TOOLS_ID);
 
   const { isDesktop, windowWidth } = useWindowSize();
   // Below this the sidebar is an overlay drawer (see Sidebar.jsx), which leaves
@@ -257,24 +266,15 @@ export default function SidebarContent({
     }
   }, [localState, currentConversationId]);
 
-  const [searchQuery, setSearchQuery] = useState("");
+  // Searching happens in the Search chats dialog; the list itself is never
+  // filtered, so the highlight and filter paths below stay at rest.
+  const searchQuery = "";
   const normalizedSearch = searchQuery.trim().toLowerCase();
   const hasSearch = normalizedSearch.length > 0;
-  const [searchOpen, setSearchOpen] = useState(false);
-  const searchInputRef = useRef<HTMLInputElement | null>(null);
-  const searchVisible = searchOpen || hasSearch;
 
   const openSearch = useCallback(() => {
-    setSearchOpen(true);
-    requestAnimationFrame(() => {
-      searchInputRef.current?.focus();
-    });
-  }, []);
-
-  const closeSearch = useCallback(() => {
-    setSearchQuery("");
-    setSearchOpen(false);
-  }, []);
+    openModal("searchChats", { currentId: currentConversationId });
+  }, [openModal, currentConversationId]);
 
   const [activeMenu, setActiveMenu] = useState(null);
   const [menuPosition, setMenuPosition] = useState({ x: 0, y: 0 });
@@ -818,10 +818,10 @@ export default function SidebarContent({
             isActive
               ? accentHex
                 ? "bg-[var(--chat-tint)] text-base-content"
-                : "bg-base-200 text-base-content"
+                : "bg-base-300/60 text-base-content"
               : accentHex
                 ? "text-base-content hover:bg-[var(--chat-tint-hover)] transition-all duration-100"
-                : "text-base-content hover:bg-base-200 transition-all duration-100"
+                : "text-base-content hover:bg-base-300/50 transition-all duration-100"
           } ${isDragging ? "border-accent/60 bg-accent/10 dark:bg-accent/20" : ""}`}
           data-current={isActive ? "true" : "false"}
           style={{
@@ -830,6 +830,12 @@ export default function SidebarContent({
             ...accentStyle,
           }}
         >
+          {isActive && (
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-accent"
+            />
+          )}
           {/* Title container */}
           <div className="flex items-center h-full w-full group">
             {leadingDash && (
@@ -842,6 +848,13 @@ export default function SidebarContent({
               >
                 -
               </span>
+            )}
+            {!leadingDash && !flush && (
+              <Chat
+                size={14}
+                aria-hidden="true"
+                className="mr-2 shrink-0 text-base-content/50"
+              />
             )}
             <div
               className="flex-1 overflow-hidden min-w-0"
@@ -940,65 +953,59 @@ export default function SidebarContent({
         WebkitTapHighlightColor: "transparent",
       }}
     >
-      {/* Header with close button */}
-      <div className="flex items-center justify-between px-3 pt-3 pb-2 gap-2">
-        <AiServicesMenu />
-        <ShortcutTooltip
-          label={t("sidebar.close_sidebar")}
-          position="left"
-          enterDelay={150}
-        >
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t("sidebar.close_sidebar")}
-            className="cursor-pointer p-2.5 hover:bg-base-300 rounded-2xl transition-all duration-200 flex items-center justify-center text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+      {/* The desktop app header carries the brand and the panel toggle; the
+          drawer below that breakpoint keeps its own close control. */}
+      {!isDesktop && (
+        <div className="flex items-center justify-between gap-2 px-3 pt-3 pb-1">
+          <AiServicesMenu compact />
+          <ShortcutTooltip
+            label={t("sidebar.close_sidebar")}
+            position="left"
+            enterDelay={150}
           >
-            <ChevronLeft size={20} />
-          </button>
-        </ShortcutTooltip>
-      </div>
-
-      {isFeatureEnabled("meta_chat") && (
-        <div className="px-1 pb-1">
-          <Tooltip text={t("meta_chat.help_tooltip")}>
             <button
               type="button"
-              onClick={() => navigate("/meta")}
-              data-guide="meta-chat"
-              className={`flex min-h-8 w-full items-center gap-1.5 rounded-lg py-1 pl-4 pr-1.5 text-left text-xs transition ${
-                location.pathname === "/meta"
-                  ? "bg-accent/10 text-accent"
-                  : "text-base-content/80 hover:bg-base-200 hover:text-base-content"
-              }`}
+              onClick={onClose}
+              aria-label={t("sidebar.close_sidebar")}
+              className="btn btn-ghost btn-sm btn-square text-base-content/60 hover:text-base-content"
             >
-              <ChattyLogo className="h-4 w-4 shrink-0" />
-              <span className="min-w-0 truncate font-medium">
-                {t("meta_chat.help_label")}
-              </span>
+              <ChevronLeft size={18} />
             </button>
-          </Tooltip>
+          </ShortcutTooltip>
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-1 px-3 pb-0">
+      <div className="flex flex-col gap-0.5 px-3 pt-3 pb-1">
         <NewChatButton
           topicId={localState?.folderId}
           variant={"sidebar"}
           onNewConversation={handleNewConversation}
         />
-        <div className="flex items-center justify-between gap-1">
-          <ImportPersonaButton
-            topicId={localState?.folderId}
-            workspaceId={activeWorkspaceId}
-            variant={"sidebar"}
-          />
-          <ImportChatButton
-            topicId={localState?.folderId}
-            workspaceId={activeWorkspaceId}
-            variant={"sidebar"}
-          />
-        </div>
+        <button
+          type="button"
+          onClick={openSearch}
+          data-guide="search-chats"
+          aria-label={t("folders.search_label")}
+          className={NAV_ROW_CLASS}
+        >
+          <Search size={16} className="shrink-0 text-base-content/60" />
+          <span className="truncate">{t("shell.search_chats")}</span>
+        </button>
+        {isFeatureEnabled("meta_chat") && (
+          <Tooltip text={t("meta_chat.help_tooltip")}>
+            <button
+              type="button"
+              onClick={() => navigate("/meta")}
+              data-guide="meta-chat"
+              className={`${NAV_ROW_CLASS} ${
+                location.pathname === "/meta" ? "bg-accent/10 !text-accent" : ""
+              }`}
+            >
+              <ChattyLogo className="h-4 w-4 shrink-0" />
+              <span className="min-w-0 truncate">{t("meta_chat.help_label")}</span>
+            </button>
+          </Tooltip>
+        )}
       </div>
 
       <div className="flex-1 flex flex-col overflow-hidden">
@@ -1034,7 +1041,7 @@ export default function SidebarContent({
             </PinnedSection>
           )}
           <div
-            className={`sticky top-0 z-20 bg-base-100 px-3 ${SECTION_TOP} ${
+            className={`sticky top-0 z-20 bg-base-200 px-3 ${SECTION_TOP} ${
               chatsCollapsed && !hasSearch ? SECTION_BOTTOM : "pb-0"
             } ${
               chatsHeaderElevated
@@ -1042,19 +1049,18 @@ export default function SidebarContent({
                 : ""
             }`}
           >
-          <div className="-mx-2 mb-1 flex min-h-8 items-center gap-1 rounded-lg bg-base-200/70 px-3 py-1">
+          <div className="-mx-2 mb-0.5 flex min-h-8 items-center gap-1 rounded-lg px-2 py-1">
             <button
               type="button"
               onClick={() => dispatch(toggleTopic("__chats__"))}
-              className="flex min-w-0 flex-1 cursor-pointer items-center gap-1 rounded-md text-left text-[11px] font-semibold uppercase tracking-wide text-base-content/70 transition hover:text-base-content"
+              className="flex min-w-0 flex-1 cursor-pointer items-center gap-1 rounded-md text-left text-xs font-medium text-base-content/50 transition hover:text-base-content"
               aria-expanded={!chatsCollapsed}
             >
               <ChevronDown
                 size={12}
                 className={`shrink-0 transition-transform ${chatsCollapsed ? "-rotate-90" : ""}`}
               />
-              <Chat size={12} className="shrink-0" />
-              <span className="truncate">{t("folders.title")}</span>
+              <span className="truncate">{t("shell.recent_chats")}</span>
             </button>
             <span className="text-[11px] font-normal tabular-nums text-base-content/35">
               {conversations.length}
@@ -1066,7 +1072,7 @@ export default function SidebarContent({
                   aria-label={t("folders.sort_label")}
                   title={t("folders.sort_label")}
                   data-guide="sort-chats"
-                  className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-base-content/60 transition hover:bg-base-200 hover:text-base-content"
+                  className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-base-content/60 transition hover:bg-base-300/50 hover:text-base-content"
                 >
                   {conversationGrouping === "date" ? (
                     <Calendar size={16} />
@@ -1093,7 +1099,7 @@ export default function SidebarContent({
                           handleGroupingChange("topic");
                           close();
                         }}
-                        className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content/80 transition hover:bg-base-200"
+                        className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content/80 transition hover:bg-base-300/50"
                       >
                         <FolderTree size={14} className="shrink-0" />
                         <span className="flex-1 truncate">
@@ -1114,7 +1120,7 @@ export default function SidebarContent({
                           handleGroupingChange("date");
                           close();
                         }}
-                        className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content/80 transition hover:bg-base-200"
+                        className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content/80 transition hover:bg-base-300/50"
                       >
                         <Calendar size={14} className="shrink-0" />
                         <span className="flex-1 truncate">
@@ -1135,7 +1141,7 @@ export default function SidebarContent({
                           handleGroupingChange("created");
                           close();
                         }}
-                        className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content/80 transition hover:bg-base-200"
+                        className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content/80 transition hover:bg-base-300/50"
                       >
                         <SortAscending size={14} className="shrink-0" />
                         <span className="flex-1 truncate">
@@ -1156,7 +1162,7 @@ export default function SidebarContent({
                           handleGroupingChange("size");
                           close();
                         }}
-                        className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content/80 transition hover:bg-base-200"
+                        className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content/80 transition hover:bg-base-300/50"
                       >
                         <DataBase size={14} className="shrink-0" />
                         <span className="flex-1 truncate">
@@ -1184,80 +1190,15 @@ export default function SidebarContent({
                   })
                 }
                 data-guide="sort-organize"
-                className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-base-content/60 transition hover:bg-base-200 hover:text-base-content"
+                className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-base-content/60 transition hover:bg-base-300/50 hover:text-base-content"
                 aria-label={t("sorter.button")}
                 title={t("sorter.button")}
               >
                 <ArrangeHorizontal size={16} />
               </button>
-              <button
-                type="button"
-                onClick={openSearch}
-                data-guide="search-chats"
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-base-content/60 hover:text-base-content hover:bg-base-200 transition cursor-pointer ${
-                  searchVisible ? "opacity-0 pointer-events-none" : "opacity-100"
-                }`}
-                aria-label={t("folders.search_label")}
-              >
-                <Search size={16} />
-              </button>
             </div>
             )}
           </div>
-          {(!chatsCollapsed || hasSearch) && (
-          <div
-            className={`relative overflow-hidden transform-gpu transition-[max-height,opacity,transform,padding] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-              searchVisible
-                ? "max-h-16 opacity-100 pt-3 pb-1 translate-y-0"
-                : "max-h-0 opacity-0 pt-0 pb-0 -translate-y-1 pointer-events-none"
-            }`}
-          >
-            <div className="relative rounded-xl border border-base-300 bg-base-200 transition">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-base-content/50 pointer-events-none" />
-              <input
-                ref={searchInputRef}
-                data-guide="search-input"
-                type="text"
-                autoComplete="off"
-                autoCorrect="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key !== "Escape") return;
-                  e.preventDefault();
-                  if (hasSearch) {
-                    setSearchQuery("");
-                  } else {
-                    setSearchOpen(false);
-                  }
-                }}
-                placeholder={t("folders.search_placeholder")}
-                className="w-full bg-transparent pl-9 pr-9 py-2 text-xs text-base-content placeholder:text-base-content/50 focus:outline-none"
-              />
-              {searchQuery.length > 0 ? (
-                <button
-                  type="button"
-                  className="absolute inset-y-0 right-0 flex items-center pr-2 text-base-content/50 hover:text-base-content/70"
-                  aria-label={t("folders.clear_search")}
-                  onClick={() => setSearchQuery("")}
-                >
-                  <Close size={16} />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="absolute inset-y-0 right-0 flex items-center pr-2 text-base-content/50 hover:text-base-content/70"
-                  aria-label={t("common.cancel")}
-                  onClick={closeSearch}
-                >
-                  <Close size={16} />
-                </button>
-              )}
-            </div>
-          </div>
-          )}
         </div>
 
           {/* Conversations, grouped by topic */}
@@ -1282,38 +1223,64 @@ export default function SidebarContent({
           </div>
           )}
           {!hasSearch && (
+            <div className={`px-3 ${SECTION_TOP}`} data-guide="workspace-tools">
+              <div className="mb-2 border-t border-base-300" />
+              <button
+                type="button"
+                onClick={() => dispatch(toggleTopic(WORKSPACE_TOOLS_ID))}
+                aria-expanded={!workspaceToolsCollapsed}
+                className={NAV_ROW_CLASS}
+              >
+                <Grid size={16} className="shrink-0 text-base-content/60" />
+                <span className="min-w-0 flex-1 truncate">{t("shell.workspace_tools")}</span>
+                <ChevronDown
+                  size={14}
+                  className={`shrink-0 text-base-content/50 transition-transform ${
+                    workspaceToolsCollapsed ? "-rotate-90" : ""
+                  }`}
+                />
+              </button>
+            </div>
+          )}
+          {!hasSearch && !workspaceToolsCollapsed && (
             <>
               {isFeatureEnabled("workspaces") && (
-                <>
-                  <WorkspaceList
-                    draggingConversationId={draggingConversationId}
-                    onChatDragStart={handleWorkspaceChatDragStart}
-                    onChatDragEnd={handleConversationDragEnd}
-                    onChatDrop={handleWorkspaceDrop}
-                    onSessionDrop={handleWorkspaceSessionDrop}
-                  />
-                </>
+                <WorkspaceList
+                  draggingConversationId={draggingConversationId}
+                  onChatDragStart={handleWorkspaceChatDragStart}
+                  onChatDragEnd={handleConversationDragEnd}
+                  onChatDrop={handleWorkspaceDrop}
+                  onSessionDrop={handleWorkspaceSessionDrop}
+                />
               )}
               {showMcpServers &&
                 isFeatureEnabled("mcp_servers") &&
                 isBrandExternalAllowed("mcp") && (
                 <>
-                  {showAgents && (
-                    <>
-                      <AgentList />
-                    </>
-                  )}
+                  {showAgents && <AgentList />}
                   <McpServerList />
                 </>
               )}
+              <div className="flex flex-col gap-0.5 px-3 pt-2 pb-2">
+                <ImportPersonaButton
+                  topicId={localState?.folderId}
+                  workspaceId={activeWorkspaceId}
+                  variant={"row"}
+                />
+                <ImportChatButton
+                  topicId={localState?.folderId}
+                  workspaceId={activeWorkspaceId}
+                  variant={"row"}
+                />
+              </div>
             </>
           )}
         </div>
 
         {/* Pinned footer: the user block */}
         <div className="mx-2 my-1.5 border-t border-base-300" />
-        <div className="bg-base-100 pb-4">
-          <div className="flex flex-col gap-1.5 mx-1">
+        <div className="pb-3">
+          <div className="mx-1 flex flex-col gap-1.5">
             {showUsageInSidebar && userData && (
               <SidebarUsageSummary
                 data={userData}

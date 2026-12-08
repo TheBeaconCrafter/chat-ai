@@ -26,6 +26,7 @@ import DeleteFolderModal from "../components/Sidebar/Modals/DeleteFolderModal";
 import DeleteUnsortedChatsModal from "../components/Sidebar/Modals/DeleteUnsortedChatsModal";
 import MoveChatModal from "../components/Sidebar/Modals/MoveChatModal";
 import OrganizeChatsModal from "../components/Sidebar/Modals/OrganizeChatsModal";
+import SearchChatsModal from "../components/Sidebar/Modals/SearchChatsModal";
 import ClearMemoryModal from "./UserSettings/ClearMemoryModal";
 import ConfirmActionModal from "./Alert/ConfirmActionModal";
 import FolderAccessModal from "./Alert/FolderAccessModal";
@@ -221,6 +222,9 @@ export function ModalProvider({ children }) {
       )}
       {modalType === "organizeChats" && (
         <OrganizeChatsModal isOpen onClose={closeModal} {...modalProps} />
+      )}
+      {modalType === "searchChats" && (
+        <SearchChatsModal isOpen onClose={closeModal} {...modalProps} />
       )}
       {modalType === "workspaceCreate" && (
         <CreateWorkspaceModal isOpen onClose={closeModal} {...modalProps} />

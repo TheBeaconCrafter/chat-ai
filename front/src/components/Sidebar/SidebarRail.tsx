@@ -99,7 +99,7 @@ export default function SidebarRail({
         </div>
 
         {/* Center - Expand sidebar button */}
-        <div id="placeholder" className="group flex-1 w-full hover:bg-base-200 cursor-pointer grid place-items-center"
+        <div id="placeholder" className="group flex-1 w-full hover:bg-base-300/50 cursor-pointer grid place-items-center"
           onClick={() => onOpen?.()}
         >
           <ShortcutTooltip label={t("sidebar.expand") }>
@@ -153,7 +153,7 @@ export default function SidebarRail({
               }}
               aria-label={t("user_settings.title")}
               data-guide="user-settings"
-              className="flex items-center px-1 pt-1 pb-4 rounded-2xl cursor-pointer hover:bg-base-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+              className="flex items-center px-1 pt-1 pb-4 rounded-2xl cursor-pointer hover:bg-base-300/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
               style={{ WebkitTapHighlightColor: "transparent" }}
             >
             <UserContainer

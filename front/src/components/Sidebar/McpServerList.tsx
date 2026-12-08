@@ -137,11 +137,11 @@ export default function McpServerList() {
 
   return (
     <div className={`px-3 ${SECTION_RHYTHM}`}>
-      <div className="-mx-2 mb-1 flex min-h-8 items-center gap-1 rounded-lg bg-base-200/70 px-3 py-1">
+      <div className="-mx-2 mb-0.5 flex min-h-8 items-center gap-1 rounded-lg px-2 py-1">
         <button
           type="button"
           onClick={() => dispatch(toggleTopic("__mcp_servers__"))}
-          className="flex min-w-0 flex-1 cursor-pointer items-center gap-1 rounded-md text-left text-[11px] font-semibold uppercase tracking-wide text-base-content/70 transition hover:text-base-content"
+          className="flex min-w-0 flex-1 cursor-pointer items-center gap-1 rounded-md text-left text-xs font-medium text-base-content/50 transition hover:text-base-content"
           aria-expanded={!collapsed}
         >
           <ChevronDown
@@ -160,7 +160,7 @@ export default function McpServerList() {
           type="button"
           onClick={() => edit()}
           data-guide="mcp-servers-add"
-          className="flex h-6 w-6 items-center justify-center rounded-md text-base-content/50 transition hover:bg-base-200 hover:text-accent"
+          className="flex h-6 w-6 items-center justify-center rounded-md text-base-content/50 transition hover:bg-base-300/50 hover:text-accent"
           title={t("mcp.add")}
           aria-label={t("mcp.add")}
         >
@@ -184,7 +184,7 @@ export default function McpServerList() {
               key={server.id}
               data-guide="mcp-server-details"
               onDoubleClick={() => details(server)}
-              className="group flex items-center gap-1 rounded-xl px-2 py-1.5 text-base-content transition hover:bg-base-200"
+              className="group flex items-center gap-1 rounded-xl px-2 py-1.5 text-base-content transition hover:bg-base-300/50"
             >
               {(() => {
                 const status = statuses[server.id] ?? "unchecked";
@@ -264,7 +264,7 @@ export default function McpServerList() {
                           close();
                           details(server);
                         }}
-                        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content/80 transition hover:bg-base-200"
+                        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content/80 transition hover:bg-base-300/50"
                       >
                         <Info size={14} />
                         {t("mcp.details")}
@@ -275,7 +275,7 @@ export default function McpServerList() {
                           close();
                           edit(server);
                         }}
-                        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content/80 transition hover:bg-base-200"
+                        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content/80 transition hover:bg-base-300/50"
                       >
                         <Edit size={14} />
                         {t("common.edit")}
