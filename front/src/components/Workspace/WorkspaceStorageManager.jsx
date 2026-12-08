@@ -202,7 +202,7 @@ export default function WorkspaceStorageManager({
   return (
     <div
       data-testid="workspace-storage-manager"
-      className="flex min-h-0 flex-1 flex-col gap-2 md:flex-row"
+      className="flex shrink-0 flex-col gap-2 md:min-h-0 md:flex-1 md:shrink md:flex-row"
     >
       <section
         data-testid="create-workspace-sources"

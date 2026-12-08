@@ -56,11 +56,11 @@ function DriveCard({
       title={usageTitle || usageLabel || undefined}
       className={`flex w-full min-w-0 items-start gap-2.5 rounded-xl border px-2 py-2 text-left transition ${
         active
-          ? "border-accent bg-accent/10"
-          : "border-base-300/70 hover:border-accent/40 hover:bg-base-200/60"
+          ? "border-base-300 bg-base-200 shadow-sm"
+          : "border-transparent hover:bg-base-200/60"
       }`}
     >
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-base-200 text-base-content/60">
         <Icon size={16} />
       </span>
       <div className="min-w-0 flex-1">
@@ -151,7 +151,7 @@ export default function WorkspaceSourcesPanel({
       className={`min-w-0 rounded-xl border border-base-300 bg-base-100 p-1.5 ${className}`}
     >
       <div className="flex h-6 items-center justify-between px-1">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-base-content/45">
+        <span className="text-xs font-medium text-base-content/50">
           {t("workspace.source_browser.title")}
         </span>
         <button

@@ -243,7 +243,7 @@ export default function CreateWorkspaceModal({
       maxWidth="max-w-[min(1280px,95vw)]"
       contentClassName="flex h-[min(78vh,720px)] flex-col gap-2 p-5 pt-0 overflow-y-auto md:overflow-hidden"
     >
-      <div className="flex shrink-0 items-start gap-3 rounded-xl border border-base-300 bg-base-100 px-3 py-2">
+      <div className="flex shrink-0 items-center gap-3 pb-1">
         <div className="relative shrink-0">
           <button
             type="button"
@@ -252,13 +252,13 @@ export default function CreateWorkspaceModal({
             aria-label={t("folders.choose_icon")}
             aria-expanded={iconOpen}
             title={t("folders.choose_icon")}
-            className="group relative flex h-14 w-14 shrink-0 items-center justify-center rounded-xl transition hover:brightness-95"
+            className="group relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition hover:brightness-95"
             style={{
               backgroundColor: withAlpha(selectedColor.hex, 0.16),
               color: selectedColor.hex,
             }}
           >
-            <SelectedIcon size={24} />
+            <SelectedIcon size={20} />
             <span className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl bg-base-content/5 opacity-0 transition group-hover:opacity-100">
               <Pencil size={14} />
             </span>
@@ -287,16 +287,16 @@ export default function CreateWorkspaceModal({
             aria-label={t("workspace.name_label")}
             aria-invalid={nameBlurred && !name.trim()}
             aria-describedby="create-workspace-name-hint"
-            className="w-full max-w-[32rem] border-b border-transparent bg-transparent px-0 text-lg font-semibold text-base-content outline-none placeholder:text-base-content/40 focus:border-accent"
+            className="w-full max-w-[32rem] border-b border-transparent bg-transparent px-0 text-base font-semibold text-base-content outline-none placeholder:text-base-content/40 focus:border-base-300"
             autoFocus
           />
           <p
             id="create-workspace-name-hint"
             data-testid="create-workspace-name-hint"
-            className={`mt-2 min-h-[16px] min-w-0 text-[11px] ${
+            className={`mt-0.5 min-h-[16px] min-w-0 text-xs ${
               nameBlurred && !name.trim()
                 ? "text-error"
-                : "text-base-content/60"
+                : "text-base-content/50"
             }`}
           >
             {name.trim() ? "" : t("workspace.name_prompt")}
@@ -311,7 +311,7 @@ export default function CreateWorkspaceModal({
         onCreateEntry={setCreateEntry}
       />
 
-      <div className="flex shrink-0 items-center justify-end gap-2">
+      <div className="sticky bottom-0 z-10 -mx-5 -mb-5 flex shrink-0 items-center justify-end gap-2 border-t border-base-300 bg-base-100 px-5 py-3 md:static md:mx-0 md:mb-0 md:px-0 md:pb-0">
         {error ? (
           <p
             data-testid="create-workspace-error"
@@ -320,13 +320,13 @@ export default function CreateWorkspaceModal({
             {error}
           </p>
         ) : null}
-        <button type="button" className="btn" onClick={cancel} disabled={busy}>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={cancel} disabled={busy}>
           {t("common.cancel")}
         </button>
         <button
           type="button"
           data-testid={editing ? "edit-workspace-apply" : "create-workspace-create"}
-          className="btn btn-accent"
+          className="btn btn-accent btn-sm"
           onClick={submit}
           disabled={!name.trim() || busy || !draftId}
         >
