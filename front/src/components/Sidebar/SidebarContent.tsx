@@ -105,6 +105,7 @@ import WorkspaceList from "../Workspace/WorkspaceList";
 import AgentList from "./AgentList";
 import McpServerList from "./McpServerList";
 import { isFeatureEnabled } from "../../config/deployment";
+import { isOnDraftChat } from "../../workspace/newChat";
 import { isBrandExternalAllowed } from "../../config/brandPolicy";
 
 // Collapse id of the "Workspace tools" group (workspaces, agents, MCP servers,
@@ -978,6 +979,7 @@ export default function SidebarContent({
         <NewChatButton
           topicId={localState?.folderId}
           variant={"sidebar"}
+          active={isOnDraftChat(localState, location.pathname)}
           onNewConversation={handleNewConversation}
         />
         <button

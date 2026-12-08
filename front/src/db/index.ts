@@ -507,8 +507,13 @@ export function newId(): string {
   return uuidv4();
 }
 
+// Whether a message list holds a prompt that was actually sent. The last
+// message is the composer's draft while it is a user message, so text typed
+// but not sent does not start the chat.
 function conversationHasPrompt(messages: Array<{ role?: MessageRole, content?: any }> = []): boolean {
-  for (const message of messages) {
+  const last = messages.length - 1;
+  for (const [index, message] of messages.entries()) {
+    if (index === last && message?.role === 'user') continue;
     if (message?.role !== 'user') continue;
     const content = message.content;
     if (typeof content === 'string') {
@@ -1194,6 +1199,48 @@ export async function deleteConversation(conversationId: string) {
   await deleteWorkspace(conversationId);
 }
 
+// ---------- Drafts ----------
+
+/**
+ * A chat nothing was sent in yet. It backs the "New chat" view while it is
+ * open, but it is not a chat: lists hide it until the first message is sent,
+ * and `pruneDraftConversations` removes the ones left behind.
+ */
+export function isDraftConversation(
+  conversation: { id?: string | null; hasFirstPrompt?: boolean; isMetaChat?: boolean } | null | undefined,
+): boolean {
+  if (!conversation?.id) return false;
+  if (conversation.isMetaChat || conversation.id === 'meta-chat') return false;
+  return conversation.hasFirstPrompt === false;
+}
+
+/** A draft touched this recently may be open in another tab, so it stays. */
+export const DRAFT_PRUNE_AGE_MS = 10 * 60 * 1000;
+
+/**
+ * Deletes the drafts left behind, except `keepIds` (the open chat, the one
+ * being opened) and drafts touched within `minAgeMs`, which another tab may
+ * still show. A kept draft is hidden anyway; a later run removes it.
+ */
+export async function pruneDraftConversations(
+  keepIds: Array<string | null | undefined> = [],
+  { minAgeMs = DRAFT_PRUNE_AGE_MS, now = Date.now() }: { minAgeMs?: number; now?: number } = {},
+): Promise<number> {
+  const keep = new Set(keepIds.filter(Boolean) as string[]);
+  const drafts = await db.conversations
+    .filter(
+      (conversation) =>
+        isDraftConversation(conversation) &&
+        !keep.has(conversation.id) &&
+        now - (conversation.lastModified ?? conversation.lastOpenedAt ?? conversation.createdAt ?? 0) >= minAgeMs,
+    )
+    .primaryKeys();
+  for (const id of drafts) {
+    await deleteConversation(id as string);
+  }
+  return drafts.length;
+}
+
 // Maintenance
 export async function resetDB() {
   await db.delete()
@@ -1233,7 +1280,9 @@ export function useConversationList() {
       return rows
         .filter(
           (conversation) =>
-            !conversation.isMetaChat && conversation.id !== 'meta-chat',
+            !conversation.isMetaChat &&
+            conversation.id !== 'meta-chat' &&
+            !isDraftConversation(conversation),
         )
         .sort(
           (first, second) =>

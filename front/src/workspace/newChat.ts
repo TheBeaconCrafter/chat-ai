@@ -36,27 +36,15 @@ type OpenChat = {
   messages?: Array<{ role?: string; content?: unknown }>;
 } | null | undefined;
 
-/** True while a message holds no text and no attachment. */
-function isBlankMessage(message: { role?: string; content?: unknown }): boolean {
-  const content = message?.content;
-  if (content == null) return true;
-  if (typeof content === "string") return content.trim().length === 0;
-  if (!Array.isArray(content)) return false;
-  return content.every(
-    (item) =>
-      !item ||
-      (item.type === "text" && String(item.text ?? "").trim().length === 0),
-  );
-}
-
 /**
  * Whether "New chat" can keep the chat that is open instead of creating
- * another empty one.
+ * another one.
  *
- * Only a plain chat qualifies: nothing sent, no draft, no attachment, no
- * persona, not the Meta chat. It must also sit where the new chat would go —
- * the requested topic (when one is named) and exactly the target workspace:
- * attached to it while a workspace is selected, attached to none otherwise.
+ * Only a draft qualifies: nothing sent (text typed into the composer is fine,
+ * it stays), no persona, not the Meta chat. It must also sit where the new
+ * chat would go — the requested topic (when one is named) and exactly the
+ * target workspace: attached to it while a workspace is selected, attached to
+ * none otherwise.
  */
 export function isReusableEmptyChat(
   chat: OpenChat,
@@ -75,11 +63,22 @@ export function isReusableEmptyChat(
   if (chat.persona) return false;
   if (chat.hasFirstPrompt === true) return false;
   const messages = Array.isArray(chat.messages) ? chat.messages : [];
-  for (const message of messages) {
+  const last = messages.length - 1;
+  for (const [index, message] of messages.entries()) {
     if (message?.role === "system") continue;
-    if (message?.role !== "user" || !isBlankMessage(message)) return false;
+    // Only the composer's draft may follow: a greeting or a sent prompt means
+    // the chat has started.
+    if (index !== last || message?.role !== "user") return false;
   }
   if (folderId != null && folderId !== (chat.folderId ?? null)) return false;
   if (workspaceId) return chatWorkspaceIds.includes(workspaceId);
   return chatWorkspaceIds.length === 0;
+}
+
+/** True while the open page is a draft chat, i.e. the "New chat" view. */
+export function isOnDraftChat(chat: OpenChat, pathname: string): boolean {
+  if (!chat?.id) return false;
+  if (chat.isMetaChat || chat.id === "meta-chat") return false;
+  if (chat.hasFirstPrompt !== false) return false;
+  return pathname.replace(/\/+$/, "") === `/chat/${chat.id}`;
 }

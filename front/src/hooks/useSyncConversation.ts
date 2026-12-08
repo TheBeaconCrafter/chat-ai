@@ -7,7 +7,7 @@ import type { HydratedConversation } from "../db/dbTypes";
 
 import { selectLastConversation } from "../Redux/reducers/lastConversationSlice.jsx";
 
-import { createConversation, getConversationMeta, getLastModifiedConversationMeta } from "../db/index";
+import { createConversation, getConversationMeta, getLastModifiedConversationMeta, pruneDraftConversations } from "../db/index";
 
 import { validate as validateUUID, version as versionUUID } from "uuid";
 import { useModal } from "../modals/ModalContext";
@@ -140,6 +140,8 @@ async function loadConversation(navigate, conversationId, lastConversationId, us
 
   // If succesfull, navigate to new conversation and retain params
   if (targetConversationId) {
+    // Drafts left behind by earlier visits are not chats; clear them out.
+    void pruneDraftConversations([targetConversationId]).catch(() => {});
     console.log("Navigating to ", targetConversationId)
     let targetPath = `/chat/${targetConversationId}`;
     if (sharedSettings) targetPath += `?settings=${sharedSettings}`;

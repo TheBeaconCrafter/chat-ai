@@ -235,6 +235,18 @@ IndexedDB. Writes go through `updateConversation(id, data)` in `db/index.ts`, wh
 
 So: thread the `lastModified` you read through to the write, and handle `-1`.
 
+**A chat nothing was sent in is a draft, not a chat.** "New chat" still creates a row, because the
+chat page and its autosave need an id, but `hasFirstPrompt` stays `false` until a prompt is sent:
+`conversationHasPrompt` (`db/index.ts`) skips the trailing user message, which is the composer's
+unsent text. `isDraftConversation` names such a row, `useConversationList` hides it (so the sidebar,
+the workspace rows and the search dialog never show an empty "Untitled Chat"), and the sidebar's New
+chat row (and the rail's icon) is the active item while a draft is open (`newChat.ts#isOnDraftChat`).
+`pruneDraftConversations(keepIds)` deletes the leftovers on New chat and on `/chat` entry
+(`useSyncConversation`); it skips drafts touched within `DRAFT_PRUNE_AGE_MS` (10 min), because
+another tab may still have one open, and a deleted open draft would turn its next save into a
+conflict. A test that needs a chat to be listed must create it with a sent prompt or
+`hasFirstPrompt: true`.
+
 Topic moves are the one write that runs outside that save bookkeeping:
 `assignConversationToFolder` bumps `lastModified` and dispatches `chatai:conversation-moved`
 (`utils/conversationEvents.js`); `useSyncConversation` adopts the returned value and the new
@@ -1306,11 +1318,11 @@ chat through `workspace/newChat.ts#createNewChatConversation` (`createAttachedCh
 `openWorkspacePanel` navigation state), and the import path receives it as
 `options.workspaceId` and calls `attachWorkspaceChat` after `createConversation`. Nothing is
 attached while the synthetic `meta-chat` is imported. New chat (sidebar row, rail, Ctrl+Shift+O) does not create a
-second empty chat: while the open chat is a plain empty one (no prompt, draft, attachment or
+second draft: while the open chat is a draft (nothing sent — unsent composer text stays — no
 persona, not the Meta chat) on its own `/chat/<id>` page, in the requested topic and attached to
 exactly the target workspace (or to none without one), `SidebarWrapper` keeps it and focuses the
-composer (`workspace/newChat.ts#isReusableEmptyChat`). A chat created this way still appears in the
-general Chats list: the lists are views, not moves. Dragging is the third way to link one:
+composer (`workspace/newChat.ts#isReusableEmptyChat`). Once its first message is sent, a chat
+created this way appears in the general Chats list too: the lists are views, not moves. Dragging is the third way to link one:
 `Sidebar/chatDrop.ts` writes the chat id under
 the private MIME `application/x-chatai-chat` (plus `application/x-chatai-chat-workspace` when the row
 came out of a workspace), so only the sidebar's own chat drags light up a target. Dropping a chat on

@@ -25,7 +25,7 @@ const settings = {
  */
 describe("list snapshot defaults", () => {
   it("paints the previous conversations before the query answers", async () => {
-    await createConversation({ title: "Snapshot chat", settings });
+    await createConversation({ title: "Snapshot chat", settings, hasFirstPrompt: true });
 
     const first = renderHook(() => useConversationList());
     await waitFor(() =>

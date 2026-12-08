@@ -9,6 +9,8 @@ export default function NewChatButton({
   variant = "icon",
   topicId = null,
   onNewConversation = null,
+  // The open page is a draft chat: this row is where the user is.
+  active = false,
 }) {
   const { t } = useTranslation();
   const { notifySuccess, notifyError } = useToast();
@@ -54,7 +56,10 @@ export default function NewChatButton({
         <button
           onClick={() => {onNewConversation(topicId);}}
           data-guide="new-chat"
-          className="flex min-h-9 w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-1.5 text-left text-sm text-base-content transition hover:bg-base-300/50 touch-manipulation"
+          aria-current={active ? "page" : undefined}
+          className={`flex min-h-9 w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-1.5 text-left text-sm text-base-content transition touch-manipulation ${
+            active ? "bg-base-300/70 font-medium" : "hover:bg-base-300/50"
+          }`}
           style={{
             WebkitTapHighlightColor: "transparent"
           }}

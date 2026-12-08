@@ -13,6 +13,7 @@ import {
   isReusableEmptyChat,
 } from "../../workspace/newChat";
 import { useChatWorkspaces } from "../../db/workspaceDb";
+import { pruneDraftConversations } from "../../db";
 import { getDefaultConversation } from "../../utils/conversationUtils";
 import { useLocation, useNavigate } from "react-router";
 import { selectUserSettings } from "../../Redux/reducers/userSettingsReducer";
@@ -61,7 +62,7 @@ export default function SidebarWrapper({
 
   const handleNewConversation = useCallback(async (folderId: string | null = null) => {
     // The open chat is still empty: keep it instead of piling up another
-    // "Untitled Chat". Only on its own page, so the composer is the one shown.
+    // draft. Only on its own page, so the composer is the one shown.
     const openChat = localStateRef.current;
     const onOpenChat =
       !!openChat?.id &&
@@ -76,6 +77,7 @@ export default function SidebarWrapper({
     ) {
       if (!isDesktop) dispatch(closeSidebar());
       focusPromptInput();
+      void pruneDraftConversations([openChat.id]).catch(() => {});
       return;
     }
     const newConversation = getDefaultConversation(userSettings, folderId ?? null);
@@ -87,6 +89,9 @@ export default function SidebarWrapper({
     // row's "+" does.
     navigate(`/chat/${id}`, attached ? { state: { openWorkspacePanel: true } } : undefined);
     focusPromptInput();
+    // Drafts left behind are not chats: only the new one and the page being
+    // left (still saving) stay; the next run removes the latter.
+    void pruneDraftConversations([id, openChat?.id]).catch(() => {});
   }, [
     userSettings,
     navigate,

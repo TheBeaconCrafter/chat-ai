@@ -6,6 +6,7 @@ import { Bot, Edit, Grid, Search, User } from "@carbon/icons-react";
 import { useModal } from "../../modals/ModalContext";
 import ShortcutTooltip from "./ShortcutTooltip";
 import ChattyLogo from "../Others/ChattyLogo";
+import { isOnDraftChat } from "../../workspace/newChat";
 import { isFeatureEnabled } from "../../config/deployment";
 
 const initialsOf = (username?: string) => {
@@ -92,6 +93,7 @@ export default function SidebarRail({
             void handleNewConversation(localState?.folderId ?? null);
           }}
           dataGuide="new-chat"
+          active={isOnDraftChat(localState, location.pathname)}
         >
           <Edit size={18} />
         </RailButton>

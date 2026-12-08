@@ -13,7 +13,7 @@ vi.mock("../../db/workspaceDb", () => ({
   createAttachedChat: mocks.createAttachedChat,
 }));
 
-import { createNewChatConversation, isReusableEmptyChat } from "../newChat";
+import { createNewChatConversation, isOnDraftChat, isReusableEmptyChat } from "../newChat";
 
 const conversation = { title: "New chat" } as never;
 
@@ -56,17 +56,32 @@ describe("isReusableEmptyChat", () => {
     expect(isReusableEmptyChat({ ...empty, messages: [] }, none)).toBe(true);
   });
 
-  it("refuses a chat with a prompt, a draft, an attachment or an answer", () => {
-    expect(isReusableEmptyChat({ ...empty, hasFirstPrompt: true }, none)).toBe(false);
+  it("keeps a draft with unsent text or an attachment in the composer", () => {
     expect(
       isReusableEmptyChat(
         { ...empty, messages: [{ role: "user", content: [{ type: "text", text: "hi" }] }] },
         none,
       ),
-    ).toBe(false);
+    ).toBe(true);
     expect(
       isReusableEmptyChat(
         { ...empty, messages: [{ role: "user", content: [{ type: "file", fileId: "f" }] }] },
+        none,
+      ),
+    ).toBe(true);
+  });
+
+  it("refuses a chat with a sent prompt or an answer", () => {
+    expect(isReusableEmptyChat({ ...empty, hasFirstPrompt: true }, none)).toBe(false);
+    expect(
+      isReusableEmptyChat(
+        {
+          ...empty,
+          messages: [
+            { role: "user", content: [{ type: "text", text: "hi" }] },
+            { role: "user", content: [{ type: "text", text: "" }] },
+          ],
+        },
         none,
       ),
     ).toBe(false);
@@ -98,5 +113,22 @@ describe("isReusableEmptyChat", () => {
     expect(
       isReusableEmptyChat({ ...empty, folderId: "topic-1" }, { ...none, folderId: "topic-1" }),
     ).toBe(true);
+  });
+});
+
+describe("isOnDraftChat", () => {
+  const draft = { id: "c1", hasFirstPrompt: false };
+
+  it("is true only on the draft's own page", () => {
+    expect(isOnDraftChat(draft, "/chat/c1")).toBe(true);
+    expect(isOnDraftChat(draft, "/chat/c1/")).toBe(true);
+    expect(isOnDraftChat(draft, "/chat/other")).toBe(false);
+    expect(isOnDraftChat(draft, "/workspace/w1")).toBe(false);
+  });
+
+  it("is false once a prompt was sent, and for the Meta chat", () => {
+    expect(isOnDraftChat({ ...draft, hasFirstPrompt: true }, "/chat/c1")).toBe(false);
+    expect(isOnDraftChat({ id: "meta-chat", hasFirstPrompt: false }, "/chat/meta-chat")).toBe(false);
+    expect(isOnDraftChat(null, "/chat/c1")).toBe(false);
   });
 });
