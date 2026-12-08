@@ -1467,6 +1467,7 @@ export default {
     code_lines: "{{count}} lines",
     show_code: "Show code",
     hide_code: "Hide code",
+    copy_code: "Copy code",
     copy_reasoning: "Copy reasoning process",
     reasoning_streaming: "Reasoning in progress",
     reasoning_streaming_label: "Thinking",

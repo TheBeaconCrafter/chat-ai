@@ -16,6 +16,7 @@ import MarkdownRenderer from "./MessageAssistant/MarkdownRenderer";
 import MessageUser from "./MessageUser/MessageUser";
 import Motto from "./Motto";
 import UndoButton from "./UndoButton";
+import { FLOATING_BUTTON_CLASS } from "./floatingButton";
 import Tooltip from "../Others/Tooltip";
 import CloseChatButton from "./CloseChatButton";
 import { ChatUsageLine, LongChatNotice, useChatUsage } from "./ChatUsageSummary";
@@ -505,7 +506,7 @@ export default function Conversation({
                 <button
                   onClick={handlePreviousMessage}
                   aria-label={t("common.previous_message")}
-                  className="btn btn-circle shadow-lg"
+                  className={FLOATING_BUTTON_CLASS}
                 >
                   <ChevronUp className="w-5 h-5" />
                 </button>
@@ -514,7 +515,7 @@ export default function Conversation({
                 <button
                   onClick={scrollToTop}
                   aria-label={t("common.scroll_to_top")}
-                  className="btn btn-circle shadow-lg"
+                  className={FLOATING_BUTTON_CLASS}
                 >
                   <svg
                     className="w-5 h-5"
@@ -545,7 +546,7 @@ export default function Conversation({
                 <button
                   onClick={handleNextMessage}
                   aria-label={t("common.next_message")}
-                  className="btn btn-circle shadow-lg"
+                  className={FLOATING_BUTTON_CLASS}
                 >
                   <ChevronDown className="w-5 h-5" />
                 </button>
@@ -554,7 +555,7 @@ export default function Conversation({
                 <button
                   onClick={handleScrollButtonClick}
                   aria-label="Scroll to bottom"
-                  className="btn btn-circle shadow-lg"
+                  className={FLOATING_BUTTON_CLASS}
                 >
                   <svg
                     className="w-5 h-5"

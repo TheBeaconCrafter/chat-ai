@@ -1480,6 +1480,7 @@ export default {
     code_lines: "{{count}} Zeilen",
     show_code: "Code anzeigen",
     hide_code: "Code ausblenden",
+    copy_code: "Code kopieren",
     copy_reasoning: "Denkprozess kopieren",
     reasoning_streaming: "Denkprozess läuft",
     reasoning_streaming_label: "Denke noch",

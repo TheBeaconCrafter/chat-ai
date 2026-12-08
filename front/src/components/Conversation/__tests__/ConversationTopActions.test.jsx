@@ -124,7 +124,7 @@ describe("Conversation top and floating actions", () => {
     expect(buttons).toHaveLength(1);
     const undoButton = buttons[0];
     expect(undoButton).not.toBe(closeButton);
-    expect(undoButton).toHaveClass("btn", "btn-circle", "shadow-lg");
+    expect(undoButton).toHaveClass("btn", "btn-circle", "bg-base-200", "border-base-300");
     expect(undoButton.querySelector("svg")).toBeInTheDocument();
   });
 

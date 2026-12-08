@@ -31,6 +31,10 @@ import Code from "./Code";
 import MermaidDiagram from "./MermaidDiagram";
 import GraphvizDiagram from "./GraphvizDiagram";
 import RenderToolbar from "./RenderToolbar";
+import {
+  MessageStreamingContext,
+  useMessageStreaming,
+} from "./messageStreamingContext";
 import VegaLiteChart from "./VegaLiteChart";
 import ChartJsChart from "./ChartJsChart";
 import {
@@ -597,8 +601,10 @@ const RESIZE_PROBE =
   "}window.addEventListener('load',report);setTimeout(report,50);})()" +
   "</script>";
 
-const HtmlBlock = memo(({ content, isLoading }) => {
+const HtmlBlock = memo(({ content, isLoading: isLoadingProp }) => {
   const { t } = useTranslation();
+  const streaming = useMessageStreaming();
+  const isLoading = isLoadingProp ?? streaming;
   const defaultMode = useSelector(selectHtmlRenderMode);
   const loadExternal = useSelector(selectHtmlLoadExternal);
   const sanitization = useSelector(selectHtmlSanitization);
@@ -675,16 +681,21 @@ const HtmlBlock = memo(({ content, isLoading }) => {
 
       {codeVisible ? (
         <div className="pt-3">
-          <Code language="html">{codeContent}</Code>
+          {/* "Show code" is an explicit request to read it, so start expanded. */}
+          <Code language="html" defaultOpen>
+            {codeContent}
+          </Code>
         </div>
       ) : (
-        <iframe
-          title={t("conversation.html_block.render")}
-          sandbox={relaxed ? "allow-scripts" : ""}
-          srcDoc={srcDoc}
-          className="html-block w-full overflow-hidden rounded border border-base-300 bg-base-100"
-          style={{ height: iframeHeight, minHeight: 200 }}
-        />
+        <div className="pt-3">
+          <iframe
+            title={t("conversation.html_block.render")}
+            sandbox={relaxed ? "allow-scripts" : ""}
+            srcDoc={srcDoc}
+            className="html-block block w-full overflow-hidden rounded-xl border border-base-300 bg-base-100"
+            style={{ height: iframeHeight, minHeight: 200 }}
+          />
+        </div>
       )}
     </div>
   );
@@ -1095,25 +1106,12 @@ const MarkdownRenderer = memo(
       (content, { thinking = false } = {}) => {
         const contentToRender = content.trim();
 
-        // rendererComponents but with the html fence wired to receive isLoading
-        // so HtmlBlock can avoid rendering partial HTML while streaming.
+        // The streaming state reaches the fences (HtmlBlock, Code) through
+        // MessageStreamingContext, so this map stays stable and no block is
+        // remounted when the message finishes.
         const components = thinking
           ? thinkingRendererComponents
-          : {
-              ...rendererComponents,
-              code(props) {
-                const match = /language-([\w.-]+)/.exec(props.className || "");
-                if (match && match[1] === "html") {
-                  return (
-                    <HtmlBlock
-                      content={String(props.children).replace(/\n$/, "")}
-                      isLoading={isLoading}
-                    />
-                  );
-                }
-                return rendererComponents.code(props);
-              },
-            };
+          : rendererComponents;
 
         switch (renderMode) {
         case "Plaintext":
@@ -1178,7 +1176,7 @@ const MarkdownRenderer = memo(
           );
         }
       },
-      [renderMode, isLoading, loadExternal],
+      [renderMode, loadExternal],
     );
 
     const renderThinkingContentByMode = useCallback(
@@ -1189,7 +1187,7 @@ const MarkdownRenderer = memo(
     if (!children) return null;
 
     return (
-      <>
+      <MessageStreamingContext.Provider value={!!isLoading}>
         <div className={`markdown-body ${isDarkMode ? "dark" : "light"}`}>
           {thinkingBlocks.map((content, index) => (
             <ThinkingBlock
@@ -1220,7 +1218,7 @@ const MarkdownRenderer = memo(
             isStreaming={isStreaming}
           />
         )}
-      </>
+      </MessageStreamingContext.Provider>
     );
   }
 );

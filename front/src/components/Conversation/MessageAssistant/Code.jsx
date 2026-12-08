@@ -4,6 +4,7 @@ import { PrismAsyncLight as SyntaxHighlighter } from "react-syntax-highlighter";
 import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import CodeCopyBtn from "../../Others/CodeCopyBtn";
+import { useMessageStreaming } from "./messageStreamingContext";
 
 // PrismAsyncLight fetches the Prism core and each grammar on first use, but
 // its loader map only knows canonical names, so resolve common aliases here.
@@ -48,8 +49,15 @@ function findScrollContainer(el) {
   return null;
 }
 
-const Code = memo(({ language, children }) => {
+// `defaultOpen` starts a long block expanded (e.g. after "Show code" on a
+// rendered block). While the surrounding message streams, long blocks are
+// expanded too so the code is visible as it arrives; a block that was seen
+// streaming stays expanded afterwards until the user collapses it.
+const Code = memo(({ language, children, defaultOpen = false }) => {
   const { t } = useTranslation();
+  const streaming = useMessageStreaming();
+  const sawStreamingRef = useRef(false);
+  if (streaming) sawStreamingRef.current = true;
   const [hovered, setHovered] = useState(false);
   const [userOpen, setUserOpen] = useState(null);
   const [btnOffset, setBtnOffset] = useState(0);
@@ -63,7 +71,8 @@ const Code = memo(({ language, children }) => {
   const cacheKey = `${language || "text"}-${codeString}`;
   const lineCount = codeString.split("\n").length;
   const collapsible = lineCount >= 10;
-  const open = userOpen ?? !collapsible;
+  const open =
+    userOpen ?? (!collapsible || defaultOpen || streaming || sawStreamingRef.current);
 
   const highlighted = useMemo(() => {
     if (highlightCache.has(cacheKey)) {
@@ -148,7 +157,7 @@ const Code = memo(({ language, children }) => {
           <button
             type="button"
             onClick={() => setUserOpen(!open)}
-            className="flex min-w-0 flex-1 items-center gap-1.5 rounded px-0.5 py-0.5 text-left hover:bg-base-300"
+            className="flex min-w-0 flex-1 items-center gap-1.5 rounded-md px-0.5 py-0.5 text-left hover:bg-base-300/50"
             aria-expanded={open}
             title={open ? t("conversation.hide_code") : t("conversation.show_code")}
           >
@@ -171,7 +180,9 @@ const Code = memo(({ language, children }) => {
       {(!collapsible || open) && highlighted}
       {!collapsible && (
         <div
-          className="absolute top-2 right-2 z-10"
+          className={`absolute top-2 right-2 z-10 rounded-lg border transition-colors duration-300 ${
+            hovered ? "border-base-300 bg-base-100" : "border-transparent"
+          }`}
           style={{ transform: `translateY(${btnOffset}px)` }}
         >
           <CodeCopyBtn hovered={hovered} language={language}>{children}</CodeCopyBtn>

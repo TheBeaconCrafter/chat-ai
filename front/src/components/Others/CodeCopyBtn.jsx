@@ -46,7 +46,11 @@ const EXTENSION_BY_LANGUAGE = {
   md: "md",
 };
 
-const extensionFor = (language) =>
+// Quiet ghost icon button, matching the neutral controls of the chat UI.
+export const ICON_BUTTON_CLASS =
+  "inline-flex cursor-pointer items-center justify-center rounded-md p-1 text-base-content/60 transition-colors hover:bg-base-300/50 hover:text-base-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-base-content/30";
+
+const extensionFor =(language) =>
   EXTENSION_BY_LANGUAGE[String(language || "").toLowerCase()] || "txt";
 
 const fileNameFor = (language) => {
@@ -103,26 +107,33 @@ export default function CodeCopyBtn({ children, hovered, language }) {
     <div
       className={`${
         hovered ? "opacity-100 " : "opacity-0"
-      } flex items-center gap-1.5 transition-opacity duration-300`}
+      } flex items-center gap-0.5 transition-opacity duration-300`}
     >
-      <Download
-        className="h-[15px] w-[15px] cursor-pointer text-accent"
+      <button
+        type="button"
+        className={ICON_BUTTON_CLASS}
         aria-label={t("file_preview.download_aria")}
         title={t("file_preview.download_aria")}
         onClick={handleDownload}
-      />
-      {copied ? (
-        <Check className="h-[15px] w-[15px] text-success" alt="copy" />
-      ) : (
-        <Copy
-          className="h-[15px] w-[15px] cursor-pointer text-accent"
-          alt="copy"
-          onClick={() => {
-            navigator.clipboard.writeText(text);
-            setCopied(true);
-          }}
-        />
-      )}
+      >
+        <Download className="h-[15px] w-[15px]" aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        className={ICON_BUTTON_CLASS}
+        aria-label={t("conversation.copy_code")}
+        title={t("conversation.copy_code")}
+        onClick={() => {
+          navigator.clipboard?.writeText(text);
+          setCopied(true);
+        }}
+      >
+        {copied ? (
+          <Check className="h-[15px] w-[15px] text-success" aria-hidden="true" />
+        ) : (
+          <Copy className="h-[15px] w-[15px]" aria-hidden="true" />
+        )}
+      </button>
     </div>
   );
 }
