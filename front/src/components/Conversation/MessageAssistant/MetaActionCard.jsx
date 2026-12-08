@@ -394,6 +394,7 @@ export default function MetaActionCard({
       "user_settings.chat_preferences.suggestions.title_once.label",
     conversation_summaries: "user_settings.chat_preferences.summaries.label",
     show_timestamps: "user_settings.chat_preferences.messages.timestamps.label",
+    quiet_disclaimers: "user_settings.chat_preferences.messages.quiet_disclaimers.label",
     send_with_enter: "user_settings.chat_preferences.submission.label",
     feedback_enabled: "user_settings.chat_preferences.feedback.label",
     feedback_send_transcripts:

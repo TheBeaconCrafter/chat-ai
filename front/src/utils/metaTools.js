@@ -206,6 +206,7 @@ function buildSettingsLines(userSettings = {}, interfaceSettings = {}) {
     `- Set title only on first prompt: ${yesNo(userSettings.set_title_once)}`,
     `- Conversation summaries: ${yesNo(userSettings.conversation_summaries)}`,
     `- Show message timestamps: ${yesNo(userSettings.show_timestamps)}`,
+    `- Quiet notices (skip web search notice, hallucination banner, fork confirmation): ${yesNo(userSettings.quiet_disclaimers)}`,
     `- Send message with: ${sendWithEnter}`,
     `- Answer feedback and conversation analysis: ${feedbackEnabled ? "enabled" : "disabled"} (${feedbackSource}); ratings appear under answers while enabled, and a changed conversation is sent for analysis as ${feedbackEnabled && userSettings.feedback_send_transcripts !== false ? "only the new turns, which the service appends to the stored chat" : "nothing, because chat transcripts are switched off"}`,
     `- HTML rendering: ${userSettings.html_render_mode ?? "off"}`,

@@ -40,6 +40,11 @@ import SummarizeChatModal from "./Chat/SummarizeChatModal";
 
 import { useDispatch, useStore } from "react-redux";
 import { selectWarning } from "../Redux/reducers/interfaceSettingsSlice";
+import { selectQuietDisclaimers } from "../Redux/reducers/userSettingsReducer";
+
+// Confirmations that guard nothing destructive. "Quiet notices" skips them;
+// every other warning key (delete, clear, regenerate, close) keeps asking.
+export const QUIET_SKIPPABLE_WARNINGS = new Set(["warn_fork"]);
 import { useToast } from "../hooks/useToast";
 import { useImportConversation } from "../hooks/useImportConversation";
 import HelpWebSearchModal from "./Help/HelpWebSearchModal";
@@ -96,7 +101,10 @@ export function ModalProvider({ children }) {
   // Run `onConfirm` behind a confirmation dialog, unless the user turned that
   // dialog off with "don't show this again".
   const confirmAction = ({ warningKey, ...props }, onConfirm) => {
-    if (!selectWarning(warningKey)(store.getState())) onConfirm();
+    const state = store.getState();
+    const quiet =
+      QUIET_SKIPPABLE_WARNINGS.has(warningKey) && selectQuietDisclaimers(state);
+    if (quiet || !selectWarning(warningKey)(state)) onConfirm();
     else openModal("confirmAction", { ...props, warningKey, onConfirm });
   };
 

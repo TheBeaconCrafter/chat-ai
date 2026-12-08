@@ -31,6 +31,8 @@ import userSettingsReducer, {
   selectShowTimestamps,
   setCollapseReasoningWhileStreaming,
   setShowTimestamps,
+  selectQuietDisclaimers,
+  setQuietDisclaimers,
   selectAdvancedMode,
   setAdvancedMode,
   selectMcpToolPolicy,
@@ -275,6 +277,21 @@ describe("user settings reducer", () => {
       importUserSettings({ show_timestamps: false }),
     );
     expect(selectShowTimestamps({ user_settings: state })).toBe(false);
+  });
+
+  it("toggles quiet notices and imports them", () => {
+    let state = init(userSettingsReducer);
+    expect(selectQuietDisclaimers({ user_settings: state })).toBe(false);
+
+    state = userSettingsReducer(state, setQuietDisclaimers(true));
+    expect(selectQuietDisclaimers({ user_settings: state })).toBe(true);
+
+    state = userSettingsReducer(
+      state,
+      importUserSettings({ quiet_disclaimers: false }),
+    );
+    expect(selectQuietDisclaimers({ user_settings: state })).toBe(false);
+    expect(selectQuietDisclaimers({ user_settings: {} })).toBe(false);
   });
 
   it("falls back to safe selector values", () => {

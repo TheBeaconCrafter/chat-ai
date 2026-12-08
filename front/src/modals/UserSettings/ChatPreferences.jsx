@@ -32,6 +32,8 @@ import {
   selectConversationSummaries,
   setConversationSummaries,
   selectShowTimestamps,
+  selectQuietDisclaimers,
+  setQuietDisclaimers,
   setShowTimestamps,
   setSendWithEnter,
   selectAdvancedMode,
@@ -264,6 +266,7 @@ export function MessageDisplayPreference() {
   const dispatch = useDispatch();
   const { t } = useTranslation();
   const showTimestamps = useSelector(selectShowTimestamps);
+  const quietDisclaimers = useSelector(selectQuietDisclaimers);
 
   return (
     <section className="flex flex-col gap-2">
@@ -275,6 +278,18 @@ export function MessageDisplayPreference() {
           )}
           checked={showTimestamps}
           onChange={(checked) => dispatch(setShowTimestamps(checked))}
+        />
+      </div>
+      <div data-guide="quiet-disclaimers-preference">
+        <ProfilePreferenceSwitch
+          label={t(
+            "user_settings.chat_preferences.messages.quiet_disclaimers.label",
+          )}
+          description={t(
+            "user_settings.chat_preferences.messages.quiet_disclaimers.description",
+          )}
+          checked={quietDisclaimers}
+          onChange={(checked) => dispatch(setQuietDisclaimers(checked))}
         />
       </div>
     </section>

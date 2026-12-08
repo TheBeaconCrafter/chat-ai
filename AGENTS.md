@@ -530,6 +530,12 @@ Enter always inserts a newline. When adding another user setting, add it to
 separate fallback there is no longer needed. Then add both i18n files, the export/import path, and
 optionally the key to `userSettings` in `secrets/front.json.sample` so a deployment can seed it.
 
+`user_settings.quiet_disclaimers` ("Quiet notices", default off) only silences notices that need no
+decision: `ToolsContainer` treats it as an accepted web search notice (the row keeps its triangle),
+`HallucinationWarning` renders nothing, and `ModalContext#confirmAction` skips the keys in
+`QUIET_SKIPPABLE_WARNINGS` (only `warn_fork`). Never add a destructive warning key to that set, and
+never let it bypass the shared-link `importSettingsDisclaimer` or the MCP per-call confirmation.
+
 ### 4.15 Sidebar conversation grouping is a persisted interface setting
 
 `interface_settings.conversation_grouping` is `"topic"` (default), `"date"`, `"created"`, or

@@ -9,10 +9,12 @@ import {
   selectCountHallucination,
 } from "../../Redux/reducers/interfaceSettingsSlice";
 import { closeHallucination } from "../../Redux/reducers/interfaceSettingsSlice";
+import { selectQuietDisclaimers } from "../../Redux/reducers/userSettingsReducer";
 
 export default function HallucinationWarning() {
   const dispatch = useDispatch();
   const countHallucination = useSelector(selectCountHallucination);
+  const quietDisclaimers = useSelector(selectQuietDisclaimers);
   const [closedHallucination, setClosedHallucination] = useState(false);
 
   const handleClose = () => {
@@ -20,7 +22,7 @@ export default function HallucinationWarning() {
     dispatch(closeHallucination()); // Increment counter
   };
 
-  return countHallucination < 3 && !closedHallucination ? (
+  return !quietDisclaimers && countHallucination < 3 && !closedHallucination ? (
     <div className="mx-auto w-full max-w-3xl select-none rounded-lg border border-base-300 bg-base-100 px-3 py-2 flex justify-between items-center gap-2 shadow-sm dark:shadow-dark">
       <p className="text-base-content text-sm">
         <Trans i18nKey="alert.hallucination.note1" />

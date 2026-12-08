@@ -1566,6 +1566,31 @@ export const featureGuides = {
       },
     ],
   },
+  quiet_disclaimers: {
+    titleKey: "feature_guide.quiet_disclaimers.title",
+    prompt:
+      "Skip notices that need no decision (web search notice, hallucination banner, copy-chat confirmation). Open user settings, choose the Chat tab, and enable Quiet notices in the Messages section. Warnings before deleting or replacing something still appear.",
+    keywords: ["disclaimer", "notice", "nag", "warning", "hinweis", "quiet"],
+    steps: [
+      {
+        target: ['[data-guide="user-settings"]', ".user-profile-button", ".user-profile-block"],
+        textKey: "feature_guide.quiet_disclaimers.step1",
+        completeOnTargetClick: true,
+      },
+      {
+        target: '[data-guide="settings-tab-chat"]',
+        prepare: openUserSettings,
+        textKey: "feature_guide.quiet_disclaimers.step2",
+        completeOnTargetClick: true,
+      },
+      {
+        target: '[data-guide="quiet-disclaimers-preference"]',
+        prepare: () => selectSettingsTab("chat"),
+        textKey: "feature_guide.quiet_disclaimers.step3",
+        completeOnTargetClick: true,
+      },
+    ],
+  },
   rendering: {
     titleKey: "feature_guide.rendering.title",
     prompt:
@@ -2340,6 +2365,7 @@ export const FEATURE_CATEGORIES = {
     "chat_preferences",
     "advanced_mode",
     "message_timestamps",
+    "quiet_disclaimers",
     "memories",
     "rendering",
     "reasoning_streaming",

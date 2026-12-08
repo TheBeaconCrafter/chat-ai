@@ -10,6 +10,7 @@ import {
 import {
   selectGlobalMcpServers,
   selectMcpToolPolicy,
+  selectQuietDisclaimers,
 } from "../../Redux/reducers/userSettingsReducer";
 import {
   BookOpen,
@@ -59,7 +60,11 @@ export default function ToolsContainer({ localState, setLocalState }) {
   const [detailKey, setDetailKey] = useState(null);
   const { openModal } = useModal();
   const dispatch = useDispatch();
-  const agreedWebSearch = useSelector(selectAgreeWebSearch);
+  // "Quiet notices" counts as having read the web search notice; the row keeps
+  // its warning triangle, so the data-transfer risk stays visible.
+  const quietDisclaimers = useSelector(selectQuietDisclaimers);
+  const agreedWebSearch =
+    useSelector(selectAgreeWebSearch) || quietDisclaimers;
   const globalMcpServers = useSelector(selectGlobalMcpServers);
   const mcpToolPolicy = useSelector(selectMcpToolPolicy);
   

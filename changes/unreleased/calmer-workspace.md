@@ -4,6 +4,11 @@ Redesign the web interface as a "calmer workspace".
 - Footer: one quiet row (version, ISO line, links, theme, install, bug report, language) on every page.
 - Sidebar: flat panel with New chat, a **Search chats** dialog (replaces the inline search), the Meta chat row, "Recent chats", and a collapsible **Workspace tools** group for workspaces, agents, MCP servers, personas and import. Active chat rows get an accent bar.
 - Composer: a single card with the controls in one toolbar, a model pill (family mark, short name, load) and a searchable model picker that keeps the external-data triangle and the E2EE lock.
+- Composer on phones: one row with the attach button, a "More tools" tray for voice, workspace and tools, and the model pill; the data-safety lock hides there while it is in its safe state.
+- Dialogs: a dimmed overlay, a neutral title and close button, ghost-style footers, and the same calm style for the chat settings popover (sectioned, with a reset footer), the persona library (list cards), the user settings modal (neutral navigation, the default model as a searchable list) and Create workspace (quiet drive cards, a sticky footer on phones).
+- Section labels in dialogs and side panels are sentence case; green buttons became accent, since green is kept for the safe lock.
 - Conversation: a centred "Start with a question." hero for empty chats, a title row with the close control, borderless user bubbles, and answer actions that fade back until the answer is hovered.
 
-No data, storage or API behaviour changed; every `data-guide` hook used by the feature guides is kept.
+New setting **Quiet notices** (`user_settings.quiet_disclaimers`, Chat tab, off by default): skips the web search notice, the hallucination banner and the copy-chat confirmation. Destructive confirmations (delete, clear, regenerate, close) and the shared-link import check still appear, and the web search row keeps its warning triangle. The Meta chat reads and proposes it, and a feature guide covers it.
+
+Apart from that setting, no data, storage or API behaviour changed; every `data-guide` hook used by the feature guides is kept.

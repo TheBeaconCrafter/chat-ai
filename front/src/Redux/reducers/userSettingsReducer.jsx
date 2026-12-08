@@ -28,6 +28,10 @@ function baseInitialState() {
     document_conversion_mode: "choice",
     conversation_summaries: true,
     show_timestamps: false,
+    // Skips informational notices that need no decision (web search notice,
+    // hallucination banner, fork confirmation). Destructive confirmations and
+    // the shared-link import check are never affected.
+    quiet_disclaimers: false,
     // Off by default: the sidebar shows chats and workspaces only. The Agents and
     // MCP server lists are advanced tools and appear when this is switched on.
     advanced_mode: false,
@@ -213,6 +217,7 @@ function importUserSettingsState(state, incoming) {
     "collapse_reasoning_while_streaming",
     "conversation_summaries",
     "show_timestamps",
+    "quiet_disclaimers",
     "advanced_mode",
   ]) {
     if (typeof incoming[key] === "boolean") state[key] = incoming[key];
@@ -486,6 +491,10 @@ const userSettingsSlice = createSlice({
       state.show_timestamps = Boolean(action.payload);
     },
 
+    setQuietDisclaimers: (state, action) => {
+      state.quiet_disclaimers = Boolean(action.payload);
+    },
+
     setAdvancedMode: (state, action) => {
       state.advanced_mode = Boolean(action.payload);
     },
@@ -652,7 +661,7 @@ export const {
   setHtmlLoadExternal, setHtmlSanitization, setSetTitleOnce, setRenderTypst,
   setRenderLatex, setRenderGraphviz, setRenderVega, setRenderChartjs,
   setCollapseReasoningWhileStreaming, setDocumentConversionMode,
-  setConversationSummaries, setShowTimestamps,
+  setConversationSummaries, setShowTimestamps, setQuietDisclaimers,
   setAdvancedMode,
   setSendWithEnter, setMcpToolPolicy, importUserSettings,
   setFeedbackEnabled,
@@ -723,6 +732,8 @@ export const selectDocumentConversionMode = (state) => {
 };
 export const selectConversationSummaries = (state) =>
   state.user_settings.conversation_summaries ?? true;
+export const selectQuietDisclaimers = (state) =>
+  state.user_settings.quiet_disclaimers ?? false;
 export const selectShowTimestamps = (state) =>
   state.user_settings.show_timestamps ?? false;
 // Advanced mode reveals the Agents and MCP server lists in the sidebar; off by default so

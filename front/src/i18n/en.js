@@ -923,6 +923,13 @@ export default {
       step_test:
         "Test a key again against the models it is bound to. A key that answers the sealed test is marked green; an untested or failed key is not.",
     },
+    quiet_disclaimers: {
+      title: "Turn off notices that need no decision",
+      step1: "Open your user settings.",
+      step2: "Choose the Chat tab.",
+      step3:
+        "In the Messages section, turn on Quiet notices. Warnings before deleting or replacing something still appear.",
+    },
     message_timestamps: {
       title: "Show message timestamps",
       step1: "Open your user settings.",
@@ -1716,6 +1723,11 @@ export default {
           label: "Show message timestamps",
           description:
             "Display the date and time each message was sent below the message.",
+        },
+        quiet_disclaimers: {
+          label: "Quiet notices",
+          description:
+            "Skip notices that need no decision: the web search notice, the hallucination banner and the copy-chat confirmation. Warnings before deleting or replacing something still appear.",
         },
       },
       feedback: {

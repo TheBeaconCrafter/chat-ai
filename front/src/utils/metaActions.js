@@ -25,6 +25,7 @@ const SUPPORTED_SETTING_KEYS = new Set([
   "document_conversion_mode",
   "conversation_summaries",
   "show_timestamps",
+  "quiet_disclaimers",
   "advanced_mode",
   "send_with_enter",
   "feedback_enabled",

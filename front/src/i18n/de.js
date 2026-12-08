@@ -936,6 +936,13 @@ export default {
       step_test:
         "Testen Sie einen Schlüssel erneut gegen die Modelle, denen er zugeordnet ist. Ein Schlüssel, der die versiegelte Testanfrage beantwortet, wird grün markiert; ein ungetesteter oder fehlgeschlagener nicht.",
     },
+    quiet_disclaimers: {
+      title: "Hinweise ohne Entscheidung ausblenden",
+      step1: "Öffnen Sie Ihre Benutzereinstellungen.",
+      step2: "Wählen Sie den Tab Chat.",
+      step3:
+        "Aktivieren Sie im Abschnitt Nachrichten die Option Ruhige Hinweise. Warnungen vor dem Löschen oder Ersetzen erscheinen weiterhin.",
+    },
     message_timestamps: {
       title: "Zeitstempel für Nachrichten anzeigen",
       step1: "Öffnen Sie Ihre Benutzereinstellungen.",
@@ -1735,6 +1742,11 @@ export default {
           label: "Zeitstempel für Nachrichten anzeigen",
           description:
             "Zeigt Datum und Uhrzeit unter jeder Nachricht an, zu der sie gesendet wurde.",
+        },
+        quiet_disclaimers: {
+          label: "Ruhige Hinweise",
+          description:
+            "Überspringt Hinweise, die keine Entscheidung brauchen: den Hinweis zur Websuche, das Halluzinationsbanner und die Bestätigung beim Kopieren eines Chats. Warnungen vor dem Löschen oder Ersetzen erscheinen weiterhin.",
         },
       },
       feedback: {
