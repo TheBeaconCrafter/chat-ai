@@ -14,7 +14,7 @@ import EmptyConversation from "./EmptyConversation";
 import HallucinationWarning from "./HallucinationWarning";
 import MessageAssistant from "./MessageAssistant/MessageAssistant";
 import MessageUser from "./MessageUser/MessageUser";
-import Motto from "./Motto";
+import Motto, { PersonaStartRow } from "./Motto";
 import UndoButton from "./UndoButton";
 import Tooltip from "../Others/Tooltip";
 import CloseChatButton from "./CloseChatButton";
@@ -379,7 +379,7 @@ export default function Conversation({
       {/* Empty conversation: the hero above the composer */}
       <div
         className={`flex flex-col justify-end ${
-          emptyConversation ? "pb-8" : "pointer-events-none absolute"
+          emptyConversation ? "pb-4 md:pb-8" : "pointer-events-none absolute"
         }`}
       >
         <div
@@ -563,6 +563,11 @@ export default function Conversation({
         </div>
       </div>
 
+      {emptyConversation && !isMetaChat && (
+        <div className="mx-auto w-full max-w-3xl px-3 pb-3 md:hidden">
+          <PersonaStartRow topicId={localState?.folderId} />
+        </div>
+      )}
       {/* Prompt: one element in both states, so the draft survives the switch */}
       <div className={`w-full px-3 md:px-6 ${emptyConversation ? "" : "pb-3"}`}>
         <Prompt
@@ -575,7 +580,7 @@ export default function Conversation({
       </div>
       {emptyConversation && <BrandDisclaimer />}
       {emptyConversation && (
-        <div className="px-4 pb-6 md:pb-0">
+        <div className="mx-auto w-full max-w-3xl px-4 pb-3 md:pb-0">
           <Motto topicId={localState?.folderId} showPersona={!isMetaChat} />
         </div>
       )}

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { selectShowSidebar, toggleSidebar } from "../../Redux/reducers/interfaceSettingsSlice";
+import CollapsibleFooter from "../Footer/CollapsibleFooter";
 
 export default function SidebarDrawer({ children }: { children: ReactNode }) {
   const dispatch = useDispatch();
@@ -19,11 +20,13 @@ export default function SidebarDrawer({ children }: { children: ReactNode }) {
       {/* height is: screenheight-header_size which is h-14 */}
       <div
         id="sidebardrawer"
-        className={`brand-sidebar fixed top-0 left-0 pt-1 z-40 h-dvh md:h-dvh transition-transform duration-200
+        className={`brand-sidebar fixed top-0 left-0 pt-1 z-40 flex h-dvh flex-col md:h-dvh transition-transform duration-200
           ${showSidebar ? "translate-x-0" : "-translate-x-full"} 
  border-r border-base-300 bg-base-200 shadow-lg`}
       >
-        {children}
+        <div className="min-h-0 flex-1">{children}</div>
+        {/* A phone has no page footer; its links and toggles live here. */}
+        <CollapsibleFooter variant="drawer" />
       </div>
     </>
   );

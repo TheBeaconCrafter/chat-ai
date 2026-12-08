@@ -83,7 +83,18 @@ function FooterLinkItem({ url, label }: { url: string; label: string }) {
   );
 }
 
-export default function CollapsibleFooter({ className }: { className?: string }) {
+/**
+ * The app's footer. `bar` is the quiet row under the page on tablets and
+ * desktops; a phone has no room for it, so the same links and toggles are
+ * rendered as the `drawer` variant at the bottom of the sidebar drawer.
+ */
+export default function CollapsibleFooter({
+  className = "",
+  variant = "bar",
+}: {
+  className?: string;
+  variant?: "bar" | "drawer";
+}) {
   const { t, i18n } = useTranslation();
   const { brand } = useBrand();
   const { openModal } = useModal();
@@ -103,9 +114,62 @@ export default function CollapsibleFooter({ className }: { className?: string })
   // The ISO 27001 certificate is GWDG's; a sub-brand switches it off.
   const showIso = brand?.footer?.isoCertified !== false;
 
+  const linkItems = (
+    <>
+      {helpUrl && <FooterLinkItem url={helpUrl} label={t("footer.help")} />}
+      {links.map((link, index) => (
+        <span key={link.id} className="flex items-center gap-2">
+          {(index > 0 || helpUrl) && <span aria-hidden="true">·</span>}
+          <FooterLinkItem url={link.url} label={link.label} />
+        </span>
+      ))}
+    </>
+  );
+
+  const toggles = (
+    <>
+      <ThemeToggle />
+      <InstallAppButton />
+      {isFeedbackReportEnabled() && (
+        <button
+          type="button"
+          className="btn btn-ghost btn-xs btn-square touch-manipulation"
+          data-guide="bug-report"
+          title={t("bug_report.title")}
+          aria-label={t("bug_report.title")}
+          onClick={() => openModal("bugReport")}
+          style={{ WebkitTapHighlightColor: "transparent" }}
+        >
+          <Debug size={16} className="flex-shrink-0" />
+        </button>
+      )}
+      <LanguageSelector />
+    </>
+  );
+
+  if (variant === "drawer") {
+    return (
+      <footer
+        className={`border-t border-base-300 px-4 py-3 text-xs text-base-content/50 md:hidden ${className}`}
+      >
+        <nav
+          className="flex flex-wrap items-center gap-x-2 gap-y-1"
+          aria-label={t("footer.links")}
+        >
+          {linkItems}
+        </nav>
+        <div className="interface-toggles mt-2 flex items-center gap-1">
+          <VersionDisplay />
+          <span className="flex-1" />
+          {toggles}
+        </div>
+      </footer>
+    );
+  }
+
   return (
     <footer
-      className={`border-t border-base-300 bg-base-100 text-xs text-base-content/50 ${className}`}
+      className={`hidden border-t border-base-300 bg-base-100 text-xs text-base-content/50 md:block ${className}`}
     >
       <div className="flex min-h-9 items-center justify-between gap-3 px-3 md:px-6">
         <div className="flex min-w-0 items-center gap-2 truncate">
@@ -122,30 +186,9 @@ export default function CollapsibleFooter({ className }: { className?: string })
 
         <div className="interface-toggles flex shrink-0 items-center gap-1">
           <nav className="mr-1 flex items-center gap-2 overflow-hidden" aria-label={t("footer.links")}>
-            {helpUrl && <FooterLinkItem url={helpUrl} label={t("footer.help")} />}
-            {links.map((link, index) => (
-              <span key={link.id} className="flex items-center gap-2">
-                {(index > 0 || helpUrl) && <span aria-hidden="true">·</span>}
-                <FooterLinkItem url={link.url} label={link.label} />
-              </span>
-            ))}
+            {linkItems}
           </nav>
-          <ThemeToggle />
-          <InstallAppButton />
-          {isFeedbackReportEnabled() && (
-            <button
-              type="button"
-              className="btn btn-ghost btn-xs btn-square touch-manipulation"
-              data-guide="bug-report"
-              title={t("bug_report.title")}
-              aria-label={t("bug_report.title")}
-              onClick={() => openModal("bugReport")}
-              style={{ WebkitTapHighlightColor: "transparent" }}
-            >
-              <Debug size={16} className="flex-shrink-0" />
-            </button>
-          )}
-          <LanguageSelector />
+          {toggles}
         </div>
       </div>
     </footer>

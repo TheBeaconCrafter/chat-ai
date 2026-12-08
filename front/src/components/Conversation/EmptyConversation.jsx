@@ -8,7 +8,7 @@ export default function EmptyConversation() {
   const { t } = useTranslation();
 
   return (
-    <div className="flex w-full select-none flex-col items-center px-4 text-center">
+    <div className="mx-auto flex w-full max-w-3xl select-none flex-col items-start px-4 text-left md:items-center md:text-center">
       <h1 className="text-3xl font-semibold tracking-tight text-base-content md:text-4xl">
         {t("shell.hero_title")}
       </h1>
