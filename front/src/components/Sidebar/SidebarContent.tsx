@@ -762,6 +762,9 @@ export default function SidebarContent({
     // A row inside a topic's or a workspace's four-pixel rails runs edge to
     // edge between them; nowhere else has rules to sit between.
     const flush = options.flush === true;
+    // A top-level row (no topics yet) lines its title up with the icons of the
+    // rows above it: the column's px-3 plus the row's px-3.
+    const plain = options.plain === true;
     const accentStyle = accentHex
       ? options.neutral
         ? {
@@ -810,9 +813,9 @@ export default function SidebarContent({
           onMouseLeave={() => setHoveredId(null)}
           onDragStart={(event) => handleConversationDragStart(event, id)}
           onDragEnd={handleConversationDragEnd}
-          className={`sidebar-wrapper group relative px-2 py-1 touch-manipulation border border-transparent ${
+          className={`sidebar-wrapper group relative ${plain ? "px-3 py-1.5" : "px-2 py-1"} touch-manipulation border border-transparent ${
             flush ? "-mx-2" : ""
-          } ${flush || isActive ? "" : "rounded-xl"} ${
+          } ${plain ? "rounded-lg" : flush || isActive ? "" : "rounded-xl"} ${
             isActive
               ? accentHex
                 ? "bg-[var(--chat-tint)] text-base-content"
@@ -847,7 +850,7 @@ export default function SidebarContent({
                 -
               </span>
             )}
-            {!leadingDash && !flush && (
+            {!leadingDash && !flush && !plain && (
               <Chat
                 size={14}
                 aria-hidden="true"
@@ -1062,18 +1065,19 @@ export default function SidebarContent({
                 : ""
             }`}
           >
-          <div className="-mx-2 mb-0.5 flex min-h-8 items-center gap-1 rounded-lg px-2 py-1">
+          <div className="group/section mb-0.5 flex min-h-8 items-center gap-1 rounded-lg px-3 py-1">
             <button
               type="button"
               onClick={() => dispatch(toggleTopic("__chats__"))}
               className="flex min-w-0 flex-1 cursor-pointer items-center gap-1 rounded-md text-left text-xs font-medium text-base-content/50 transition hover:text-base-content"
               aria-expanded={!chatsCollapsed}
             >
+              <span className="truncate">{t("shell.recent_chats")}</span>
               <ChevronDown
                 size={12}
-                className={`shrink-0 transition-transform ${chatsCollapsed ? "-rotate-90" : ""}`}
+                aria-hidden="true"
+                className={`shrink-0 transition ${chatsCollapsed ? "-rotate-90" : "opacity-0 group-hover/section:opacity-100"}`}
               />
-              <span className="truncate">{t("shell.recent_chats")}</span>
             </button>
             <span className="text-[11px] font-normal tabular-nums text-base-content/35">
               {conversations.length}
@@ -1254,7 +1258,7 @@ export default function SidebarContent({
         {/* Pinned footer: the user block */}
         <div className="mx-2 my-1.5 border-t border-base-300" />
         <div className="pb-3">
-          <div className="mx-1 flex flex-col gap-1.5">
+          <div className="mx-3 flex flex-col gap-1">
             {showUsageInSidebar && userData && (
               <SidebarUsageSummary
                 data={userData}

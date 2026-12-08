@@ -14,7 +14,6 @@ import {
   Pin,
   PinFilled,
   TrashCan,
-  Workspace,
 } from "@carbon/icons-react";
 import {
   Popover,
@@ -386,21 +385,21 @@ export default function WorkspaceList({
   };
 
   const header = variant === "all" && (
-    <div className="-ml-2 -mr-1 mb-1 flex min-h-8 items-center gap-1 rounded-lg bg-base-200/70 px-3 py-1">
+    <div className="group/section mb-0.5 flex min-h-8 items-center gap-1 rounded-lg px-3 py-1">
       <button
         type="button"
         onClick={() => dispatch(toggleTopic("__workspaces__"))}
         className="flex min-w-0 flex-1 cursor-pointer items-center gap-1 rounded-md text-left text-xs font-medium text-base-content/50 transition hover:text-base-content"
         aria-expanded={!collapsed}
       >
-        <ChevronDown
-          size={12}
-          className={`shrink-0 transition-transform ${collapsed ? "-rotate-90" : ""}`}
-        />
-        <Workspace size={12} className="shrink-0" />
-        <span className="min-w-0 flex-1 truncate">
+        <span className="min-w-0 truncate">
           {t("workspace.sidebar_title")}
         </span>
+        <ChevronDown
+          size={12}
+          aria-hidden="true"
+          className={`shrink-0 transition ${collapsed ? "-rotate-90" : "opacity-0 group-hover/section:opacity-100"}`}
+        />
       </button>
       <span className="text-[11px] font-normal tabular-nums text-base-content/35">
         {listedWorkspaces.length}
@@ -422,9 +421,9 @@ export default function WorkspaceList({
     <button
       type="button"
       onClick={create}
-      className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content/50 transition hover:bg-base-300/50 hover:text-base-content"
+      className="flex min-h-9 w-full items-center gap-3 rounded-lg px-3 py-1.5 text-left text-sm text-base-content/50 transition hover:bg-base-300/50 hover:text-base-content"
     >
-      <Add size={14} className="shrink-0" />
+      <Add size={16} className="shrink-0" />
       <span className="truncate">{t("workspace.empty_sidebar_title")}</span>
     </button>
   ) : (

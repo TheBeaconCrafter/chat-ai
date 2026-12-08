@@ -856,17 +856,15 @@ describe("WorkspaceList chat drag & drop", () => {
 });
 
 describe("WorkspaceList section header", () => {
-  it("mirrors the Chats header: chevron, icon, name, count", () => {
+  it("mirrors the Chats header: name, chevron, count", () => {
     renderList(makeStore());
 
     const toggle = screen.getByRole("button", { name: /^Workspaces/ });
     expect(toggle).toHaveTextContent("Workspaces");
+    // Same as the Chats header: the name leads, one collapse chevron follows.
     const icons = toggle.querySelectorAll("svg");
-    // Same order as the Chats header: the collapse chevron leads, the section
-    // icon follows.
-    expect(icons).toHaveLength(2);
-    expect(icons[0].getAttribute("class")).toContain("transition-transform");
-    expect(icons[1].getAttribute("class")).not.toContain("transition-transform");
+    expect(icons).toHaveLength(1);
+    expect(toggle.lastElementChild?.tagName.toLowerCase()).toBe("svg");
 
     // The count sits before the add action, so the band never reads "+ 1".
     const band = toggle.parentElement as HTMLElement;
@@ -878,16 +876,15 @@ describe("WorkspaceList section header", () => {
     expect(band.lastElementChild).toBe(add);
   });
 
-  it("stretches the section band to the sidebar's edges", () => {
+  it("puts the section label on the rows' left edge", () => {
     const { container } = renderList(makeStore());
 
     const band = container.querySelector(
       '[data-guide="workspace-list"] > div',
     ) as HTMLElement;
-    // It cancels the section's inset (pl-3 pr-2), leaving the same margin as
-    // the Chats band: 4px on both sides.
-    expect(band.className).toContain("-ml-2");
-    expect(band.className).toContain("-mr-1");
+    // No negative margins: like every band, its label starts where the
+    // rows' icons start.
+    expect(band.className).not.toContain("-ml-2");
     expect(band.className).toContain("px-3");
     expect(band.className).toContain("rounded-lg");
   });

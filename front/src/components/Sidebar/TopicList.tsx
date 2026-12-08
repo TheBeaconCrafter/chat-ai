@@ -196,6 +196,8 @@ export default function TopicList({
       accentHex?: string;
       /** The row runs edge to edge between the topic's two rules. */
       flush?: boolean;
+      /** A top-level row on the sidebar's own grid: no icon, text at the rows' inset. */
+      plain?: boolean;
     },
   ) => ReactNode;
   dateGroups: DateGroup[];
@@ -717,7 +719,7 @@ export default function TopicList({
         <>
           <div className="flex flex-col gap-1" data-guide="flat-chats">
             {unsortedConversations.map((conv) =>
-              renderConversationRow(conv, { flush: true, neutral: true }),
+              renderConversationRow(conv, { plain: true, neutral: true }),
             )}
           </div>
           <button
@@ -728,9 +730,9 @@ export default function TopicList({
               onCreateTopic({ x: rect?.right ?? 0, y: rect?.top ?? 0 });
             }}
             data-guide="create-topic"
-            className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content/50 transition hover:bg-base-300/50 hover:text-base-content"
+            className="flex min-h-9 w-full items-center gap-3 rounded-lg px-3 py-1.5 text-left text-sm text-base-content/50 transition hover:bg-base-300/50 hover:text-base-content"
           >
-            <BookmarkAdd size={14} className="shrink-0" />
+            <BookmarkAdd size={16} className="shrink-0" />
             <span className="truncate">{t("folders.create_button")}</span>
           </button>
         </>

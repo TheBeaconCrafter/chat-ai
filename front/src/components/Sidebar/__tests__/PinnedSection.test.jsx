@@ -62,11 +62,11 @@ describe("PinnedSection", () => {
     const toggle = screen.getByRole("button", { name: /pinned/i });
     const band = toggle.parentElement;
     // Same shape as the chats, workspace, agent and MCP server headers: a
-    // flat 32px row on the sidebar plane, no fill of its own.
-    expect(band.className).toContain("-mx-2");
+    // flat 32px row on the sidebar plane whose label starts on the rows' edge.
+    expect(band.className).not.toContain("-mx-2");
     expect(band.className).toContain("min-h-8");
     expect(band.className).toContain("rounded-lg");
-    expect(band.className).toContain("px-2");
+    expect(band.className).toContain("px-3");
     expect(band.className).not.toMatch(/bg-/);
     expect(toggle.className).toContain("cursor-pointer");
   });

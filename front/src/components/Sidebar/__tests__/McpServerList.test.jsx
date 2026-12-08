@@ -168,12 +168,13 @@ describe("McpServerList", () => {
     });
   });
 
-  it("marks the section with an icon, its count and the collapse control", () => {
+  it("names the section, then its collapse chevron and count", () => {
     render(<McpServerList />);
 
     const toggle = screen.getByRole("button", { name: /^MCP Servers/ });
-    // Two icons: the collapse chevron and the section icon, like Pinned.
-    expect(toggle.querySelectorAll("svg")).toHaveLength(2);
+    // Only the trailing collapse chevron: the label sits on the rows' left edge.
+    expect(toggle.querySelectorAll("svg")).toHaveLength(1);
+    expect(toggle.lastElementChild.tagName.toLowerCase()).toBe("svg");
     // The count comes before the +, exactly like the other bands, so no band
     // reads "+ 1".
     const band = toggle.parentElement;
@@ -182,9 +183,9 @@ describe("McpServerList", () => {
     expect(count).toHaveTextContent("1");
     expect(count.className).toContain("tabular-nums");
     expect(band.lastElementChild).toBe(addButton);
-    // The label stretches, so the + lands against the count exactly as it
+    // The toggle stretches, so the + lands against the count exactly as it
     // does in the Workspaces band.
-    expect(toggle.querySelector(".flex-1.min-w-0")).not.toBeNull();
+    expect(toggle.className).toContain("flex-1");
     // The + is the Carbon glyph the other bands draw, not the larger Lucide one.
     const add = toggle.parentElement.querySelector("button[aria-label] svg");
     expect(add.getAttribute("viewBox")).toBe("0 0 32 32");

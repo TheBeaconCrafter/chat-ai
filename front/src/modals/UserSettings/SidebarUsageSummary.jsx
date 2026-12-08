@@ -298,9 +298,11 @@ export default function SidebarUsageSummary({ data, onOpenUsage = null }) {
       label={t("user_settings.usage.title")}
       sections={sections}
       collapsedMetrics={collapsedMetrics}
-      collapsedColumns={!flat}
+      // The sidebar is too narrow for two columns of labels; stack them.
+      collapsedColumns={!flat && !onOpenUsage}
       expandedTable={!flat}
       onOpenLabel={onOpenUsage}
+      expandable={!onOpenUsage}
     />
   );
 }

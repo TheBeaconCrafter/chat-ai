@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
-import { ChevronDown, PinFilled } from "@carbon/icons-react";
+import { ChevronDown } from "@carbon/icons-react";
 
 import {
   selectCollapsedTopics,
@@ -51,19 +51,19 @@ export default function PinnedSection({
 
   return (
     <div className={`px-3 ${SECTION_RHYTHM}`} data-guide="pinned-section">
-      <div className="-mx-2 mb-0.5 flex min-h-8 items-center gap-1 rounded-lg px-2 py-1">
+      <div className="group/section mb-0.5 flex min-h-8 items-center gap-1 rounded-lg px-3 py-1">
         <button
           type="button"
           onClick={() => dispatch(toggleTopic(PINNED_COLLAPSE_ID))}
           aria-expanded={!collapsed}
           className="flex min-w-0 flex-1 cursor-pointer items-center gap-1 rounded-md text-left text-xs font-medium text-base-content/50 transition hover:text-base-content"
         >
+          <span className="truncate">{t("folders.pinned")}</span>
           <ChevronDown
             size={12}
-            className={`shrink-0 transition-transform ${collapsed ? "-rotate-90" : ""}`}
+            aria-hidden="true"
+            className={`shrink-0 transition ${collapsed ? "-rotate-90" : "opacity-0 group-hover/section:opacity-100"}`}
           />
-          <PinFilled size={12} className="shrink-0" />
-          <span className="truncate">{t("folders.pinned")}</span>
         </button>
         <span className="text-[11px] font-normal tabular-nums text-base-content/35">
           {count}

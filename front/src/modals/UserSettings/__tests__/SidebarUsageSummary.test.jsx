@@ -39,37 +39,28 @@ describe("SidebarUsageSummary", () => {
     expect(screen.getByText("Usage")).toBeInTheDocument();
     expect(screen.getByText("Personal monthly")).toBeInTheDocument();
     expect(screen.getByText("3.5 / 100€")).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: "Show details" }));
-
-    expect(screen.getByText("Personal")).toBeInTheDocument();
-    expect(screen.getByText("Organization")).toBeInTheDocument();
-    expect(screen.getByText("25.00%")).toBeInTheDocument();
   });
 
-  it("opens the usage settings tab when the card title is clicked", () => {
+  it("sends the details to the Usage settings tab instead of unfolding them", () => {
     const onOpenUsage = vi.fn();
     render(<SidebarUsageSummary data={flatData} onOpenUsage={onOpenUsage} />);
 
+    expect(screen.queryByRole("button", { name: "Show details" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Usage" }));
     expect(onOpenUsage).toHaveBeenCalledTimes(1);
-
-    fireEvent.click(screen.getByRole("button", { name: "Show details" }));
-    expect(onOpenUsage).toHaveBeenCalledTimes(1);
-    expect(screen.getByText("Personal")).toBeInTheDocument();
-    expect(screen.getByText("Organization")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("3.5 / 100€"));
+    expect(onOpenUsage).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText("Organization")).toBeNull();
   });
 
-  it("points the chevron up while folded and down once the figures are shown", () => {
+  it("still unfolds in place where no Usage tab is wired up", () => {
     const { container } = render(<SidebarUsageSummary data={flatData} />);
     const chevron = () => container.querySelector("svg");
 
-    // Folded: up, at the card it will unfold. Open: down, at the figures it shows.
     expect(chevron()).toHaveClass("rotate-180");
-    expect(chevron()).not.toHaveClass("-rotate-90");
     fireEvent.click(screen.getByRole("button", { name: "Usage" }));
     expect(chevron()).not.toHaveClass("rotate-180");
-    expect(chevron()).not.toHaveClass("-rotate-90");
+    expect(screen.getByText("Organization")).toBeInTheDocument();
   });
 
   it("does not underline the card title on hover", () => {
@@ -85,34 +76,13 @@ describe("SidebarUsageSummary", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("opens the usage tab from anywhere on the card except the arrow", () => {
-    const onOpenUsage = vi.fn();
-    render(<SidebarUsageSummary data={flatData} onOpenUsage={onOpenUsage} />);
-
-    fireEvent.click(screen.getByText("3.5 / 100€"));
-    expect(onOpenUsage).toHaveBeenCalledTimes(1);
-    // The figure click is the profile's way in, not the local fold.
-    expect(
-      screen.getByRole("button", { name: "Show details" }),
-    ).toHaveAttribute("aria-expanded", "false");
-
-    fireEvent.click(screen.getByRole("button", { name: "Usage" }));
-    expect(onOpenUsage).toHaveBeenCalledTimes(2);
-
-    fireEvent.click(screen.getByRole("button", { name: "Show details" }));
-    expect(onOpenUsage).toHaveBeenCalledTimes(2);
-    expect(
-      screen.getByRole("button", { name: "Show details" }),
-    ).toHaveAttribute("aria-expanded", "true");
-  });
-
-  it("sits almost on the sidebar's own colour, not on a grey card", () => {
-    const { container } = render(<SidebarUsageSummary data={flatData} />);
+  it("sits on the sidebar itself and only tints on hover when it links out", () => {
+    const { container } = render(
+      <SidebarUsageSummary data={flatData} onOpenUsage={vi.fn()} />,
+    );
     const card = container.firstElementChild;
 
-    // A third of a step away from the sidebar, so it marks the block without
-    // reading as another section band (those are bg-base-200/70).
-    expect(card.className).toContain("bg-base-200/40");
-    expect(card.className).not.toMatch(/(^|\s)bg-base-200(\s|$)/);
+    expect(card.className).toContain("hover:bg-base-300/50");
+    expect(card.className).not.toMatch(/(^|\s)bg-base-200/);
   });
 });

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import Tooltip from "../../components/Others/Tooltip";
 
@@ -120,6 +120,9 @@ export default function UsageDetailsCard({
   collapsedColumns = false,
   expandedTable = false,
   onOpenLabel = null,
+  // The sidebar's card only points at the Usage tab: the full breakdown lives
+  // there, so it never unfolds in place.
+  expandable = true,
 }) {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
@@ -191,15 +194,15 @@ export default function UsageDetailsCard({
         ]
       : criticalMetrics);
 
-  const canExpand = metrics.length > 0;
+  const canExpand = expandable && metrics.length > 0;
   if (!metrics.length) return null;
 
   // The whole block is the profile's way in; only the arrow is not, so it stops
   // its own clicks. The label stays a real button for the keyboard.
   return (
     <div
-      className={`w-full min-w-0 rounded-xl bg-base-200/40 px-3 py-2 ${
-        onOpenLabel ? "cursor-pointer" : ""
+      className={`w-full min-w-0 rounded-lg px-3 py-2 ${
+        onOpenLabel ? "cursor-pointer transition hover:bg-base-300/50" : "bg-base-200/40"
       }`}
       onClick={onOpenLabel ?? undefined}
     >
@@ -215,6 +218,12 @@ export default function UsageDetailsCard({
           >
             {label}
           </button>
+          {!canExpand && (
+            <ChevronRight
+              className="h-3.5 w-3.5 shrink-0 text-base-content/40"
+              aria-hidden="true"
+            />
+          )}
           {canExpand && (
             <button
               type="button"

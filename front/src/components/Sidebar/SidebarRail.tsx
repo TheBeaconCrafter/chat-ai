@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router";
-import { Bot, Edit, Grid, Search, SidePanelOpen, User } from "@carbon/icons-react";
+import { Bot, Edit, Grid, Search, User } from "@carbon/icons-react";
 
 import { useModal } from "../../modals/ModalContext";
 import ShortcutTooltip from "./ShortcutTooltip";
@@ -85,10 +85,6 @@ export default function SidebarRail({
   return (
     <div className="brand-sidebar flex h-full flex-col items-center justify-between border-r border-base-300 bg-base-200 py-2">
       <div className="flex flex-col items-center gap-1">
-        <RailButton label={t("sidebar.expand")} onClick={() => onOpen?.()}>
-          <SidePanelOpen size={18} />
-        </RailButton>
-        <div className="h-2" />
         <RailButton
           label={t("sidebar.new_conversation")}
           shortcut={t("sidebar.shortcut_new_conversation")}

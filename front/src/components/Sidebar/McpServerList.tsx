@@ -10,7 +10,6 @@ import {
   Add,
   Edit,
   OverflowMenuVertical,
-  ServerDns,
   TrashCan,
 } from "@carbon/icons-react";
 import { ChevronDown, Info, Server, TriangleAlert } from "lucide-react";
@@ -137,21 +136,21 @@ export default function McpServerList() {
 
   return (
     <div className={`px-3 ${SECTION_RHYTHM}`}>
-      <div className="-mx-2 mb-0.5 flex min-h-8 items-center gap-1 rounded-lg px-2 py-1">
+      <div className="group/section mb-0.5 flex min-h-8 items-center gap-1 rounded-lg px-3 py-1">
         <button
           type="button"
           onClick={() => dispatch(toggleTopic("__mcp_servers__"))}
           className="flex min-w-0 flex-1 cursor-pointer items-center gap-1 rounded-md text-left text-xs font-medium text-base-content/50 transition hover:text-base-content"
           aria-expanded={!collapsed}
         >
-          <ChevronDown
-            size={12}
-            className={`shrink-0 transition-transform ${collapsed ? "-rotate-90" : ""}`}
-          />
-          <ServerDns size={12} className="shrink-0" />
-          <Tooltip text={t("mcp.tooltip")} className="min-w-0 flex-1">
+          <Tooltip text={t("mcp.tooltip")} className="min-w-0">
             <span className="block truncate">{t("mcp.section_title")}</span>
           </Tooltip>
+          <ChevronDown
+            size={12}
+            aria-hidden="true"
+            className={`shrink-0 transition ${collapsed ? "-rotate-90" : "opacity-0 group-hover/section:opacity-100"}`}
+          />
         </button>
         <span className="text-[11px] font-normal tabular-nums text-base-content/35">
           {servers.length}

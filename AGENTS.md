@@ -618,11 +618,13 @@ expand-all once every one of those ids is collapsed. Sections, date buckets, wor
 share the same `collapsed_topics` list and must stay untouched.
 
 The Pinned, Chats, Workspace, Agents and MCP Servers sections share one quiet header style: a
-`-mx-2 mb-0.5 flex min-h-8 … rounded-lg px-2 py-1` band whose label is `text-xs font-medium
+`group/section mb-0.5 flex min-h-8 … rounded-lg px-3 py-1` band whose label is `text-xs font-medium
 text-base-content/50` (sentence case, not uppercase), with `mx-2 my-1.5 border-t border-base-300`
-rules between the sections in `SidebarContent`. Headers start with the collapse chevron; the Chats
-band ("Chats", `shell.recent_chats`) has no section icon, the others keep a 12 px one (pin,
-workspace grid, robot, server) so they stay distinguishable while collapsed. A new sidebar section
+rules between the sections in `SidebarContent`. Headers carry no section icon and no leading
+chevron: the label starts at the same left edge as every row (x = 24 px: `px-3` column plus `px-3`
+row), and a 12 px chevron trails the label, shown on hover and always while collapsed. The flat
+chat list, the New topic / Create a workspace rows and the user card use the same `px-3` edge and a
+16 px icon with `gap-3`, so labels line up as well. A new sidebar section
 should reuse that pattern. The sidebar sits on the `base-200` plane, so row hovers inside it are
 `hover:bg-base-300/50`, never `hover:bg-base-200` (which is invisible there). The open sidebar is,
 top to bottom: four rows (New chat, Search chats, Ask Chatty, Chat with Persona), the Workspace
@@ -631,9 +633,11 @@ mode only — Agents and MCP Servers below the chats. There is no "Workspace too
 `WORKSPACE_TOOLS_ID` is still exported so old `collapsed_topics` entries stay harmless. While no topic
 exists, topic grouping renders the chats as one flat list (`data-guide="flat-chats"`) with a
 "New topic" row under it, instead of a Topics heading and an Unsorted bucket. The collapsed desktop
-sidebar is an icon rail (`Sidebar/SidebarRail.tsx`, 3.25 rem): open, new chat, search, Ask Chatty,
-workspaces, persona, and the user's initials at the bottom; a click on its empty middle opens the
-sidebar. Chat search is not inline any more: the top block's
+sidebar is an icon rail (`Sidebar/SidebarRail.tsx`, 3.25 rem): new chat, search, Ask Chatty,
+workspaces, persona, and the user's initials at the bottom. It has no expand button: a click on its
+empty middle opens the sidebar, as does the header's sidebar toggle. The sidebar's usage card
+(`SidebarUsageSummary`) is a link to Settings → Usage (`expandable={!onOpenUsage}`), never an
+in-place sheet, and stacks its metrics in one column. Chat search is not inline any more: the top block's
 **Search chats** row (`data-guide="search-chats"`) opens the `searchChats` modal
 (`Sidebar/Modals/SearchChatsModal.jsx`, input `data-guide="search-input"`), which searches titles of
 this browser's chats, newest first. The Workspace section header and the workspace rows, and the topic rows in

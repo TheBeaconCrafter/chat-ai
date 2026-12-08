@@ -621,12 +621,13 @@ describe("AgentList", () => {
     expect(group.className).not.toContain("ring-2");
   });
 
-  it("marks the section with an icon, its count and the collapse control", () => {
+  it("names the section, then its collapse chevron and count", () => {
     renderAgentList();
 
     const toggle = screen.getByRole("button", { name: /^Agents/ });
-    // Two icons: the collapse chevron and the section icon, like Pinned.
-    expect(toggle.querySelectorAll("svg")).toHaveLength(2);
+    // Only the trailing collapse chevron: the label sits on the rows' left edge.
+    expect(toggle.querySelectorAll("svg")).toHaveLength(1);
+    expect(toggle.lastElementChild.tagName.toLowerCase()).toBe("svg");
     // The count comes before the +, exactly like the other bands, so no band
     // reads "+ 1".
     const band = toggle.parentElement;
@@ -635,7 +636,7 @@ describe("AgentList", () => {
     expect(count.className).toContain("tabular-nums");
     expect(count.nextElementSibling).toBe(add);
     expect(band.lastElementChild).toBe(add);
-    // The label stretches, so the + lands against the count.
-    expect(toggle.querySelector(".flex-1.min-w-0")).not.toBeNull();
+    // The toggle stretches, so the + lands against the count.
+    expect(toggle.className).toContain("flex-1");
   });
 });
