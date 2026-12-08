@@ -63,7 +63,7 @@ export default function UseCaseCatalog({ open: controlledOpen, onOpenChange }) {
     <div className="inline-flex">
       <button
         type="button"
-        className="btn btn-accent btn-xs gap-1"
+        className="btn btn-sm gap-1.5 font-normal"
         data-guide="browse-use-cases"
         onClick={() => setOpen(!open)}
         aria-expanded={open}

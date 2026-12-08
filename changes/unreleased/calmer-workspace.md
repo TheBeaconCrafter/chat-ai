@@ -22,3 +22,7 @@ Apart from those changes, no data, storage or API behaviour changed; every `data
   (`components/Conversation/messageActions.js`): neutral icons instead of accent blue, always
   visible on touch screens, and the row wraps instead of clipping. The render-mode switch is a
   daisyUI `join`, and the token/cost line is hidden on phones.
+- The Meta chat banner is a neutral card in the conversation column (no yellow warning wash), and
+  its tutorial/use-case/"Show me" buttons are plain daisyUI buttons instead of accent blue. The
+  conversation keeps more space below the latest reply on phones so its actions do not sit on the
+  composer.

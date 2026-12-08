@@ -18,7 +18,7 @@ export default function FeatureGuideCard({ featureId, compact = false }) {
     return (
       <button
         type="button"
-        className="btn btn-accent btn-xs ml-1 inline-flex w-fit gap-1 align-middle"
+        className="btn btn-xs ml-1 inline-flex w-fit gap-1 align-middle font-normal"
         onClick={() => startGuide(featureId)}
       >
         <AiLabel size={12} />

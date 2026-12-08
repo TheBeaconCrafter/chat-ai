@@ -416,7 +416,7 @@ export default function Conversation({
               }}
           >
           <div
-            className="mx-auto flex h-full w-full max-w-3xl flex-col gap-1.5 px-4 pt-6 pb-4"
+            className="mx-auto flex h-full w-full max-w-3xl flex-col gap-1.5 px-4 pt-6 pb-10 md:pb-6"
           >
             {/* The chat's title, with its close control in the same row. */}
             <div className="mb-3 flex items-start gap-3 border-b border-base-300 pb-4">

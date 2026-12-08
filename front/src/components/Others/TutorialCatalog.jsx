@@ -51,7 +51,7 @@ export default function TutorialCatalog({ open: controlledOpen, onOpenChange }) 
     <div className="inline-flex">
       <button
         type="button"
-        className="btn btn-accent btn-xs gap-1"
+        className="btn btn-sm gap-1.5 font-normal"
         data-guide="browse-tutorials"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
