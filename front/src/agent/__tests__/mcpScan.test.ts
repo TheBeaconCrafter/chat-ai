@@ -2,9 +2,61 @@ import { describe, expect, it, vi } from "vitest";
 import {
   LOCAL_MCP_SCAN_FIRST_PORT,
   LOCAL_MCP_SCAN_LAST_PORT,
+  KNOWN_LOCAL_MCP_PORTS,
   isMcpEndpointResponse,
+  knownLocalMcpServerName,
+  localMcpScanTotal,
   scanLocalMcpServers,
 } from "../mcpScan";
+
+describe("chat-ai-tools ports", () => {
+  it("knows the companion servers' default ports, once each", () => {
+    expect(KNOWN_LOCAL_MCP_PORTS).toEqual([3921, 3922, 8765, 8766, 8767, 8768]);
+    expect(knownLocalMcpServerName(3922)).toBe("Browser");
+    expect(knownLocalMcpServerName(3921)).toBe("Local folder");
+    expect(knownLocalMcpServerName(8766)).toBe("Chromium / CRM");
+    expect(knownLocalMcpServerName(5005)).toBeUndefined();
+  });
+
+  it("probes the known ports before the range and labels the hits", async () => {
+    const probed: number[] = [];
+    const found = await scanLocalMcpServers({
+      firstPort: 8765,
+      lastPort: 8770,
+      concurrency: 1,
+      probe: async (port) => {
+        probed.push(port);
+        return port === 3922 || port === 8769 || port === 8766;
+      },
+    });
+
+    // Known ports first, then the rest of the range without probing 8765-8768 twice.
+    expect(probed).toEqual([3921, 3922, 8765, 8766, 8767, 8768, 8769, 8770]);
+    expect(found).toEqual([
+      { port: 3922, url: "http://localhost:3922/mcp", name: "Browser" },
+      { port: 8766, url: "http://localhost:8766/mcp", name: "Chromium / CRM" },
+      { port: 8769, url: "http://localhost:8769/mcp" },
+    ]);
+  });
+
+  it("prefers the name the probe reports", async () => {
+    const found = await scanLocalMcpServers({
+      firstPort: 5001,
+      lastPort: 5001,
+      knownPorts: [8766],
+      probe: async (port) =>
+        port === 8766 ? { found: true, name: "crm-mcp" } : { found: false },
+    });
+    expect(found).toEqual([
+      { port: 8766, url: "http://localhost:8766/mcp", name: "crm-mcp" },
+    ]);
+  });
+
+  it("counts the known ports into the total", () => {
+    expect(localMcpScanTotal()).toBe(65535 - 5001 + 1 + 2); // 3921 and 3922 lie below the range
+    expect(localMcpScanTotal([3921, 6000], 5001, 6000)).toBe(1001);
+  });
+});
 
 describe("scanLocalMcpServers", () => {
   it("starts above port 5000", () => {
@@ -14,6 +66,7 @@ describe("scanLocalMcpServers", () => {
 
   it("returns the reachable ports as URLs, sorted", async () => {
     const found = await scanLocalMcpServers({
+      knownPorts: [],
       firstPort: 5001,
       lastPort: 5010,
       concurrency: 3,
@@ -31,6 +84,7 @@ describe("scanLocalMcpServers", () => {
     const progress: { scanned: number; total: number; found: number }[] = [];
 
     const found = await scanLocalMcpServers({
+      knownPorts: [],
       firstPort: 6000,
       lastPort: 6004,
       concurrency: 2,
@@ -53,6 +107,7 @@ describe("scanLocalMcpServers", () => {
   it("reports every hit while it is found", async () => {
     const found: { port: number; url: string }[] = [];
     await scanLocalMcpServers({
+      knownPorts: [],
       firstPort: 5001,
       lastPort: 5003,
       onFound: (server) => found.push(server),
@@ -71,6 +126,7 @@ describe("scanLocalMcpServers", () => {
     });
 
     const run = scanLocalMcpServers({
+      knownPorts: [],
       firstPort: 1,
       lastPort: 50,
       concurrency: 5,
@@ -92,6 +148,7 @@ describe("scanLocalMcpServers", () => {
   it("stops on abort and keeps what was found", async () => {
     const controller = new AbortController();
     const found = await scanLocalMcpServers({
+      knownPorts: [],
       firstPort: 5001,
       lastPort: 5100,
       concurrency: 2,
@@ -111,6 +168,7 @@ describe("scanLocalMcpServers", () => {
     const probe = vi.fn(async () => true);
 
     const found = await scanLocalMcpServers({
+      knownPorts: [],
       firstPort: 5001,
       lastPort: 5010,
       signal: controller.signal,

@@ -745,7 +745,7 @@ export default {
     mcp_server: {
       title: "Connect an MCP server",
       step1: "Add an MCP server in the sidebar's MCP Servers section (turn on Advanced mode first if it is hidden).",
-      scan: "Or let the app search for local servers: Scan probes every port above 5000 on this machine for a /mcp endpoint and adds what it finds.",
+      scan: "Or let the app search for local servers: Scan probes the chat-ai-tools ports first, then every port above 5000 on this machine, for a /mcp endpoint and adds what it finds.",
       step2: "Enter the server URL and test the connection.",
       details:
         "Double-click a configured server, or open its options menu and choose Details, to see the name, version, protocol version, capabilities and tools it reports.",
@@ -2511,14 +2511,14 @@ export default {
     none_configured: "Add a server in the MCP Servers section first.",
     scan_title: "Scan for local MCP servers",
     scan_hint:
-      "Checks every port above 5000 on this device for a /mcp endpoint and adds every server it finds. Only works when this app is opened in a browser on the same machine.",
+      "Checks the default ports of the chat-ai-tools servers and every port above 5000 on this device for a /mcp endpoint and adds every server it finds. Only works when this app is opened in a browser on the same machine.",
     scan_action: "Scan",
     scan_cancel: "Stop",
     scan_progress:
       "{{scanned}} of {{total}} ports checked · {{found}} found",
     scan_server_name: "Local MCP server (port {{port}})",
     scan_done: "Added {{servers}} local MCP server(s).",
-    scan_empty: "No local MCP server found on ports above 5000.",
+    scan_empty: "No local MCP server found on the chat-ai-tools ports or above port 5000.",
     scan_failed: "Scan failed: {{error}}",
   },
   agents: {
@@ -3610,5 +3610,37 @@ export default {
       "Also find messages by meaning in Search chats and the Meta chat. Message text is sent to the GWDG embedding service to build a local index; it stays within GWDG but cannot be end-to-end encrypted. Turning this off deletes the local index.",
     related_section: "Related",
     searching: "Searching related messages…",
+  },
+  mcp_presets: {
+    title: "GWDG companion servers",
+    hint: "Fill the address of a server from chat-ai-tools at its default port. The server must be installed and running on this device.",
+    install_link: "Install from chat-ai-tools",
+    scan_server_name_known: "{{name}} (port {{port}})",
+    guide_step:
+      "Or pick one of the GWDG companion servers (browser, local folder, Thunderbird, calendars, CRM). A preset fills the address; install the server from the linked chat-ai-tools repository first.",
+    browser: {
+      name: "Browser",
+      description: "Read and control pages in your browser through its extension.",
+    },
+    local_folder: {
+      name: "Local folder",
+      description: "Read files in folders you approve on this computer.",
+    },
+    thunderbird: {
+      name: "Thunderbird",
+      description: "Search and draft mail, contacts and calendar in Thunderbird.",
+    },
+    calendar: {
+      name: "Calendar (CalDAV)",
+      description: "Read and edit events of a CalDAV calendar.",
+    },
+    outlook_calendar: {
+      name: "Outlook calendar",
+      description: "Read and edit events of an Exchange / Outlook calendar.",
+    },
+    crm: {
+      name: "CRM",
+      description: "Look up and update contacts in your CRM (shares port 8766 with the Chromium server).",
+    },
   },
 };

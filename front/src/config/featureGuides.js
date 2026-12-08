@@ -884,6 +884,10 @@ export const featureGuides = {
         textKey: "feature_guide.mcp_server.step3",
       },
       {
+        target: '[data-guide="mcp-presets"]',
+        textKey: "mcp_presets.guide_step",
+      },
+      {
         target: '[data-guide="mcp-tool-policy"]',
         prepare: () => selectSettingsTab("advanced"),
         textKey: "feature_guide.mcp_server.policy",

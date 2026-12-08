@@ -757,7 +757,7 @@ export default {
     mcp_server: {
       title: "Einen MCP-Server verbinden",
       step1: "Fügen Sie einen MCP-Server im Bereich MCP-Server der Seitenleiste hinzu (aktivieren Sie zuerst den erweiterten Modus unter Einstellungen → Erweitert, wenn er ausgeblendet ist).",
-      scan: "Oder lassen Sie die App nach lokalen Servern suchen: „Suchen“ prüft auf diesem Rechner alle Ports über 5000 auf einen /mcp-Endpunkt und fügt die Funde hinzu.",
+      scan: "Oder lassen Sie die App nach lokalen Servern suchen: „Suchen“ prüft auf diesem Rechner zuerst die chat-ai-tools-Ports, dann alle Ports über 5000, auf einen /mcp-Endpunkt und fügt die Funde hinzu.",
       step2: "Geben Sie die Server-URL ein und testen Sie die Verbindung.",
       details:
         "Doppelklicken Sie auf einen konfigurierten Server oder wählen Sie in seinem Optionsmenü „Details“, um Name, Version, Protokollversion, Fähigkeiten und Werkzeuge zu sehen, die er meldet.",
@@ -2531,14 +2531,14 @@ export default {
     none_configured: "Fügen Sie zuerst einen Server im Bereich MCP-Server hinzu.",
     scan_title: "Nach lokalen MCP-Servern suchen",
     scan_hint:
-      "Prüft auf diesem Gerät alle Ports über 5000 auf einen /mcp-Endpunkt und fügt jeden gefundenen Server hinzu. Funktioniert nur, wenn diese App im Browser auf demselben Rechner geöffnet ist.",
+      "Prüft auf diesem Gerät die Standardports der chat-ai-tools-Server und alle Ports über 5000 auf einen /mcp-Endpunkt und fügt jeden gefundenen Server hinzu. Funktioniert nur, wenn diese App im Browser auf demselben Rechner geöffnet ist.",
     scan_action: "Suchen",
     scan_cancel: "Stopp",
     scan_progress:
       "{{scanned}} von {{total}} Ports geprüft · {{found}} gefunden",
     scan_server_name: "Lokaler MCP-Server (Port {{port}})",
     scan_done: "{{servers}} lokale MCP-Server hinzugefügt.",
-    scan_empty: "Kein lokaler MCP-Server auf Ports über 5000 gefunden.",
+    scan_empty: "Kein lokaler MCP-Server auf den chat-ai-tools-Ports oder über Port 5000 gefunden.",
     scan_failed: "Suche fehlgeschlagen: {{error}}",
   },
   agents: {
@@ -3644,5 +3644,37 @@ export default {
       "Findet Nachrichten in Chats durchsuchen und im Meta-Chat auch nach ihrer Bedeutung. Dazu wird der Nachrichtentext an den Embedding-Dienst der GWDG gesendet und ein lokaler Index aufgebaut; die Daten bleiben bei der GWDG, können aber nicht Ende-zu-Ende-verschlüsselt werden. Beim Ausschalten wird der lokale Index gelöscht.",
     related_section: "Verwandt",
     searching: "Verwandte Nachrichten werden gesucht…",
+  },
+  mcp_presets: {
+    title: "GWDG-Begleitserver",
+    hint: "Trägt die Adresse eines Servers aus chat-ai-tools mit seinem Standardport ein. Der Server muss auf diesem Gerät installiert sein und laufen.",
+    install_link: "Aus chat-ai-tools installieren",
+    scan_server_name_known: "{{name}} (Port {{port}})",
+    guide_step:
+      "Oder wählen Sie einen der GWDG-Begleitserver (Browser, lokaler Ordner, Thunderbird, Kalender, CRM). Eine Vorlage trägt die Adresse ein; installieren Sie den Server zuerst aus dem verlinkten Repository chat-ai-tools.",
+    browser: {
+      name: "Browser",
+      description: "Seiten in Ihrem Browser über dessen Erweiterung lesen und steuern.",
+    },
+    local_folder: {
+      name: "Lokaler Ordner",
+      description: "Dateien in freigegebenen Ordnern auf diesem Rechner lesen.",
+    },
+    thunderbird: {
+      name: "Thunderbird",
+      description: "E-Mails, Kontakte und Kalender in Thunderbird durchsuchen und entwerfen.",
+    },
+    calendar: {
+      name: "Kalender (CalDAV)",
+      description: "Termine eines CalDAV-Kalenders lesen und bearbeiten.",
+    },
+    outlook_calendar: {
+      name: "Outlook-Kalender",
+      description: "Termine eines Exchange-/Outlook-Kalenders lesen und bearbeiten.",
+    },
+    crm: {
+      name: "CRM",
+      description: "Kontakte im CRM nachschlagen und pflegen (teilt Port 8766 mit dem Chromium-Server).",
+    },
   },
 };

@@ -28,9 +28,8 @@ vi.mock("../../../db", () => ({
     return () => `server-${++counter}`;
   })(),
 }));
-vi.mock("../../../agent/mcpScan", () => ({
-  LOCAL_MCP_SCAN_FIRST_PORT: 5001,
-  LOCAL_MCP_SCAN_LAST_PORT: 5002,
+vi.mock("../../../agent/mcpScan", async (importOriginal) => ({
+  ...(await importOriginal()),
   scanLocalMcpServers: mocks.scan,
 }));
 vi.mock("../../../hooks/useToast", () => ({
@@ -142,10 +141,81 @@ describe("McpServerModal local scan", () => {
 
     await waitFor(() =>
       expect(mocks.notifyError).toHaveBeenCalledWith(
-        "No local MCP server found on ports above 5000.",
+        "No local MCP server found on the chat-ai-tools ports or above port 5000.",
         { autoClose: 4000 },
       ),
     );
     expect(mocks.dispatch).not.toHaveBeenCalled();
+  });
+});
+
+describe("McpServerModal chat-ai-tools", () => {
+  it("names a server found on a companion port after that server", async () => {
+    mocks.scan.mockImplementation(async ({ onFound }) => {
+      onFound({ port: 3922, url: "http://localhost:3922/mcp", name: "Browser" });
+      return [];
+    });
+
+    render(<McpServerModal isOpen onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Scan" }));
+
+    await waitFor(() => expect(mocks.dispatch).toHaveBeenCalledTimes(1));
+    expect(mocks.dispatch.mock.calls[0][0].payload).toMatchObject({
+      url: "http://localhost:3922/mcp",
+      name: "Browser (port 3922)",
+    });
+  });
+
+  it("offers the companion servers as presets that fill the form", () => {
+    const onClose = vi.fn();
+    render(<McpServerModal isOpen onClose={onClose} />);
+
+    for (const label of [
+      "Browser",
+      "Local folder",
+      "Thunderbird",
+      "Calendar (CalDAV)",
+      "Outlook calendar",
+      "CRM",
+    ]) {
+      expect(screen.getByText(label)).toBeTruthy();
+    }
+    const link = screen.getByRole("link", { name: /chat-ai-tools/ });
+    expect(link.getAttribute("href")).toBe("https://github.com/gwdg/chat-ai-tools");
+
+    fireEvent.click(screen.getByText("Thunderbird").closest("button"));
+    expect(screen.getByPlaceholderText("http://localhost:3000/mcp").value).toBe(
+      "http://127.0.0.1:8765/mcp",
+    );
+    expect(screen.getByPlaceholderText("My file server").value).toBe("Thunderbird");
+
+    // Switching presets replaces a preset name, but never a name the user typed.
+    fireEvent.click(screen.getByText("CRM").closest("button"));
+    expect(screen.getByPlaceholderText("My file server").value).toBe("CRM");
+    fireEvent.change(screen.getByPlaceholderText("My file server"), {
+      target: { value: "Work CRM" },
+    });
+    fireEvent.click(screen.getByText("Browser").closest("button"));
+    expect(screen.getByPlaceholderText("My file server").value).toBe("Work CRM");
+    expect(screen.getByPlaceholderText("http://localhost:3000/mcp").value).toBe(
+      "http://127.0.0.1:3922/mcp",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(mocks.dispatch.mock.calls[0][0].payload).toMatchObject({
+      name: "Work CRM",
+      url: "http://127.0.0.1:3922/mcp",
+    });
+  });
+
+  it("shows no presets while a server is edited", () => {
+    render(
+      <McpServerModal
+        isOpen
+        onClose={vi.fn()}
+        server={{ id: "existing", url: "localhost:9000/mcp" }}
+      />,
+    );
+    expect(screen.queryByText("Outlook calendar")).toBeNull();
   });
 });

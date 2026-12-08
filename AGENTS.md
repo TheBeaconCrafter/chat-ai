@@ -1638,8 +1638,17 @@ governed by this setting. The policy is read by the Meta chat (`get_user_setting
 and proposed through `MetaActionCard` like every other setting.
 
 The add dialog starts with a local scan (`agent/mcpScan.ts`, button
-`data-guide="mcp-scan"`). It probes `GET http://localhost:<port>/mcp` on every port above 5000,
-64 at a time, and adds each port that answers like an MCP endpoint as it is found. Only a
+`data-guide="mcp-scan"`). It probes `GET http://localhost:<port>/mcp` first on the default ports
+of the GWDG companion servers (`KNOWN_LOCAL_MCP_SERVERS`, from github.com/gwdg/chat-ai-tools:
+local-folder 3921, browser 3922, thunderbird 8765, chromium **and** crm 8766, calendar 8767,
+outlook-calendar 8768 — 3921/3922 lie below the range, which is why they were never found), then on
+every other port above 5000, 64 at a time, and adds each port that answers like an MCP endpoint as
+it is found. A hit on a known port is named after that server (`knownLocalMcpServerName`, "Chromium
+/ CRM" for the shared port); a probe may instead return `{found, name}`, but the default probe is a
+single GET and never sees `serverInfo.name`, which would need a POST `initialize` (preflight plus a
+session per port). Below the scan, `data-guide="mcp-presets"` offers the same servers (without
+Chromium) as one-click presets that only fill name and `http://127.0.0.1:<port>/mcp`, plus the
+install link; keep their ports in step with that table. Only a
 readable response counts (`agent/mcpScan.ts#isMcpEndpointResponse`): a 404, a 5xx or an HTML page
 is not a hit, so the app's own dev server and other HTTP services on the machine are skipped.
 This runs in the browser, so it only finds servers on the user's own machine, and a server whose

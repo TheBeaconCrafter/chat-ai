@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import {
+  ExternalLink,
   FlaskConical,
   Loader2,
   Radar,
@@ -19,11 +20,33 @@ import {
 } from "../../Redux/reducers/userSettingsReducer";
 import { normalizeMcpUrl, testMcpServer } from "../../agent/mcp";
 import {
-  LOCAL_MCP_SCAN_FIRST_PORT,
-  LOCAL_MCP_SCAN_LAST_PORT,
+  CHAT_AI_TOOLS_REPO_URL,
+  KNOWN_LOCAL_MCP_SERVERS,
+  localMcpScanTotal,
   scanLocalMcpServers,
 } from "../../agent/mcpScan";
 import { useToast } from "../../hooks/useToast";
+
+// The chat-ai-tools servers offered as one-click presets. Each fills the URL at the server's
+// default port (they listen on 127.0.0.1); the user still saves, and can test first.
+const PRESET_IDS = [
+  "browser-mcp",
+  "local-folder-mcp",
+  "thunderbird-mcp",
+  "calendar-mcp",
+  "outlook-calendar-mcp",
+  "crm-mcp",
+];
+
+const MCP_PRESETS = PRESET_IDS.map((id) => {
+  const known = KNOWN_LOCAL_MCP_SERVERS.find((entry) => entry.id === id);
+  return {
+    id,
+    key: id.replace(/-mcp$/, "").replace(/-/g, "_"),
+    port: known?.port,
+    url: `http://127.0.0.1:${known?.port}/mcp`,
+  };
+});
 
 export default function McpServerModal({ isOpen, onClose, server }) {
   const { t } = useTranslation();
@@ -107,11 +130,22 @@ export default function McpServerModal({ isOpen, onClose, server }) {
 
   const cancelScan = () => scanController.current?.abort();
 
+  // A preset fills the URL and, unless the user typed one, the name; nothing is saved yet.
+  const applyPreset = (preset) => {
+    const presetNames = new Set(
+      MCP_PRESETS.map((entry) => t(`mcp_presets.${entry.key}.name`)),
+    );
+    if (!name.trim() || presetNames.has(name.trim())) {
+      setName(t(`mcp_presets.${preset.key}.name`));
+    }
+    setUrl(preset.url);
+  };
+
   const scan = async () => {
     if (scanning) return;
     const controller = new AbortController();
     scanController.current = controller;
-    const total = LOCAL_MCP_SCAN_LAST_PORT - LOCAL_MCP_SCAN_FIRST_PORT + 1;
+    const total = localMcpScanTotal();
     setScanning(true);
     setScanProgress({ scanned: 0, total, found: 0 });
     try {
@@ -132,7 +166,12 @@ export default function McpServerModal({ isOpen, onClose, server }) {
         dispatch(
           addMcpServer({
             id: newId(),
-            name: t("mcp.scan_server_name", { port: entry.port }),
+            name: entry.name
+              ? t("mcp_presets.scan_server_name_known", {
+                  name: entry.name,
+                  port: entry.port,
+                })
+              : t("mcp.scan_server_name", { port: entry.port }),
             url: entryUrl,
           }),
         );
@@ -211,6 +250,52 @@ export default function McpServerModal({ isOpen, onClose, server }) {
                 </p>
               </div>
             )}
+          </div>
+        )}
+        {!server?.id && (
+          <div
+            data-guide="mcp-presets"
+            className="rounded-xl border border-base-300 p-3"
+          >
+            <p className="text-xs font-semibold">{t("mcp_presets.title")}</p>
+            <p className="mt-0.5 text-[11px] leading-snug text-base-content/60">
+              {t("mcp_presets.hint")}{" "}
+              <a
+                href={CHAT_AI_TOOLS_REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link inline-flex items-center gap-0.5"
+              >
+                {t("mcp_presets.install_link")}
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            </p>
+            <ul className="mt-2 grid grid-cols-1 gap-1 sm:grid-cols-2">
+              {MCP_PRESETS.map((preset) => {
+                const label = t(`mcp_presets.${preset.key}.name`);
+                const active = url.trim() === preset.url;
+                return (
+                  <li key={preset.id}>
+                    <button
+                      type="button"
+                      onClick={() => applyPreset(preset)}
+                      aria-pressed={active}
+                      className={`btn btn-ghost btn-sm h-auto w-full flex-col items-start gap-0 py-1.5 text-left font-normal ${active ? "btn-active" : ""}`}
+                    >
+                      <span className="text-xs font-medium">
+                        {label}
+                        <span className="ml-1 text-base-content/50">
+                          :{preset.port}
+                        </span>
+                      </span>
+                      <span className="text-[11px] leading-snug text-base-content/60">
+                        {t(`mcp_presets.${preset.key}.description`)}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         )}
         <label className="flex flex-col gap-1">
