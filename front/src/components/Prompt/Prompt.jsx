@@ -28,6 +28,8 @@ import { useModal } from "../../modals/ModalContext";
 import { useDebounce } from "../../hooks/useDebounce";
 import UndoButton from "../Conversation/UndoButton";
 import { MetaChatSendContext } from "../../context/MetaChatContext";
+import { useBrand } from "../../config/BrandProvider";
+import { localizeBrandValue } from "../../config/brands";
 
 export default function Prompt({
   localState,
@@ -36,8 +38,12 @@ export default function Prompt({
   modelsData,
   placeholder,
   sendMessage: sendMessageOverride,
+  modelPlacement = "top",
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { brand } = useBrand();
+  const brandName =
+    localizeBrandValue(brand?.name, i18n.language) || "Chat AI";
   const metaChatSend = useContext(MetaChatSendContext);
   const defaultSendMessage = useSendMessage();
   const sendMessage = sendMessageOverride ?? defaultSendMessage;
@@ -160,17 +166,14 @@ export default function Prompt({
         onRetry={speechSession.retry}
       />
     )}
-    <div className="prompt-area overflow-x-hidden w-full flex flex-shrink-0 flex-col 
- bg-base-100 text-base-content mobile:h-fit justify-center 
-    sm:overflow-y-auto rounded-2xl shadow-bottom dark:shadow-darkBottom
-    md:max-w-[85vw] xl:max-w-[1300px] transition-[max-width] duration-300 ease-in-out motion-reduce:transition-none mx-auto">
+    <div className="prompt-area mx-auto flex w-full max-w-3xl flex-shrink-0 flex-col justify-center overflow-x-hidden rounded-2xl border border-base-300 bg-base-100 text-base-content shadow-sm mobile:h-fit sm:overflow-y-auto">
         {/* Attachments Container */}
         <AttachmentsContainer
           localState={localState}
           setLocalState={setLocalState}
         />
         <ModelNoToolsWarning localState={localState} />
-        <div className={`flex flex-col gap-4 w-full relative select-none rounded-2xl shadow-lg text-base-content bg-base-100`} >
+        <div className="relative flex w-full select-none flex-col rounded-2xl bg-base-100 text-base-content">
         {/* Prompt Text Area */}
         <PromptTextArea
           localState={localState}
@@ -179,29 +182,26 @@ export default function Prompt({
           handleChange={handleChange}
           prompt={prompt}
           placeholder={
-            placeholder ?? (metaChatSend ? t("meta_chat.prompt_placeholder") : undefined)
+            placeholder ??
+            (metaChatSend
+              ? t("meta_chat.prompt_placeholder")
+              : t("shell.prompt_placeholder", { name: brandName }))
           }
         />
-        
-        {/* Buttons Section */}
-        <div className="px-3 py-2 w-full h-fit grid grid-cols-[1fr_auto_1fr] items-center bg-base-100 rounded-b-2xl relative">
-          {/* Buttons on the left */}
-          <div className="flex gap-4 items-center justify-start">
-            {/* Attach Button */}
+
+        {/* Toolbar: inputs and chat settings on the left, the model and Send
+            on the right. The left group gives way first, so Send keeps its place. */}
+        <div className="relative flex w-full items-center gap-2 rounded-b-2xl bg-base-100 px-3 pt-1 pb-3">
+          <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto md:gap-3">
             <AttachButton
               localState={localState}
               setLocalState={setLocalState}
             />
-               {/* Mic Button */}
             <MicButton
               localState={localState}
               setLocalState={setLocalState}
             />
             {speechModeAvailable && <SpeechModeButton onClick={openSpeechMode} />}
-            
-          </div>
-          {/* Buttons in the center */}
-          <div className="flex gap-4 items-center justify-center">
             {!metaChatSend && (
               <>
                 {isFeatureEnabled("workspaces") && (
@@ -210,47 +210,37 @@ export default function Prompt({
                     setLocalState={setLocalState}
                   />
                 )}
-                {/* Tools Button */}
                 <ToolsButton
                   localState={localState}
                   setLocalState={setLocalState}
                 />
               </>
             )}
-            {/* Settings Button */}
             <SettingsButton
               localState={localState}
               setLocalState={setLocalState}
               userData={userData}
               modelsData={modelsData}
             />
-            {/* Model Selector — the header keeps its own on narrow screens.
-                It shrinks first, so Abort/Send never lose their place. */}
-            <div className="hidden md:flex min-w-0">
-              <ModelButton
-                localState={localState}
-                setLocalState={setLocalState}
-                modelsData={modelsData}
-              />
-            </div>
-            {/* Data safety indicator */}
-            <div className="hidden md:flex">
-              <WarningExternalModel
-                localState={localState}
-                userData={userData}
-                portalPanel
-                compact
-              />
-            </div>
           </div>
-          {/* Buttons on the right */}
-          <div className="flex gap-4 items-center justify-end min-w-0">
-            {/* Abort button (when loading) */}
+          <div className="flex min-w-0 shrink items-center justify-end gap-2">
+            {/* Data safety indicator */}
+            <WarningExternalModel
+              localState={localState}
+              userData={userData}
+              portalPanel
+              compact
+            />
+            <ModelButton
+              localState={localState}
+              setLocalState={setLocalState}
+              modelsData={modelsData}
+              placement={modelPlacement}
+            />
             <AbortButton
               localState={localState}
               setLocalState={setLocalState}
             />
-            {/* If not loading, show send button */}
             <SendButton
               localState={localState}
               setLocalState={setLocalState}

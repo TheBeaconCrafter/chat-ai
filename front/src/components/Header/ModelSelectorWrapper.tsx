@@ -5,6 +5,7 @@ import { Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import ModelSelectorSimple from "./ModelSelectorSimple";
 import ModelSelectorExtended from "./ModelSelectorExtended";
+import ModelPicker from "./ModelPicker";
 import { useModal } from '../../modals/ModalContext';
 import { selectUserSettings } from '../../Redux/reducers/userSettingsReducer';
 import { getDefaultChatAIModel } from '../../utils/conversationUtils';
@@ -12,7 +13,7 @@ import { isBrandLocked, isBrandUiVisible } from '../../config/brandPolicy';
 import E2eeLock from '../Others/E2eeLock';
 import type { ModelInfo } from '../../types/models';
 
-function ModelSelectorWrapper({modelsData, localState, setLocalState, inHeader = false, listOnly = false, onSelected, selectedModel: selectedModelOverride, onChange}: {modelsData: [ModelInfo], localState: any, setLocalState: any, inHeader: boolean, listOnly?: boolean, onSelected?: () => void, selectedModel?: ModelInfo | null, onChange?: (model: ModelInfo) => void}) {
+function ModelSelectorWrapper({modelsData, localState, setLocalState, inHeader = false, listOnly = false, compact = false, headless = false, onSelected, selectedModel: selectedModelOverride, onChange}: {modelsData: [ModelInfo], localState: any, setLocalState: any, inHeader?: boolean, listOnly?: boolean, compact?: boolean, headless?: boolean, onSelected?: () => void, selectedModel?: ModelInfo | null, onChange?: (model: ModelInfo) => void}) {
   /*
   Render ModelSelectorExtended when the models carry SAIA metadata (detected via
   `description` on the first model), otherwise the plain OpenAI-compatible
@@ -86,6 +87,11 @@ function ModelSelectorWrapper({modelsData, localState, setLocalState, inHeader =
     }
   }, [currentModelId, modelsData, currentConversationId, userSettings]);
 
+  // `headless` keeps only the effect above: the app header mounts it on every
+  // page so a stored model that is no longer offered is replaced even while no
+  // model control is on screen.
+  if (headless) return null;
+
   // A brand may leave the model control out entirely and set the model through
   // the deployment defaults (GAIA). Nothing is left to show or choose.
   if (!isBrandUiVisible("model_selector")) return null;
@@ -110,6 +116,18 @@ function ModelSelectorWrapper({modelsData, localState, setLocalState, inHeader =
         </span>
         <E2eeLock modelId={selectedModel?.id} size={13} />
       </div>
+    );
+  }
+
+  // The composer's own list: one compact row per model, for either response shape.
+  if (compact && listOnly) {
+    return (
+      <ModelPicker
+        modelsData={modelsData}
+        selectedModel={selectedModel}
+        onChange={setModel}
+        onSelected={onSelected}
+      />
     );
   }
 

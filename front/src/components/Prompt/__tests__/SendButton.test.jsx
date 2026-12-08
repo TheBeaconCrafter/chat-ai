@@ -35,7 +35,7 @@ describe("SendButton", () => {
       />,
     );
     const icon = container.querySelector('[data-guide="send"]');
-    expect(icon).toHaveClass("text-success");
+    expect(icon).toHaveClass("bg-accent");
     fireEvent.click(icon);
     expect(handleSend).toHaveBeenCalled();
   });
@@ -49,6 +49,23 @@ describe("SendButton", () => {
         prompt="hello"
       />,
     );
-    expect(container.querySelector('[data-guide="send"]')).toHaveClass("text-warning");
+    expect(container.querySelector('[data-guide="send"]')).toHaveClass("bg-warning");
+  });
+
+  it("stays in place but does nothing while the prompt is empty", () => {
+    const onSend = vi.fn();
+    const { container } = render(
+      <SendButton
+        localState={makeState({})}
+        setLocalState={vi.fn()}
+        handleSend={onSend}
+        prompt=""
+      />,
+    );
+    const button = container.querySelector('[data-guide="send"]');
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    expect(button).toHaveClass("bg-accent/15");
+    fireEvent.click(button);
+    expect(onSend).not.toHaveBeenCalled();
   });
 });

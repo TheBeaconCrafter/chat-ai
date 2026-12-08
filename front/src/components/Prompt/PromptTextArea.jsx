@@ -134,7 +134,7 @@ export default function PromptTextArea({
         <textarea
             autoFocus
             ref={textareaRef}
-            className={`p-4 md:p-5 transition-opacity duration-300 ease-in-out outline-none text-base w-full text-base-content bg-base-100 overflow-y-auto ${
+            className={`px-4 pt-4 pb-2 md:px-5 transition-opacity duration-300 ease-in-out outline-none text-base w-full placeholder:text-base-content/40 text-base-content bg-base-100 overflow-y-auto ${
               choices.length > 0 ? "" : "rounded-t-2xl"
             }`}
             value={prompt}
