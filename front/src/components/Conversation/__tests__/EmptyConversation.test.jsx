@@ -22,18 +22,10 @@ describe("EmptyConversation", () => {
 });
 
 describe("Motto", () => {
-  it("says where the history lives and opens the persona dialog", () => {
-    modal.openModal.mockClear();
-    render(<Motto topicId="topic-1" />);
+  it("says where the history lives and offers no persona entry (the sidebar has it)", () => {
+    render(<Motto />);
 
     expect(screen.getByText("Chat history is stored in this browser.")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /chat with a persona/i }));
-    expect(modal.openModal).toHaveBeenCalledWith("importPersona", { topicId: "topic-1" });
-  });
-
-  it("leaves the persona entry out where it does not apply", () => {
-    render(<Motto showPersona={false} />);
-
     expect(screen.queryByRole("button")).toBeNull();
   });
 });
