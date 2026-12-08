@@ -7,6 +7,11 @@
 import { createFetchClient } from "./fetchClient";
 import { getApiKey, getFakeAuthHeaders } from "./authHeaders";
 import { e2eeFetch } from "../e2ee/fetch";
+import { rateLimitRecordingFetch } from "../utils/rateLimits";
+
+// Every chat request records the gateway's quota headers (utils/rateLimits.js);
+// the recorder sits outside the E2EE wrapper, whose answers keep the headers.
+const backendFetch = rateLimitRecordingFetch(e2eeFetch);
 
 // Resolve the backend endpoint from config
 export function resolveBaseURL() {
@@ -48,13 +53,14 @@ const createSdkClient = (timeout) => {
       timeout,
       // The SDK keeps its own streaming/error handling; the transport wrapper
       // still seals every keyed-model request and decrypts the answer.
-      fetch: e2eeFetch,
+      fetch: backendFetch,
     });
   });
   return {
     chat: {
       completions: {
-        create: async (params, options) =>
+        // `modelLabel` only names the model in the fetch client's cold-start notice
+        create: async (params, { modelLabel: _label, ...options } = {}) =>
           (await client).chat.completions.create(params, options),
       },
     },
@@ -67,6 +73,6 @@ export function createBackendClient(timeout = 20000) {
     : createFetchClient({
         baseURL: resolveBaseURL(),
         timeout,
-        fetchImpl: e2eeFetch,
+        fetchImpl: backendFetch,
       });
 }

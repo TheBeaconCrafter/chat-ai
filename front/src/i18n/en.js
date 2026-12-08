@@ -3557,4 +3557,44 @@ export default {
     help: "Show keyboard shortcuts",
     copied: "Last answer copied.",
   },
+  rate_limits: {
+    title: "Request limits",
+    description: "Remaining requests, as reported by the API with your last answer.",
+    requests_left: "Requests left",
+    window_label: {
+      minute: "This minute",
+      hour: "This hour",
+      day: "Today",
+      month: "This month",
+    },
+    window_value: "{{remaining}} / {{limit}}",
+    reached: "{{subject}} {{window}} limit is reached.",
+    resets_in: "It resets in {{time}}.",
+    subject: {
+      user: "Your",
+      organisation: "Your organisation's",
+      token: "This API key's",
+      unknown: "Your",
+    },
+    window: {
+      minute: "per-minute",
+      hour: "hourly",
+      day: "daily",
+      month: "monthly",
+      generic: "request",
+    },
+    time: {
+      seconds: "{{count}} s",
+      minutes: "{{count}} min",
+      hours: "{{count}} h",
+      days: "{{count}} d",
+    },
+  },
+  model_status: {
+    cold_start: "{{model}} is starting on the cluster — retrying…",
+    cold_start_detail: "Attempt {{attempt}} · next try in {{seconds}} s",
+    cold_start_failed:
+      "{{model}} did not finish starting on the cluster. Please try again in a few minutes.",
+    the_model: "The model",
+  },
 };

@@ -10,6 +10,7 @@ import path from "path";
 import { Readable, pipeline } from "stream"; // Node's stream module
 import OpenAI from "openai";
 import { registerBridge } from "./bridge.mjs";
+import { copyRateLimitHeaders, EXPOSED_RATE_LIMIT_HEADERS } from "./rateLimitHeaders.mjs";
 
 const app = express();
 
@@ -145,6 +146,7 @@ async function forward(req, res, path, body, contentType) {
     res.status(upstream.status);
     const type = upstream.headers.get("content-type");
     if (type) res.setHeader("Content-Type", type);
+    copyRateLimitHeaders(upstream.headers, res);
     if (upstream.body) pipeline(Readable.fromWeb(upstream.body), res, () => {});
     else res.end();
   } catch (error) {
@@ -194,7 +196,9 @@ app.use(bodyParser.urlencoded({ extended: false }));
 // Access-Control-Allow-Origin header there.
 app.use((req, res, next) => {
   if (req.path.startsWith("/bridge")) return next();
-  return cors()(req, res, next);
+  // The quota headers are forwarded from the API (rateLimitHeaders.mjs); a
+  // cross-origin page can only read them when they are exposed.
+  return cors({ exposedHeaders: EXPOSED_RATE_LIMIT_HEADERS })(req, res, next);
 });
 
 // Function to process file with docling
@@ -1352,6 +1356,7 @@ app.post("/chat/completions", async (req, res) => {
       if (contentType) res.setHeader("Content-Type", contentType);
       const e2eeStatus = upstream.headers.get("x-saia-e2ee");
       if (e2eeStatus) res.setHeader("x-saia-e2ee", e2eeStatus);
+      copyRateLimitHeaders(upstream.headers, res);
       if (upstream.body) {
         pipeline(Readable.fromWeb(upstream.body), res, () => {});
       } else {
@@ -1619,6 +1624,8 @@ app.post("/chat/completions", async (req, res) => {
     // The client went away and the request was cancelled: nothing to answer
     if (res.destroyed) return;
     try {
+      // Quota headers of the failed answer (429 scope, Retry-After, …)
+      copyRateLimitHeaders(err?.headers, res);
       // Well-formed error, return
       if (err?.status && err?.error) {
         return res
@@ -1639,6 +1646,7 @@ app.post("/chat/completions", async (req, res) => {
         },
         body: JSON.stringify(params)
       });
+      copyRateLimitHeaders(response.headers, res);
       // Extract message and status from HTTP response
       let msg, status;
       try {

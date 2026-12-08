@@ -8,9 +8,29 @@ import {
 import UserLimitsDisplay from "./UserLimitsDisplay";
 import OrgLimitsDisplay from "./OrgLimitsDisplay";
 import ProfilePreferenceSwitch from "./ProfilePreferenceSwitch";
+import { RateLimitRows } from "../../components/Others/RateLimitMeter";
+import useRateLimits from "../../hooks/useRateLimits";
 
-// The Usage tab: the monthly and organization budgets, plus the switch that
-// repeats the same figures in the sidebar.
+// Remaining requests per window, only once an API answer reported them
+function RequestLimits() {
+  const { t } = useTranslation();
+  const { windows } = useRateLimits();
+  const hasAny = Object.values(windows ?? {}).some((entry) => entry?.limit > 0);
+  if (!hasAny) return null;
+  return (
+    <section className="flex flex-col gap-2" data-guide="usage-rate-limits">
+      <div>
+        <h3 className="text-sm font-medium text-base-content">{t("rate_limits.title")}</h3>
+        <p className="text-xs text-base-content/60">{t("rate_limits.description")}</p>
+      </div>
+      <RateLimitRows windows={windows} />
+    </section>
+  );
+}
+
+// The Usage tab: the monthly and organization budgets, the request limits the API
+// reported with its last answer, plus the switch that repeats the budgets in the
+// sidebar.
 export default function UsageSettings({ userData }) {
   const dispatch = useDispatch();
   const { t } = useTranslation();
@@ -19,9 +39,12 @@ export default function UsageSettings({ userData }) {
 
   if (!limits) {
     return (
-      <p className="text-sm text-base-content/70">
-        {t("user_settings.usage.empty")}
-      </p>
+      <div className="flex flex-col gap-5">
+        <p className="text-sm text-base-content/70">
+          {t("user_settings.usage.empty")}
+        </p>
+        <RequestLimits />
+      </div>
     );
   }
 
@@ -31,6 +54,7 @@ export default function UsageSettings({ userData }) {
         <UserLimitsDisplay limits={limits} />
         <OrgLimitsDisplay limits={limits} />
       </div>
+      <RequestLimits />
       <div className="border-t border-base-300 pt-3">
         <ProfilePreferenceSwitch
           label={t("user_settings.sidebar_usage.label")}

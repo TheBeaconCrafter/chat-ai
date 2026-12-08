@@ -3591,4 +3591,44 @@ export default {
     help: "Tastenkürzel anzeigen",
     copied: "Letzte Antwort kopiert.",
   },
+  rate_limits: {
+    title: "Anfragelimits",
+    description: "Verbleibende Anfragen, wie von der API mit der letzten Antwort gemeldet.",
+    requests_left: "Verbleibende Anfragen",
+    window_label: {
+      minute: "Diese Minute",
+      hour: "Diese Stunde",
+      day: "Heute",
+      month: "Diesen Monat",
+    },
+    window_value: "{{remaining}} / {{limit}}",
+    reached: "{{window}} {{subject}} ist erreicht.",
+    resets_in: "Es wird in {{time}} zurückgesetzt.",
+    subject: {
+      user: "Ihres Kontos",
+      organisation: "Ihrer Organisation",
+      token: "dieses API-Schlüssels",
+      unknown: "",
+    },
+    window: {
+      minute: "Das Minutenlimit",
+      hour: "Das Stundenlimit",
+      day: "Das Tageslimit",
+      month: "Das Monatslimit",
+      generic: "Das Anfragelimit",
+    },
+    time: {
+      seconds: "{{count}} s",
+      minutes: "{{count}} min",
+      hours: "{{count}} h",
+      days: "{{count}} d",
+    },
+  },
+  model_status: {
+    cold_start: "{{model}} wird auf dem Cluster gestartet — erneuter Versuch…",
+    cold_start_detail: "Versuch {{attempt}} · nächster Versuch in {{seconds}} s",
+    cold_start_failed:
+      "{{model}} konnte auf dem Cluster nicht rechtzeitig gestartet werden. Bitte versuchen Sie es in ein paar Minuten erneut.",
+    the_model: "Das Modell",
+  },
 };
