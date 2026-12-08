@@ -430,7 +430,8 @@ Compile errors fall back to the raw source.
 code. Every block keeps a "Render as Typst" / "Show code" toggle regardless of the preference; the
 preference only selects the default view. The flag, like `render_latex`, `render_graphviz`,
 `render_vega` and `render_chartjs`, defaults to `true` (and `html_render_mode` to `"render"`), and the
-selectors fall back to the same value for a profile that never stored the key. Rendering on by
+selectors fall back to the same value for a profile that never stored the key. Persist migration 12
+switched these on once for every existing profile, so a later `false` is a deliberate choice. Rendering on by
 default still downloads nothing unasked: Typst and LaTeX wait for their one-time WASM consent
 (`hooks/useWasmConsent`).
 

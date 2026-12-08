@@ -7,7 +7,7 @@ import { migrations } from "../migrations";
  * in place therefore has to return the state as well, or an upgrade resets
  * every persisted setting to its default.
  */
-const migrateFrom = (state, inboundVersion, currentVersion = 11) =>
+const migrateFrom = (state, inboundVersion, currentVersion = 12) =>
   Object.keys(migrations)
     .map(Number)
     .filter((version) => version > inboundVersion && version <= currentVersion)
@@ -104,5 +104,31 @@ describe("redux migration 11", () => {
     const state = { user_settings: {} };
     migrate(state);
     expect(state.user_settings.mcp_servers).toEqual([]);
+  });
+});
+
+describe("redux migration 12", () => {
+  it("switches the block renderers on for an existing profile", () => {
+    const state = {
+      user_settings: {
+        render_typst: false,
+        render_latex: false,
+        render_graphviz: false,
+        render_vega: false,
+        render_chartjs: false,
+        html_render_mode: "off",
+        timeout: 300000,
+      },
+    };
+    const migrated = migrateFrom(state, 11);
+    expect(migrated.user_settings).toMatchObject({
+      render_typst: true,
+      render_latex: true,
+      render_graphviz: true,
+      render_vega: true,
+      render_chartjs: true,
+      html_render_mode: "render",
+      timeout: 300000,
+    });
   });
 });

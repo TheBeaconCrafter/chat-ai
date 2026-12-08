@@ -188,5 +188,23 @@ export const migrations = {
     console.log("Migrating redux to v11");
     return state;
   },
+  12: (state) => {
+    // Rendering became the default: switch the block renderers on for existing
+    // profiles too, so the setting matches what new profiles get. Typst and
+    // LaTeX still ask once before downloading their WASM.
+    state.user_settings = state.user_settings ?? {};
+    for (const key of [
+      "render_typst",
+      "render_latex",
+      "render_graphviz",
+      "render_vega",
+      "render_chartjs",
+    ]) {
+      state.user_settings[key] = true;
+    }
+    state.user_settings.html_render_mode = "render";
+    console.log("Migrating redux to v12");
+    return state;
+  },
   // Future migrations here (e.g., 12: (state) => {...})
 };
