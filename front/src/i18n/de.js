@@ -947,6 +947,14 @@ export default {
       step3:
         "Aktivieren Sie im Abschnitt Nachrichten die Option Ruhige Hinweise. Warnungen vor dem Löschen oder Ersetzen erscheinen weiterhin.",
     },
+    settings_search: {
+      title: "Einstellungen durchsuchen",
+      step1: "Öffnen Sie Ihre Benutzereinstellungen.",
+      step2:
+        "Geben Sie einen Teil des Namens einer Einstellung oder ihrer Wirkung ein, auf Deutsch oder Englisch. Passende Einstellungen aus allen Tabs erscheinen als Liste.",
+      step3:
+        "Klicken Sie auf ein Ergebnis oder wählen Sie es mit den Pfeiltasten und drücken Sie Enter. Der Tab öffnet sich und die Einstellung wird hervorgehoben.",
+    },
     semantic_search: {
       title: "Chats nach Bedeutung durchsuchen",
       step1: "Öffnen Sie Ihre Benutzereinstellungen.",
@@ -1927,6 +1935,27 @@ export default {
       current: "Aktuell: {{currentModel}}",
       description: "Wählen Sie das Standardmodell für neue Gespräche aus.",
       list_label: "Verfügbare Standardmodelle",
+      change: "Standardmodell ändern",
+      none: "Modell wählen",
+    },
+    sections: {
+      model: "Modell",
+      composer: "Eingabe",
+      messages: "Nachrichten",
+      documents: "Dokumente und Anfragen",
+      sidebar: "Seitenleiste",
+      tools: "Werkzeuge",
+      html: "HTML-Blöcke",
+      memory: "Gedächtnis",
+      display: "Anzeige",
+    },
+    search: {
+      label: "Einstellungen durchsuchen",
+      placeholder: "Einstellungen durchsuchen",
+      clear: "Suche löschen",
+      results: "Suchergebnisse",
+      hint: "Mit den Pfeiltasten wechseln, mit Enter eine Einstellung öffnen, mit Escape die Suche löschen.",
+      no_results: "Keine Einstellung passt zu „{{query}}“.",
     },
     timeout: {
       title: "Wartezeit für Antworten",

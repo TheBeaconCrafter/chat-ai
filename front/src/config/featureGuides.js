@@ -1630,6 +1630,37 @@ export const featureGuides = {
       },
     ],
   },
+  settings_search: {
+    titleKey: "feature_guide.settings_search.title",
+    prompt:
+      "Find a setting without knowing its tab. Open user settings and type in the search field at the top of the tab list; matching settings from every tab are listed, and opening one switches to its tab and highlights it. Arrow keys move through the results, Enter opens one, Escape clears the search.",
+    keywords: [
+      "search settings",
+      "find setting",
+      "settings search",
+      "where is the setting",
+      "einstellung suchen",
+      "einstellungen durchsuchen",
+    ],
+    steps: [
+      {
+        target: ['[data-guide="user-settings"]', ".user-profile-button", ".user-profile-block"],
+        textKey: "feature_guide.settings_search.step1",
+        completeOnTargetClick: true,
+      },
+      {
+        target: '[data-guide="settings-search"]',
+        prepare: openUserSettings,
+        textKey: "feature_guide.settings_search.step2",
+        completeOnTargetClick: true,
+      },
+      {
+        target: '[data-guide="settings-search"]',
+        prepare: openUserSettings,
+        textKey: "feature_guide.settings_search.step3",
+      },
+    ],
+  },
   semantic_search: {
     titleKey: "feature_guide.semantic_search.title",
     prompt:
@@ -2430,6 +2461,7 @@ export const FEATURE_CATEGORIES = {
   personas: ["chat_with_persona", "course_view", "course_quiz_chat"],
   settings: [
     "settings_overview",
+    "settings_search",
     "institution",
     "e2ee",
     "sync_setup",
@@ -2523,6 +2555,7 @@ const germanGuideKeywords = {
   settings_overview: ["einstellung", "benutzereinstellung", "einstellungen änder", "datenschutzeinstellung"],
   memories: ["erinnerung", "gedächtnis", "merken", "gemerkt", "gespeicherte erinnerung"],
   chat_preferences: ["chat einstellung", "chat-einstellung", "benutzereinstellung", "präferenzen"],
+  settings_search: ["einstellung suchen", "einstellung finden", "einstellungen durchsuchen", "wo ist die einstellung"],
   advanced_mode: ["erweiterter modus", "fortgeschritten", "erweiterte ansicht", "agenten in der seitenleiste", "mcp in der seitenleiste"],
   backup_restore: ["sicherung wiederherstell", "sicherung einlesen", "backup wiederherstell", "backup importier", "auf neues gerät", "chats übertrag"],
   rendering: ["typst", "latex", "darstellung", "rendern", "code rendern"],

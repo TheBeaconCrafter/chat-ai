@@ -934,6 +934,14 @@ export default {
       step3:
         "In the Messages section, turn on Quiet notices. Warnings before deleting or replacing something still appear.",
     },
+    settings_search: {
+      title: "Search your settings",
+      step1: "Open your user settings.",
+      step2:
+        "Type part of a setting's name or what it does, in English or German. Matching settings from every tab appear as a list.",
+      step3:
+        "Click a result, or move with the arrow keys and press Enter. The tab opens and the setting is highlighted.",
+    },
     semantic_search: {
       title: "Search chats by meaning",
       step1: "Open your user settings.",
@@ -1908,6 +1916,27 @@ export default {
       current: "Current: {{currentModel}}",
       description: "Select the default model for new chats.",
       list_label: "Available default models",
+      change: "Change default model",
+      none: "Choose a model",
+    },
+    sections: {
+      model: "Model",
+      composer: "Composer",
+      messages: "Messages",
+      documents: "Documents and requests",
+      sidebar: "Sidebar",
+      tools: "Tools",
+      html: "HTML blocks",
+      memory: "Memory",
+      display: "Display",
+    },
+    search: {
+      label: "Search settings",
+      placeholder: "Search settings",
+      clear: "Clear search",
+      results: "Search results",
+      hint: "Use the arrow keys to move, Enter to open a setting, Escape to clear.",
+      no_results: "No settings match “{{query}}”.",
     },
     timeout: {
       title: "Request Timeout",

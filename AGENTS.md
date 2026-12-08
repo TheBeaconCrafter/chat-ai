@@ -717,7 +717,16 @@ settings links dispatch `chatai:open-settings`, handled by
 with a brief highlight. Its tabs are Profile, Usage (`UsageSettings.jsx` — the monthly and
 organization limits plus the sidebar switch), Chat, Advanced (`AdvancedModePreference` and
 `RenderingPreferences`, including the reasoning-streaming switch), Memories, Encryption and Data;
-every rendering setting lives in Advanced, never in Chat. Profile is itself
+every rendering setting lives in Advanced, never in Chat. Tabs are built from
+`SettingsLayout.jsx`: a `SettingsSection` (small heading over a bordered group with dividers) of
+rows; a switch row is `ProfilePreferenceSwitch variant="row"`. The default model is one row whose
+button opens `Header/ModelPicker.jsx` in a portalled popover (no nested list). Every row carries
+`data-setting="<id>"`, the anchor of the **settings search** at the top of the tab rail
+(`SettingsSearch.jsx`, `data-guide="settings-search"`): it filters the static
+`settingsRegistry.js` (tab, optional Profile/Data section, label/description i18n keys,
+`available` predicate) in the UI language plus English and German, and opening a result switches
+the tab, remounts the pane and rings the row. A new setting needs a registry entry and the
+matching `data-setting`, or the search cannot find or scroll to it. Profile is itself
 `ProfileSettings.jsx` with four sections: **User** (`UserInfoContainer`), **Institution**
 (`InstituteSection`, brand data that also renders while `/user` is loading), **Feedback**
 (the switch for `feedback_enabled` above the collected-feedback card, only while a receiver is

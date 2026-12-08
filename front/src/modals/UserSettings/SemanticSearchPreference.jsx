@@ -18,8 +18,10 @@ export default function SemanticSearchPreference() {
   const enabled = useSelector(selectSemanticSearch);
 
   return (
-    <section className="flex flex-col gap-2" data-guide="semantic-search-preference">
+    <div data-guide="semantic-search-preference">
       <ProfilePreferenceSwitch
+        variant="row"
+        setting="semantic_search"
         label={t("semantic_search.setting_label")}
         description={t("semantic_search.setting_description")}
         checked={enabled}
@@ -32,6 +34,6 @@ export default function SemanticSearchPreference() {
           }
         }}
       />
-    </section>
+    </div>
   );
 }

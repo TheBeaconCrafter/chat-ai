@@ -22,6 +22,7 @@ import { useModal } from "../ModalContext";
 import BrandConsentSettings from "./BrandConsentSettings";
 import InstituteSection from "./InstituteSection";
 import ProfilePreferenceSwitch from "./ProfilePreferenceSwitch";
+import { SettingsSection } from "./SettingsLayout";
 import UserInfoContainer from "./UserInfoContainer";
 import { useFeedbackTranscriptConsent } from "../../hooks/useFeedbackTranscriptConsent";
 
@@ -81,8 +82,10 @@ function FeedbackPreference() {
   if (!isChatFeedbackEnabled()) return null;
 
   return (
-    <section className="flex flex-col gap-2" data-guide="feedback-preference">
+    <SettingsSection data-guide="feedback-preference">
       <ProfilePreferenceSwitch
+        variant="row"
+        setting="feedback"
         label={t("user_settings.chat_preferences.feedback.label")}
         description={t("user_settings.chat_preferences.feedback.description")}
         checked={feedbackEnabled}
@@ -91,6 +94,8 @@ function FeedbackPreference() {
       {feedbackEnabled && (
         <div data-guide="feedback-transcript-preference">
           <ProfilePreferenceSwitch
+            variant="row"
+            setting="feedback_transcripts"
             label={t("user_settings.chat_preferences.feedback.transcript.label")}
             description={
               transcriptConsent
@@ -109,7 +114,7 @@ function FeedbackPreference() {
           />
         </div>
       )}
-    </section>
+    </SettingsSection>
   );
 }
 
@@ -154,7 +159,10 @@ export default function ProfileSettings({
   const renderSection = () => {
     if (currentSection === "institution") {
       return (
-        <div data-guide="profile-section-institution">
+        <div
+          data-guide="profile-section-institution"
+          data-setting="institution"
+        >
           <InstituteSection modelsData={modelsData} />
         </div>
       );
@@ -170,6 +178,7 @@ export default function ProfileSettings({
           <section
             className="rounded-xl border border-base-300 bg-base-100 p-4"
             data-guide="profile-feedback-history"
+            data-setting="feedback_history"
           >
             <h3 className="flex items-center gap-2 text-sm font-medium text-base-content">
               <MessageSquareWarning className="h-4 w-4 text-base-content/50" />
@@ -192,14 +201,18 @@ export default function ProfileSettings({
 
     if (currentSection === "consents") {
       return (
-        <div data-guide="profile-section-consents">
+        <div data-guide="profile-section-consents" data-setting="consents">
           <BrandConsentSettings />
         </div>
       );
     }
 
     return (
-      <div data-guide="profile-section-user" className="flex flex-col gap-5">
+      <div
+        data-guide="profile-section-user"
+        data-setting="profile_user"
+        className="flex flex-col gap-5"
+      >
         {userData ? (
           <UserInfoContainer userData={userData} />
         ) : (

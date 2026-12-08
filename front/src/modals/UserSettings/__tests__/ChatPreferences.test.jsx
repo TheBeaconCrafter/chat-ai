@@ -74,14 +74,24 @@ describe("User settings tabs", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("flattens the chat tab: no section headers, separators or help button", () => {
+  it("groups the chat tab under small section headings, with one row per setting", () => {
     const store = renderTab("chat");
     const panel = screen.getByRole("region", { name: "Chat preferences" });
 
-    for (const name of ["Suggestions", "Conversation summaries", "Messages"]) {
-      expect(screen.queryByRole("heading", { name })).not.toBeInTheDocument();
+    for (const name of ["Model", "Composer", "Messages"]) {
+      expect(
+        within(panel).getByRole("heading", { name }),
+      ).toBeInTheDocument();
     }
-    expect(panel.querySelectorAll(".border-t")).toHaveLength(0);
+    // Every row is a search anchor; the old per-setting headings are gone.
+    for (const setting of ["send_key", "summaries", "timestamps", "timeout"]) {
+      expect(
+        panel.querySelector(`[data-setting="${setting}"]`),
+      ).not.toBeNull();
+    }
+    expect(
+      screen.queryByRole("heading", { name: "Request Timeout" }),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Learn about follow-up prompts" }),
     ).not.toBeInTheDocument();

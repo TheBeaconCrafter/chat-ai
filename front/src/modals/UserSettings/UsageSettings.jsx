@@ -9,6 +9,7 @@ import UserLimitsDisplay from "./UserLimitsDisplay";
 import OrgLimitsDisplay from "./OrgLimitsDisplay";
 import ProfilePreferenceSwitch from "./ProfilePreferenceSwitch";
 import SidebarUsageSummary, { buildUsageSummary } from "./SidebarUsageSummary";
+import { SettingsSection } from "./SettingsLayout";
 import { RateLimitRows } from "../../components/Others/RateLimitMeter";
 import useRateLimits from "../../hooks/useRateLimits";
 
@@ -19,7 +20,11 @@ function RequestLimits() {
   const hasAny = Object.values(windows ?? {}).some((entry) => entry?.limit > 0);
   if (!hasAny) return null;
   return (
-    <section className="flex flex-col gap-2" data-guide="usage-rate-limits">
+    <section
+      className="flex flex-col gap-2"
+      data-guide="usage-rate-limits"
+      data-setting="rate_limits"
+    >
       <div>
         <h3 className="text-sm font-medium text-base-content">{t("rate_limits.title")}</h3>
         <p className="text-xs text-base-content/60">{t("rate_limits.description")}</p>
@@ -42,20 +47,22 @@ export default function UsageSettings({ userData }) {
   const scoped = !limits?.user && !limits?.org && buildUsageSummary(userData, t);
 
   const sidebarSwitch = (
-    <div className="border-t border-base-300 pt-3">
+    <SettingsSection title={t("user_settings.sections.display")}>
       <ProfilePreferenceSwitch
+        variant="row"
+        setting="sidebar_usage"
         label={t("user_settings.sidebar_usage.label")}
         description={t("user_settings.sidebar_usage.description")}
         checked={showUsageInSidebar}
         onChange={(checked) => dispatch(setShowUsageInSidebar(checked))}
       />
-    </div>
+    </SettingsSection>
   );
 
   if (scoped) {
     return (
       <div className="flex flex-col gap-5">
-        <div className="rounded-xl border border-base-300">
+        <div className="rounded-xl border border-base-300" data-setting="usage_limits">
           <SidebarUsageSummary data={userData} defaultOpen />
         </div>
         <RequestLimits />
@@ -67,7 +74,7 @@ export default function UsageSettings({ userData }) {
   if (!limits) {
     return (
       <div className="flex flex-col gap-5">
-        <p className="text-sm text-base-content/70">
+        <p className="text-sm text-base-content/70" data-setting="usage_limits">
           {t("user_settings.usage.empty")}
         </p>
         <RequestLimits />
@@ -77,7 +84,7 @@ export default function UsageSettings({ userData }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3" data-setting="usage_limits">
         <UserLimitsDisplay limits={limits} />
         <OrgLimitsDisplay limits={limits} />
       </div>

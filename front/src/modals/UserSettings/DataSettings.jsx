@@ -78,7 +78,7 @@ export default function DataSettings({ userData, initialSection = null }) {
   const renderSection = () => {
     if (activeSection === "backup") {
       return (
-        <div data-guide="data-section-backup">
+        <div data-guide="data-section-backup" data-setting="backup">
           <BackupSettings />
         </div>
       );
@@ -86,7 +86,7 @@ export default function DataSettings({ userData, initialSection = null }) {
 
     if (activeSection === "sync" && isSyncEnabled()) {
       return (
-        <div data-guide="data-section-sync">
+        <div data-guide="data-section-sync" data-setting="sync">
           <SyncSettings />
         </div>
       );
@@ -99,12 +99,15 @@ export default function DataSettings({ userData, initialSection = null }) {
         </p>
         <StorageStatus />
         <div className="grid gap-3 sm:grid-cols-3">
-          <ImportChatButton variant={"userData"} />
+          <div data-setting="data_import" className="rounded-lg">
+            <ImportChatButton variant={"userData"} />
+          </div>
           <button
             type="button"
             onClick={handleExportData}
             className="btn w-full"
             data-guide="export-data"
+            data-setting="data_export"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             {t("user_settings.export_data_button")}
@@ -113,6 +116,7 @@ export default function DataSettings({ userData, initialSection = null }) {
             type="button"
             onClick={() => openModal("clearCache")}
             className="btn btn-error btn-outline"
+            data-setting="data_clear"
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
             {t("user_settings.clear_data_button")}
