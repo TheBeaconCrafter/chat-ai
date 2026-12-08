@@ -665,8 +665,14 @@ panel stays to model/temperature; with it off the sidebar is chats, topics and w
 
 The chat's close control is a ghost square X (`Conversation/CloseChatButton.jsx`, `data-guide="close-chat"`)
 rendered in normal flow in the chat's **title row** — the `<h1>` with the chat title at the top of the
-messages column, above any persona banner — never floating over the
+messages column — never floating over the
 conversation, and never stacked above the undo button, which alone stays in the bottom-right cluster.
+A persona chat is marked by a small chip directly under that `<h1>`, not by a full-width card:
+`ChatPage` passes `Conversation/PersonaChatBanner.jsx` as `Conversation`'s `titleAccessory` (shown
+above the hero while the chat is still empty). The chip holds icon + persona name, the description
+and category open in a daisyUI `dropdown-hover` card, and the course link plus the brand's
+`brandPersonaBanners()` rows sit below it. The persona's greeting (`role: "info"`) renders through
+`MarkdownRenderer` like an assistant answer.
 
 The composer (`Prompt/Prompt.jsx`) is one `rounded-2xl` card on `bg-base-100`, `max-w-3xl`: the
 textarea on top, then a toolbar with the attach/voice/workspace/tools/settings controls on the left and

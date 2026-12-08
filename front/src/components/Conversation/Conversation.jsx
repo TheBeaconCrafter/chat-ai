@@ -12,6 +12,7 @@ import BrandChatWarning from "./BrandChatWarning";
 import BrandDisclaimer from "./BrandDisclaimer";
 import EmptyConversation from "./EmptyConversation";
 import MessageAssistant from "./MessageAssistant/MessageAssistant";
+import MarkdownRenderer from "./MessageAssistant/MarkdownRenderer";
 import MessageUser from "./MessageUser/MessageUser";
 import Motto from "./Motto";
 import UndoButton from "./UndoButton";
@@ -27,6 +28,8 @@ export default function Conversation({
   modelsData,
   userData,
   hideCloseButton = false,
+  // Rendered directly under the chat title, e.g. the persona chip.
+  titleAccessory = null,
 }) {
   const showSettings = useSelector(selectShowSettings);
   const { t } = useTranslation();
@@ -392,6 +395,11 @@ export default function Conversation({
               : "pointer-events-none scale-95 opacity-0"
           }`}
         >
+          {emptyConversation && titleAccessory && (
+            <div className="mx-auto mb-4 flex w-full max-w-3xl justify-center px-4">
+              {titleAccessory}
+            </div>
+          )}
           {emptyConversation && (
             <EmptyConversation localState={localState} userData={userData} />
           )}
@@ -428,6 +436,9 @@ export default function Conversation({
                   {localState?.title ||
                     t("conversation.untitled", { defaultValue: "Untitled Chat" })}
                 </h1>
+                {!emptyConversation && titleAccessory && (
+                  <div className="mt-2">{titleAccessory}</div>
+                )}
                 <ChatUsageLine usage={chatUsage} />
               </div>
               {!hideCloseButton && localState?.id && (
@@ -468,13 +479,12 @@ export default function Conversation({
                     modelsData={modelsData}
                   />
                 )}
-                {message.role === "info" && (
-                  <div className="flex flex-col gap-1">
-                    {message.content && (
-                      <div className="text-sm font-bold text-accent p-1.5 bg-base-200 rounded-2xl">
-                        {message.content[0]?.text}
-                      </div>
-                    )}
+                {/* A persona's greeting reads like a normal assistant answer. */}
+                {message.role === "info" && message.content?.[0]?.text && (
+                  <div className="px-1 pt-5 text-base-content" data-message-role="info">
+                    <MarkdownRenderer isLoading={false}>
+                      {message.content[0].text}
+                    </MarkdownRenderer>
                   </div>
                 )}
               </div>

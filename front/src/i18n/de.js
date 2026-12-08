@@ -2191,6 +2191,7 @@ export default {
     emptyFolder: "Dieser Ordner ist leer",
     categoryCount: "{{folders}} Kategorien • {{files}} Personas",
     chat_label: "Persona-Chat",
+    chip_label: "{{kind}}: {{name}}",
     category_label: "Kategorie",
     startChat: "Chat starten",
     startChatWith: "Chat mit {{title}} starten",

@@ -2172,6 +2172,7 @@ export default {
     emptyFolder: "This folder is empty",
     categoryCount: "{{folders}} categories • {{files}} personas",
     chat_label: "Persona chat",
+    chip_label: "{{kind}}: {{name}}",
     category_label: "Category",
     startChat: "Start chat",
     startChatWith: "Start a chat with {{title}}",
