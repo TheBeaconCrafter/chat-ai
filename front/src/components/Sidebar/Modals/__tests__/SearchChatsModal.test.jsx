@@ -1,13 +1,19 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import SearchChatsModal from "../SearchChatsModal";
 
-const db = vi.hoisted(() => ({ conversations: [] }));
+const db = vi.hoisted(() => ({ conversations: [], messageHits: [] }));
+const semantic = vi.hoisted(() => ({ enabled: false, hits: [] }));
 const router = vi.hoisted(() => ({ navigate: vi.fn() }));
 
 vi.mock("../../../../db", () => ({
   useConversationList: () => db.conversations,
+  searchMessages: () => Promise.resolve(db.messageHits),
+}));
+vi.mock("../../../../hooks/useSemanticSearch", () => ({
+  useSemanticSearchEnabled: () => semantic.enabled,
+  useSemanticHits: () => ({ hits: semantic.hits, loading: false }),
 }));
 vi.mock("react-router", () => ({
   useNavigate: () => router.navigate,
@@ -15,6 +21,9 @@ vi.mock("react-router", () => ({
 
 beforeEach(() => {
   router.navigate.mockClear();
+  db.messageHits = [];
+  semantic.enabled = false;
+  semantic.hits = [];
   db.conversations = [
     { id: "old", title: "Thesis outline", lastModified: 1 },
     { id: "new", title: "Grant proposal draft", lastModified: 3 },
@@ -23,7 +32,10 @@ beforeEach(() => {
 });
 
 const titles = () =>
-  screen.getAllByRole("option").map((option) => option.textContent);
+  screen
+    .getAllByRole("option")
+    .filter((option) => option.closest("[data-guide]") === null)
+    .map((option) => option.textContent);
 
 describe("SearchChatsModal", () => {
   it("lists the newest chats first before anything is typed", () => {
@@ -83,5 +95,93 @@ describe("SearchChatsModal", () => {
     expect(router.navigate).toHaveBeenCalledWith("/chat/new", {
       state: { openWorkspacePanel: true },
     });
+  });
+
+  it("moves the active row with the arrow keys and opens it on Enter", () => {
+    render(<SearchChatsModal isOpen onClose={vi.fn()} />);
+    const input = screen.getByPlaceholderText("Search conversations…");
+    const options = screen.getAllByRole("option");
+
+    expect(options[0]).toHaveAttribute("aria-selected", "true");
+    expect(input).toHaveAttribute("aria-activedescendant", options[0].id);
+    expect(options[0].className).toContain("bg-base-200");
+
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(input).toHaveAttribute("aria-activedescendant", options[2].id);
+    expect(options[2]).toHaveAttribute("aria-selected", "true");
+    expect(options[0]).toHaveAttribute("aria-selected", "false");
+
+    // Wraps past the last row back to the first, and up again to the last.
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(input).toHaveAttribute("aria-activedescendant", options[0].id);
+    fireEvent.keyDown(input, { key: "ArrowUp" });
+    expect(input).toHaveAttribute("aria-activedescendant", options[2].id);
+
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(router.navigate).toHaveBeenCalledWith("/chat/old", {
+      state: { openWorkspacePanel: true },
+    });
+  });
+
+  it("follows the mouse and restarts at the first result after typing", () => {
+    render(<SearchChatsModal isOpen onClose={vi.fn()} />);
+    const input = screen.getByPlaceholderText("Search conversations…");
+
+    fireEvent.mouseMove(screen.getByRole("option", { name: "Thesis outline" }));
+    expect(
+      screen.getByRole("option", { name: "Thesis outline" }),
+    ).toHaveAttribute("aria-selected", "true");
+
+    fireEvent.change(input, { target: { value: "t" } });
+    const options = screen.getAllByRole("option");
+    expect(options[0]).toHaveAttribute("aria-selected", "true");
+    expect(input).toHaveAttribute("aria-activedescendant", options[0].id);
+  });
+
+  it("walks from chat titles into message and related hits", async () => {
+    vi.useFakeTimers();
+    try {
+      db.messageHits = [
+        {
+          messageId: "m1",
+          conversationId: "old",
+          conversationTitle: "Thesis outline",
+          role: "user",
+          snippet: "grant budget",
+        },
+      ];
+      semantic.enabled = true;
+      semantic.hits = [
+        {
+          messageId: "m2",
+          conversationId: "mid",
+          conversationTitle: "",
+          role: "assistant",
+          snippet: "funding plan",
+        },
+      ];
+      render(<SearchChatsModal isOpen onClose={vi.fn()} />);
+      const input = screen.getByPlaceholderText("Search conversations…");
+      fireEvent.change(input, { target: { value: "grant" } });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(250);
+      });
+
+      const options = screen.getAllByRole("option");
+      expect(options).toHaveLength(3);
+      fireEvent.keyDown(input, { key: "ArrowDown" });
+      fireEvent.keyDown(input, { key: "ArrowDown" });
+      expect(input).toHaveAttribute("aria-activedescendant", options[2].id);
+      expect(options[2].closest("[data-guide]")).toHaveAttribute(
+        "data-guide",
+        "search-related-results",
+      );
+
+      fireEvent.keyDown(input, { key: "Enter" });
+      expect(router.navigate).toHaveBeenCalledWith("/chat/mid?message=m2");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
