@@ -338,14 +338,12 @@ export default function ImportPersonaModal({
       <div
         key={file.sha}
         onClick={() => handleFileImport(file)}
-        className="flex items-center gap-2 px-3 py-1.5 hover:bg-base-200 cursor-pointer rounded transition-colors group"
+        className="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 cursor-pointer transition-colors hover:bg-base-300/50 group"
       >
         <Icon
-          className={`w-4 h-4 flex-shrink-0 ${
-            file.course ? "text-accent" : "text-success"
-          }`}
+          className="w-4 h-4 flex-shrink-0 text-base-content/50"
         />
-        <span className="text-xs text-base-content truncate flex-1">
+        <span className="text-sm text-base-content truncate flex-1">
           {file.title || file.name.replace(".json", "")}
         </span>
       </div>
@@ -356,7 +354,7 @@ export default function ImportPersonaModal({
     if (loadingFolder) {
       return (
         <div className="flex items-center justify-center h-full">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-info"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-base-content/40"></div>
         </div>
       );
     }
@@ -389,33 +387,35 @@ export default function ImportPersonaModal({
     return (
       <div
         data-guide="persona-files"
-        className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 gap-3 p-4"
+        className="grid grid-cols-1 gap-2 p-4 sm:grid-cols-2 md:grid-cols-3"
       >
         {currentFolderContents.map((file) => (
           <div
             key={file.sha}
             onClick={() => handleFileImport(file)}
-            className="flex flex-col items-center p-3 hover:bg-base-200 rounded-lg cursor-pointer transition-all hover:shadow-md group"
+            className="flex cursor-pointer items-start gap-3 rounded-xl border border-base-300 p-3 text-left transition-colors hover:border-base-content/20 hover:bg-base-200"
           >
             {file.course ? (
-              <GraduationCap className="w-10 h-10 mb-2 text-accent group-hover:scale-110 transition-transform" />
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-base-200 text-base-content/60"><GraduationCap className="h-4 w-4" /></span>
             ) : (
-              <Bot className="w-10 h-10 mb-2 text-info group-hover:scale-110 transition-transform" />
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-base-200 text-base-content/60"><Bot className="h-4 w-4" /></span>
             )}
-            <p className="text-xs font-medium text-base-content text-center line-clamp-2">
+            <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium text-base-content line-clamp-2">
               {file.title}
             </p>
             {file.course && (
               <span
                 data-guide="persona-course-badge"
-                className="badge badge-accent badge-outline badge-sm mt-1"
+                className="badge badge-ghost badge-sm mt-1"
               >
                 {i18n.t("course.badge")}
               </span>
             )}
-            <p className="text-xs text-base-content/70 mt-1 text-center line-clamp-1">
+            <p className="text-xs text-base-content/50 mt-0.5 line-clamp-2">
               {file.subtitle}
             </p>
+            </div>
           </div>
         ))}
       </div>
@@ -426,27 +426,28 @@ export default function ImportPersonaModal({
     <BaseModal
       isOpen={isOpen}
       onClose={onClose}
-      titleKey={null}
+      titleNode={
+        <>
+          <Trans i18nKey="persona.personaLibrary" />
+          <span className="mt-0.5 block text-xs font-normal text-base-content/50">
+            <Trans i18nKey="persona.browsePersonas" />
+          </span>
+        </>
+      }
       maxWidth="max-w-4xl"
+      contentClassName="flex flex-col border-t border-base-300"
     >
-      {/* Header */}
-      <div className="flex justify-between items-center px-4 sm:px-6 py-4 border-b border-base-300">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="sm:hidden p-1 hover:bg-base-200 rounded transition-colors"
-          >
-            <Menu className="w-5 h-5 text-base-content/70" />
-          </button>
-          <div>
-            <h2 className="text-base sm:text-lg font-semibold text-base-content">
-              <Trans i18nKey="persona.personaLibrary" />
-            </h2>
-            <p className="text-xs text-base-content/70">
-              <Trans i18nKey="persona.browsePersonas" />
-            </p>
-          </div>
-        </div>
+      {/* Mobile: the category list slides in over the content */}
+      <div className="flex items-center border-b border-base-300 px-3 py-2 sm:hidden">
+        <button
+          type="button"
+          onClick={() => setSidebarOpen(!sidebarOpen)}
+          className="btn btn-ghost btn-sm gap-2 text-base-content/70"
+          aria-expanded={sidebarOpen}
+        >
+          <Menu className="w-4 h-4" />
+          <Trans i18nKey="persona.categories" />
+        </button>
       </div>
 
       {/* Main Content Area */}
@@ -458,20 +459,20 @@ export default function ImportPersonaModal({
           sm:translate-x-0 transition-transform duration-200 ease-in-out
           absolute sm:relative z-50 sm:z-auto
           w-56 sm:w-60 h-full
-          border-r border-base-300 
- bg-base-200 
+          border-r border-base-300
+          bg-base-200
           overflow-y-auto
         `}
         >
           {loading ? (
             <div className="flex items-center justify-center py-8">
-              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-info"></div>
+              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-base-content/40"></div>
             </div>
           ) : (
-            <div className="p-3">
+            <div className="p-2">
               {/* Folders Section */}
               <div className="mb-4" data-guide="persona-categories">
-                <h3 className="text-xs font-semibold text-base-content/70 uppercase tracking-wider mb-2 px-1">
+                <h3 className="mb-1 px-2.5 text-xs font-medium text-base-content/50">
                   <Trans i18nKey="persona.categories" />
                 </h3>
                 {rootContents.folders.map((folder) => (
@@ -483,18 +484,18 @@ export default function ImportPersonaModal({
                         ? "persona-courses"
                         : undefined
                     }
-                    className={`flex items-center gap-2 px-3 py-1.5 rounded cursor-pointer transition-colors ${
+                    className={`flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 cursor-pointer transition-colors ${
                       selectedPath === folder.path
-                        ? "bg-info/10 text-info"
-                        : "hover:bg-base-200 text-base-content"
+                        ? "bg-base-300 text-base-content"
+                        : "text-base-content/80 hover:bg-base-300/50"
                     }`}
                   >
                     {selectedPath === folder.path ? (
-                      <FolderOpen className="w-4 h-4 text-info flex-shrink-0" />
+                      <FolderOpen className="w-4 h-4 text-base-content/60 flex-shrink-0" />
                     ) : (
-                      <Folder className="w-4 h-4 text-info flex-shrink-0" />
+                      <Folder className="w-4 h-4 text-base-content/50 flex-shrink-0" />
                     )}
-                    <span className="text-xs font-medium truncate flex-1">
+                    <span className="text-sm capitalize truncate flex-1">
                       {folder.name}
                     </span>
                   </div>
@@ -504,7 +505,7 @@ export default function ImportPersonaModal({
               {/* Direct Files Section */}
               {rootContents.files.length > 0 && (
                 <div data-guide="persona-quick-import">
-                  <h3 className="text-xs font-semibold text-base-content/70 uppercase tracking-wider mb-2 px-1">
+                  <h3 className="mb-1 px-2.5 text-xs font-medium text-base-content/50">
                     <Trans i18nKey="persona.quickImport" />
                   </h3>
                   {rootContents.files.map(renderSidebarFile)}
@@ -519,7 +520,7 @@ export default function ImportPersonaModal({
           {/* Mobile Sidebar Overlay - only on content area */}
           {sidebarOpen && (
             <div
-              className="sm:hidden absolute inset-0 bg-transparent backdrop-blur-md bg-opacity-45 dark:bg-opacity-30 z-40"
+              className="sm:hidden absolute inset-0 bg-black/30 z-40"
               onClick={() => setSidebarOpen(false)}
             />
           )}
@@ -528,13 +529,13 @@ export default function ImportPersonaModal({
       </div>
 
       {/* Footer */}
-      <div className="px-4 sm:px-6 py-3 border-t border-base-300 bg-base-200">
+      <div className="px-4 sm:px-5 py-3 border-t border-base-300">
         <div className="flex flex-col sm:flex-row justify-between items-center gap-2">
           <div className="flex gap-3">
             <button
               onClick={handleInsertFromClipboard}
               disabled={loading}
-              className="btn btn-info btn-sm text-xs"
+              className="btn btn-sm"
             >
               <Trans i18nKey="persona.importFromClipboard" />
             </button>
@@ -545,12 +546,12 @@ export default function ImportPersonaModal({
                   "_blank"
                 )
               }
-              className="cursor-pointer px-3 py-1.5 bg-base-300 hover:bg-base-300 text-base-content rounded-lg transition-colors text-xs"
+              className="btn btn-ghost btn-sm"
             >
               <Trans i18nKey="persona.createOwn" />
             </button>
           </div>
-          <p className="text-xs text-base-content/70">
+          <p className="text-xs text-base-content/50">
             <Trans
               i18nKey="persona.categoryCount"
               values={{
