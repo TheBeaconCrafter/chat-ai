@@ -7,7 +7,7 @@ import { migrations } from "../migrations";
  * in place therefore has to return the state as well, or an upgrade resets
  * every persisted setting to its default.
  */
-const migrateFrom = (state, inboundVersion, currentVersion = 13) =>
+const migrateFrom = (state, inboundVersion, currentVersion = 14) =>
   Object.keys(migrations)
     .map(Number)
     .filter((version) => version > inboundVersion && version <= currentVersion)
@@ -143,5 +143,22 @@ describe("redux migration 13", () => {
       migrateFrom({ user_settings: { memory_mode: 1 } }, 12).user_settings
         .memory_mode,
     ).toBe(1);
+  });
+});
+
+describe("redux migration 14", () => {
+  it("switches quiet notices on once for an existing profile", () => {
+    const migrated = migrateFrom(
+      { user_settings: { quiet_disclaimers: false, advanced_mode: true } },
+      13,
+    );
+    expect(migrated.user_settings.quiet_disclaimers).toBe(true);
+    expect(migrated.user_settings.advanced_mode).toBe(true);
+    expect(migrateFrom({}, 13).user_settings.quiet_disclaimers).toBe(true);
+  });
+
+  it("does not run again for a profile already on v14", () => {
+    const state = { user_settings: { quiet_disclaimers: false } };
+    expect(migrateFrom(state, 14).user_settings.quiet_disclaimers).toBe(false);
   });
 });

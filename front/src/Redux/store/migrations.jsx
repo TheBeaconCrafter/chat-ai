@@ -215,5 +215,14 @@ export const migrations = {
     console.log("Migrating redux to v13");
     return state;
   },
+  14: (state) => {
+    // Quiet notices became the default: switch them on once for existing
+    // profiles, so they match what new profiles get. A later `false` is a
+    // deliberate choice.
+    state.user_settings = state.user_settings ?? {};
+    state.user_settings.quiet_disclaimers = true;
+    console.log("Migrating redux to v14");
+    return state;
+  },
   // Future migrations here (e.g., 12: (state) => {...})
 };

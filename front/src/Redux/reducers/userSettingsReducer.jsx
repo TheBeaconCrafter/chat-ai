@@ -35,7 +35,7 @@ function baseInitialState() {
     // Skips informational notices that need no decision (web search notice,
     // hallucination banner, fork confirmation). Destructive confirmations and
     // the shared-link import check are never affected.
-    quiet_disclaimers: false,
+    quiet_disclaimers: true,
     // Off by default: the sidebar shows chats and workspaces only. The Agents and
     // MCP server lists are advanced tools and appear when this is switched on.
     advanced_mode: false,
@@ -743,7 +743,7 @@ export const selectDocumentConversionMode = (state) => {
 export const selectConversationSummaries = (state) =>
   state.user_settings.conversation_summaries ?? true;
 export const selectQuietDisclaimers = (state) =>
-  state.user_settings.quiet_disclaimers ?? false;
+  state.user_settings.quiet_disclaimers ?? true;
 export const selectSemanticSearch = (state) =>
   state.user_settings.semantic_search === true;
 export const selectShowTimestamps = (state) =>

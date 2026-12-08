@@ -20,7 +20,7 @@ const persistConfig = {
     "user_settings",
     "migration_data",
   ],
-  version: 13,
+  version: 14,
   migrate: createMigrate(migrations, { debug: true })
 };
 
