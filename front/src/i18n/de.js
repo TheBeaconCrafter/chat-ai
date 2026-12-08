@@ -1338,6 +1338,7 @@ export default {
     audio_voice_bm_george: "George — UK-Englisch, männlich",
     audio_voice_bm_lewis: "Lewis — UK-Englisch, männlich",
     reset_default: "Standard zurücksetzen",
+    more_settings: "Weitere Einstellungen",
     default: "Standard",
     tools_title: "GWDG-Werkzeuge",
     tools_enable_all: "Alle aktivieren",

@@ -85,4 +85,15 @@ describe("SettingsContent", () => {
     expect(document.querySelector('[data-guide="tools-enable"]')).toBeInTheDocument();
     expect(document.querySelector('[data-guide="tools-grid"]')).toBeInTheDocument();
   });
+
+  it("tucks sampling behind More settings and hides the single-choice memory group picker", () => {
+    renderPanel();
+
+    const more = document.querySelector('[data-guide="conversation-settings-more"]');
+    expect(more).toBeInTheDocument();
+    expect(more.tagName).toBe("DETAILS");
+    expect(more.open).toBe(false);
+    // Without custom memory groups there is nothing to pick.
+    expect(document.querySelector("select.select-xs")).toBeNull();
+  });
 });

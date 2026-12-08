@@ -2,6 +2,7 @@
 //Libraries
 import { useEffect, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { ChevronDown } from "lucide-react";
 import { useSelector } from "react-redux";
 
 //Components
@@ -103,25 +104,12 @@ const SettingsPanel = ({ localState, setLocalState, userData, modelsData }) => {
           <div className="empty:hidden">
             <DataSafetyText localState={localState} userData={userData} />
           </div>
-          {SPEECH_MODULE_ENABLED && (
-            <AudioSettingsContainer
-              localState={localState}
-              setLocalState={setLocalState}
-            />
-          )}
           {isFeatureEnabled("memories") && (
             <MemoryModeContainer
               localState={localState}
               setLocalState={setLocalState}
             />
           )}
-          <div className="flex flex-col gap-3">
-            <TemperatureSlider
-              localState={localState}
-              setLocalState={setLocalState}
-            />
-            <TopPSlider localState={localState} setLocalState={setLocalState} />
-          </div>
           <ReasoningEffortContainer
             localState={localState}
             setLocalState={setLocalState}
@@ -130,6 +118,32 @@ const SettingsPanel = ({ localState, setLocalState, userData, modelsData }) => {
             localState={localState}
             setLocalState={setLocalState}
           />
+          {/* Sampling and voice are rarely changed per chat, so they sit behind
+              one disclosure instead of crowding the panel. */}
+          <details className="group" data-guide="conversation-settings-more">
+            <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium text-base-content/70 hover:text-base-content [&::-webkit-details-marker]:hidden">
+              {t("settings.more_settings")}
+              <ChevronDown
+                className="h-4 w-4 text-base-content/50 transition-transform group-open:rotate-180"
+                aria-hidden="true"
+              />
+            </summary>
+            <div className="mt-3 flex flex-col gap-4">
+              <div className="flex flex-col gap-3">
+                <TemperatureSlider
+                  localState={localState}
+                  setLocalState={setLocalState}
+                />
+                <TopPSlider localState={localState} setLocalState={setLocalState} />
+              </div>
+              {SPEECH_MODULE_ENABLED && (
+                <AudioSettingsContainer
+                  localState={localState}
+                  setLocalState={setLocalState}
+                />
+              )}
+            </div>
+          </details>
         </div>
         <div className="flex shrink-0 items-center justify-end gap-1 border-t border-base-300 px-3 py-2">
           <ShareSettingsButton localState={localState} />

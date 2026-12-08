@@ -139,6 +139,9 @@ export default function MemoryModeContainer({ localState, setLocalState }) {
         {description}
       </p>
 
+      {/* Groups are an advanced feature: without custom groups there is only
+          the default one, so the picker would offer a single, fixed choice. */}
+      {(memoryGroups.length > 0 || selectedGroup !== "default") && (
       <label className="flex items-center gap-2">
         <span className="shrink-0 text-xs font-medium text-base-content/60">
           {t("settings.memory_mode.group_label")}
@@ -177,6 +180,7 @@ export default function MemoryModeContainer({ localState, setLocalState }) {
           ))}
         </select>
       </label>
+      )}
     </section>
   );
 }
