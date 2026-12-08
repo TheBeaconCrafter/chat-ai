@@ -52,6 +52,7 @@ const blob = (data: Uint8Array, type = "") => new Blob([data as Uint8Array<Array
 const UPSTREAM_SERVICE: Record<string, string> = {
   "/documents/convert/file": "docling-serve",
   "/audio/transcriptions": "whisperx",
+  "/audio/translations": "whisperx",
   "/audio/speech": "kokoro-82m",
   "/images/generations": "flux",
   "/images/edits": "image-edit-2511",
@@ -67,6 +68,16 @@ const missingServiceHint = (path: string, status: number, body: string) => {
   return `\nThe deployment's SAIA registry has no "${service}" service (or no instance of it), so ${path} never reached one. Chat, document conversion and media generation each need their own registered service; only the deployment's administrator can add one.`;
 };
 
+/** A tool route answered with an error status; the message keeps the previous text. */
+export class EndpointError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "EndpointError";
+    this.status = status;
+  }
+}
+
 async function post(path: string, body: BodyInit, json = false, signal?: AbortSignal) {
   const headers = { ...(json ? { "Content-Type": "application/json" } : {}), ...agentRequestHeaders() };
   // `e2eeFetch` only rewrites keyed-model `/chat/completions` calls (explainImage);
@@ -79,7 +90,10 @@ async function post(path: string, body: BodyInit, json = false, signal?: AbortSi
   });
   if (!response.ok) {
     const body = (await response.text()).slice(0, 500);
-    throw new Error(`${path} failed: ${response.status} ${body}${missingServiceHint(path, response.status, body)}`);
+    throw new EndpointError(
+      `${path} failed: ${response.status} ${body}${missingServiceHint(path, response.status, body)}`,
+      response.status,
+    );
   }
   return response;
 }
@@ -96,12 +110,111 @@ export async function convertDocument(data: Uint8Array, name: string, signal?: A
   return result?.document?.md_content ?? "";
 }
 
-export async function transcribeAudio(data: Uint8Array, name: string, signal?: AbortSignal): Promise<string> {
+/** The `response_format` values SAIA documents for `/audio/transcriptions` and `/audio/translations`. */
+export type AudioTextFormat = "json" | "verbose_json" | "text" | "srt" | "vtt";
+
+export interface AudioTextOptions {
+  /** Label speakers (`diarize=true`); the text then carries "SPEAKER_00: …" lines. */
+  diarize?: boolean;
+  format?: AudioTextFormat;
+  /** ISO-639-1 code of the spoken language; omitted lets the service detect it. */
+  language?: string;
+  /** Spelling hints (names, terms) for the recogniser. */
+  prompt?: string;
+  model?: string;
+  signal?: AbortSignal;
+}
+
+export interface AudioTextResult {
+  /** Plain text for json/verbose_json/text, the subtitle file body for srt/vtt. */
+  text: string;
+  format: AudioTextFormat;
+  /** The parsed JSON answer for json/verbose_json, otherwise undefined. */
+  raw?: unknown;
+}
+
+/**
+ * Whether an audio error means the deployment has no such endpoint or service: 404/405 (no route,
+ * e.g. a `back` without `/audio/translations`, or the engine's "Unknown model/service"), 501, or
+ * 503 (registered but no instance).
+ */
+export const isAudioServiceMissing = (error: unknown) =>
+  error instanceof EndpointError && [404, 405, 501, 503].includes(error.status);
+
+const DEFAULT_AUDIO_MODEL = "whisper";
+
+type Segment = { speaker?: unknown; text?: unknown };
+
+/**
+ * Text of a json/verbose_json answer. With diarization the segments carry a `speaker`; consecutive
+ * segments of one speaker are joined into one "SPEAKER: text" line so the result reads like a
+ * transcript instead of a list of fragments.
+ */
+export function audioResultText(result: unknown, diarize = false): string {
+  const value = (result ?? {}) as { text?: unknown; segments?: unknown };
+  const segments = Array.isArray(value.segments) ? (value.segments as Segment[]) : [];
+  if (diarize && segments.some((segment) => typeof segment?.speaker === "string")) {
+    const lines: { speaker: string; text: string }[] = [];
+    for (const segment of segments) {
+      const text = typeof segment?.text === "string" ? segment.text.trim() : "";
+      if (!text) continue;
+      const speaker = typeof segment.speaker === "string" ? segment.speaker : "";
+      const last = lines[lines.length - 1];
+      if (last && last.speaker === speaker) last.text += ` ${text}`;
+      else lines.push({ speaker, text });
+    }
+    return lines.map((line) => (line.speaker ? `${line.speaker}: ${line.text}` : line.text)).join("\n");
+  }
+  if (typeof value.text === "string") return value.text;
+  return segments.map((segment) => (typeof segment?.text === "string" ? segment.text.trim() : "")).filter(Boolean).join(" ");
+}
+
+async function audioText(
+  path: "/audio/transcriptions" | "/audio/translations",
+  file: Blob,
+  name: string,
+  options: AudioTextOptions = {},
+): Promise<AudioTextResult> {
+  // Diarization needs segments, which only verbose_json carries.
+  const format: AudioTextFormat = options.format ?? (options.diarize ? "verbose_json" : "json");
   const form = new FormData();
-  form.append("model", "whisper");
-  form.append("file", blob(data), name);
-  const result = await (await post("/audio/transcriptions", form, false, signal)).json();
-  return result?.text ?? "";
+  form.append("model", options.model || DEFAULT_AUDIO_MODEL);
+  form.append("file", file, name);
+  form.append("response_format", format);
+  if (options.diarize) form.append("diarize", "true");
+  if (options.language) form.append("language", options.language);
+  if (options.prompt) form.append("prompt", options.prompt);
+  const response = await post(path, form, false, options.signal);
+  if (format === "json" || format === "verbose_json") {
+    const raw = await response.json();
+    return { text: audioResultText(raw, options.diarize), format, raw };
+  }
+  return { text: await response.text(), format };
+}
+
+const toBlob = (file: Blob | Uint8Array) => (file instanceof Uint8Array ? blob(file) : file);
+const fileName = (file: Blob | Uint8Array, name?: string) =>
+  name || (typeof File !== "undefined" && file instanceof File ? file.name : "") || "audio";
+
+/** Speech to text in the spoken language (`/audio/transcriptions`). */
+export function transcribeAudioFile(file: Blob | Uint8Array, options: AudioTextOptions & { name?: string } = {}) {
+  return audioText("/audio/transcriptions", toBlob(file), fileName(file, options.name), options);
+}
+
+/** Speech in any language to English text (`/audio/translations`); same options as a transcription. */
+export function translateAudioFile(file: Blob | Uint8Array, options: AudioTextOptions & { name?: string } = {}) {
+  return audioText("/audio/translations", toBlob(file), fileName(file, options.name), options);
+}
+
+export async function transcribeAudio(
+  data: Uint8Array,
+  name: string,
+  signal?: AbortSignal,
+  options: { diarize?: boolean; translate?: boolean; language?: string } = {},
+): Promise<string> {
+  const run = options.translate ? translateAudioFile : transcribeAudioFile;
+  const result = await run(data, { name, signal, diarize: options.diarize, language: options.language });
+  return result.text;
 }
 
 export const SPEECH_MODEL = "speaches-ai/Kokoro-82M-v1.0-ONNX";

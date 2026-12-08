@@ -588,13 +588,22 @@ export function createTools(fs: Vfs, { vision, enabled = {}, hasLocalFolder = fa
     ),
     tool(
       "transcribe_audio",
-      "Transcribe an audio file (wav, mp3, ...) to text. The transcript is written next to it as <path>.txt and returned. Pass `source` to read from and write to a workspace source other than the workspace root.",
-      Type.Object({ source: SOURCE_PARAM, path: Type.String({ description: "Path of the audio file" }) }),
-      async ({ source, path }, signal) => {
+      "Transcribe an audio file (wav, mp3, ...) to text. The transcript is written next to it as <path>.txt (<path>.en.txt when translated) and returned. Set `diarize` to label who speaks, `translate` to get English text from speech in any language. Pass `source` to read from and write to a workspace source other than the workspace root.",
+      Type.Object({
+        source: SOURCE_PARAM,
+        path: Type.String({ description: "Path of the audio file" }),
+        diarize: Type.Optional(Type.Boolean({ description: "Label speakers (SPEAKER_00: ...)" })),
+        translate: Type.Optional(Type.Boolean({ description: "Translate the speech to English" })),
+      }),
+      async ({ source, path, diarize, translate }, signal) => {
         path = normalize(path);
-        const transcript = await transcribeAudio(await readAt(source, path), baseName(path), signal);
-        await writeAt(source, `${path}.txt`, transcript);
-        return text(`Wrote ${path}.txt${where(source)}\n\n${clip(transcript)}`);
+        const transcript = await transcribeAudio(await readAt(source, path), baseName(path), signal, {
+          diarize: !!diarize,
+          translate: !!translate,
+        });
+        const target = translate ? `${path}.en.txt` : `${path}.txt`;
+        await writeAt(source, target, transcript);
+        return text(`Wrote ${target}${where(source)}\n\n${clip(transcript)}`);
       },
     ),
     tool(

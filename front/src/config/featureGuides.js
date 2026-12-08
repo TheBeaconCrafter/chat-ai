@@ -547,6 +547,28 @@ export const featureGuides = {
       },
     ],
   },
+  audio_transcription: {
+    titleKey: "audio_actions.guide.title",
+    prompt:
+      "Turn an audio or video attachment into text. The captions button on the attachment card opens a menu: Transcribe, Transcribe with speakers (labels who speaks), Translate to English, and Download subtitles as SRT or VTT. Transcripts and translations are attached to the draft message as Markdown files; subtitles are downloaded. The deployment needs the transcription service (whisperx); without it the action reports that it is not available.",
+    keywords: ["transcribe", "transcription", "speakers", "diarize", "diarization", "translate audio", "subtitles", "srt", "vtt"],
+    steps: [
+      {
+        target: ['[data-guide="audio-actions"]', '[data-guide="attach-file"]'],
+        textKey: "audio_actions.guide.step1",
+        check: () => !!document.querySelector('[data-guide="audio-actions"]'),
+      },
+      {
+        target: '[data-guide="audio-actions"]',
+        textKey: "audio_actions.guide.step2",
+        completeOnTargetClick: true,
+      },
+      {
+        target: '[data-guide="audio-actions"]',
+        textKey: "audio_actions.guide.step3",
+      },
+    ],
+  },
   process_attachment: {
     titleKey: "feature_guide.process_attachment.title",
     prompt:
@@ -865,6 +887,10 @@ export const featureGuides = {
         textKey: "feature_guide.mcp_server.scan",
       },
       {
+        target: '[data-guide="mcp-presets"]',
+        textKey: "mcp_presets.guide_step",
+      },
+      {
         target: '[data-guide="mcp-input"]',
         textKey: "feature_guide.mcp_server.step2",
         check: mcpConfigured,
@@ -882,10 +908,6 @@ export const featureGuides = {
         target: '[data-guide="mcp-server-picker"]',
         prepare: () => ensureTool("mcp"),
         textKey: "feature_guide.mcp_server.step3",
-      },
-      {
-        target: '[data-guide="mcp-presets"]',
-        textKey: "mcp_presets.guide_step",
       },
       {
         target: '[data-guide="mcp-tool-policy"]',
@@ -2371,6 +2393,7 @@ export const FEATURE_CATEGORIES = {
     "attach_media",
     "upload_file",
     "process_attachment",
+    "audio_transcription",
     "select_model",
     "conversation_settings",
     "voice_input",
@@ -2467,6 +2490,7 @@ export function stripFeatureGuideMarkers(text) {
 const germanGuideKeywords = {
   attach_media: ["medien anhäng", "medien hochlad", "bild anhäng", "bild hochlad", "foto", "video anhäng"],
   upload_file: ["datei anhäng", "datei hochlad", "hochladen", "hochlad", "hochgelad", "datei", "anhang", "anhäng", "anhang hinzufüg"],
+  audio_transcription: ["transkribier", "transkript", "sprecher", "untertitel", "audio übersetz", "video übersetz"],
   process_attachment: ["anhang verarbeit", "datei verarbeit", "pdf konvertier", "docx konvertier", "dokument konvertier"],
   select_model: ["modell wechsel", "modell auswähl", "modell änder", "welches modell", "modell"],
   conversation_settings: ["unterhaltungseinstellung", "konversationseinstellung", "temperatur", "top p", "systemprompt", "system prompt", "reasoning effort", "denkaufwand"],

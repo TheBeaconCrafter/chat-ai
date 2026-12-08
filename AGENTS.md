@@ -38,7 +38,8 @@ front/src/
   utils/          sendMessage, conversationUtils, attachments, appContext, tabChangeSync
   test/           setup.js — jsdom + fake-indexeddb setup for Vitest
 back/service.mjs  POST /documents/convert/file, GET /models, GET /user, POST /audio/speech,
-                  POST /audio/transcriptions, POST /images/generations, POST /images/edits,
+                  POST /audio/transcriptions, POST /audio/translations, POST /images/generations,
+                  POST /images/edits,
                   GET/POST/PUT/DELETE /remote-files, /arcana-tools/*, POST /chat/completions
 secrets/          front.json + back.json (gitignored; *.sample committed)
 encryption/       generate-model-keys.mjs + Makefile + keys/ — one X25519 node key pair per model
@@ -1187,6 +1188,22 @@ the bare `{"detail":"Unknown model/service"}` instead of the `{"error":{...}}` e
 `/chat/completions` uses, and nothing in the body names the service. `apis/agentEndpoints.ts#post`
 appends that name from the route (or from a `No instance available for service '<name>'` body), so
 the model and the user see why the tool cannot work on that deployment.
+`post` throws an `EndpointError` carrying the HTTP `status`; `isAudioServiceMissing` (404, 405,
+501, 503) is how the UI tells "this deployment has no such service" apart from a failed call.
+
+Audio and video attachments carry an action menu (`Prompt/AudioTextActions.jsx`,
+`data-guide="audio-actions"`, guide `audio_transcription`): Transcribe, Transcribe with speakers,
+Translate to English, and SRT/VTT subtitles. It calls `transcribeAudioFile` /
+`translateAudioFile` (`apis/agentEndpoints.ts`), which send `model`, `file`, `response_format`
+(json | verbose_json | text | srt | vtt) and optionally `diarize`, `language` and `prompt` to
+`/audio/transcriptions` or `/audio/translations` (to English, also `whisperx`). Diarization
+forces `verbose_json`, because only its segments carry `speaker`; `audioResultText` joins
+consecutive segments of one speaker into `SPEAKER: text` lines. Text results become a
+`<stem>.{transcript,speakers,en}.md` attached to the **draft** message through `addAttachments`
+(also when the source card is in the history); subtitles are downloaded, never attached. `back`
+proxies both routes through `multipart()`, which forwards every multipart field unchanged and keeps
+a repeated field repeated. The agent's `transcribe_audio` tool takes the same `diarize` /
+`translate` switches and writes `<path>.en.txt` for a translation.
 `agent/prepare.ts` writes attachments and their converted variants under `/artefacts` in the
 attached workspace root (or the conversation OPFS when no workspace is linked); the agent VFS keeps
 `/uploads` routed to the conversation OPFS for legacy paths. `agent/writtenFiles.ts` turns every

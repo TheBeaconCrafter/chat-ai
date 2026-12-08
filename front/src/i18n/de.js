@@ -3677,4 +3677,37 @@ export default {
       description: "Kontakte im CRM nachschlagen und pflegen (teilt Port 8766 mit dem Chromium-Server).",
     },
   },
+  audio_actions: {
+    menu: "Transkribieren oder übersetzen",
+    transcribe: "Transkribieren",
+    speakers: "Mit Sprechern transkribieren",
+    translate: "Ins Englische übersetzen",
+    srt: "Untertitel herunterladen (SRT)",
+    vtt: "Untertitel herunterladen (VTT)",
+    progress_transcribe: "Transkribiere…",
+    progress_speakers: "Transkribiere…",
+    progress_translate: "Übersetze…",
+    progress_srt: "Erstelle Untertitel…",
+    progress_vtt: "Erstelle Untertitel…",
+    cancel: "Abbrechen",
+    heading_transcribe: "Transkript von {{name}}",
+    heading_speakers: "Transkript von {{name}} (mit Sprechern)",
+    heading_translate: "Englische Übersetzung von {{name}}",
+    attached: "{{name}} wurde an Ihre Nachricht angehängt.",
+    downloaded: "{{name}} heruntergeladen.",
+    empty: "Der Dienst hat für diese Datei keinen Text geliefert.",
+    failed: "Der Audiodienst ist fehlgeschlagen: {{error}}",
+    file_missing: "Die Datei ist in diesem Browser nicht mehr gespeichert.",
+    transcribe_unavailable:
+      "Transkription ist in dieser Installation nicht verfügbar (der Audiodienst ist nicht eingerichtet).",
+    translate_unavailable:
+      "Die Übersetzung ins Englische ist in dieser Installation nicht verfügbar (der Audiodienst bietet /audio/translations nicht an).",
+    guide: {
+      title: "Audio transkribieren, übersetzen oder untertiteln",
+      step1: "Hängen Sie mit der Büroklammer eine Audio- oder Videodatei an. Ihre Karte erhält eine Untertitel-Schaltfläche.",
+      step2: "Öffnen Sie die Untertitel-Schaltfläche auf der Anhangskarte.",
+      step3:
+        "Wählen Sie Transkribieren, Mit Sprechern transkribieren oder Ins Englische übersetzen: Der Text wird Ihrer Nachricht als Markdown-Datei angehängt. Die beiden Untertitel-Einträge laden stattdessen eine SRT- oder VTT-Datei herunter.",
+    },
+  },
 };

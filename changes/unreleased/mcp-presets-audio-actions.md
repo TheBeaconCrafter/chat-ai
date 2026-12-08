@@ -7,3 +7,14 @@ were never found before because the scan started at 5001. The dialog also offers
 presets (Browser, Local folder, Thunderbird, Calendar (CalDAV), Outlook calendar, CRM) that fill the
 address, with a link to chat-ai-tools for installing them. Nothing is saved until the user clicks
 Save.
+
+Audio and video attachments: transcribe, speakers, translation and subtitles.
+
+An audio or video attachment card has a captions menu with Transcribe, Transcribe with speakers
+(`diarize`), Translate to English (`/audio/translations`) and Download subtitles (SRT / VTT).
+Transcripts and translations are attached to the draft message as Markdown files; subtitles are
+downloaded. A deployment without the audio service gets a readable "not available" message instead
+of a raw 404. `back` gains `POST /audio/translations`, and both audio routes forward every multipart
+field (`diarize`, `prompt`, `response_format`, `language`, ...) unchanged. The agent's
+`transcribe_audio` tool accepts `diarize` and `translate`. New feature guide:
+`audio_transcription`.

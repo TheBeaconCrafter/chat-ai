@@ -160,7 +160,13 @@ async function forward(req, res, path, body, contentType) {
 // Builds a multipart body from the parsed fields and uploaded files of a request
 function multipart(req) {
   const form = new globalThis.FormData();
-  for (const [name, value] of Object.entries(req.body ?? {})) form.append(name, String(value));
+  // Every field travels unchanged (model, language, prompt, response_format, diarize, ...); a
+  // repeated field such as `timestamp_granularities[]` stays repeated instead of being joined.
+  for (const [name, value] of Object.entries(req.body ?? {})) {
+    for (const one of [value].flat()) {
+      if (one !== undefined && one !== null) form.append(name, String(one));
+    }
+  }
   for (const [name, file] of Object.entries(req.files ?? {})) {
     for (const one of [file].flat()) form.append(name, new Blob([one.data], { type: one.mimetype }), one.name);
   }
@@ -465,6 +471,8 @@ app.post("/audio/speech", async (req, res) => {
 
 // Endpoints the browser agent's tools call. Bodies are forwarded as they are.
 app.post("/audio/transcriptions", (req, res) => forward(req, res, "/audio/transcriptions", multipart(req)));
+// Speech in any language to English text; same multipart fields as a transcription.
+app.post("/audio/translations", (req, res) => forward(req, res, "/audio/translations", multipart(req)));
 app.post("/images/edits", (req, res) => forward(req, res, "/images/edits", multipart(req)));
 app.post("/images/generations", (req, res) =>
   forward(req, res, "/images/generations", JSON.stringify(req.body ?? {}), "application/json"),

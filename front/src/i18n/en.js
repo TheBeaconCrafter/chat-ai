@@ -3643,4 +3643,37 @@ export default {
       description: "Look up and update contacts in your CRM (shares port 8766 with the Chromium server).",
     },
   },
+  audio_actions: {
+    menu: "Transcribe or translate",
+    transcribe: "Transcribe",
+    speakers: "Transcribe with speakers",
+    translate: "Translate to English",
+    srt: "Download subtitles (SRT)",
+    vtt: "Download subtitles (VTT)",
+    progress_transcribe: "Transcribing…",
+    progress_speakers: "Transcribing…",
+    progress_translate: "Translating…",
+    progress_srt: "Creating subtitles…",
+    progress_vtt: "Creating subtitles…",
+    cancel: "Cancel",
+    heading_transcribe: "Transcript of {{name}}",
+    heading_speakers: "Transcript of {{name}} (with speakers)",
+    heading_translate: "English translation of {{name}}",
+    attached: "{{name}} was attached to your message.",
+    downloaded: "Downloaded {{name}}.",
+    empty: "The service returned no text for this file.",
+    failed: "The audio service failed: {{error}}",
+    file_missing: "The file is no longer stored in this browser.",
+    transcribe_unavailable:
+      "Transcription is not available on this deployment (the audio service is not set up).",
+    translate_unavailable:
+      "Translation to English is not available on this deployment (the audio service does not offer /audio/translations).",
+    guide: {
+      title: "Transcribe, translate or subtitle audio",
+      step1: "Attach an audio or video file with the paperclip. Its card gets a captions button.",
+      step2: "Open the captions button on the attachment card.",
+      step3:
+        "Choose Transcribe, Transcribe with speakers or Translate to English: the text is attached to your message as a Markdown file. The two subtitle entries download an SRT or VTT file instead.",
+    },
+  },
 };

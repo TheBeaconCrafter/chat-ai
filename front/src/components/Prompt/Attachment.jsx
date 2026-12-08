@@ -1,6 +1,7 @@
 import { Trans, useTranslation } from "react-i18next";
 import { useAttachments } from "../../hooks/useAttachments";
 import MiniAudioButton from "./MiniAudioButton";
+import AudioTextActions from "./AudioTextActions";
 import { useState } from "react";
 import { useFilePreview } from "../../context/FilePreviewContext";
 import {
@@ -37,7 +38,7 @@ export default function Attachment({
   const { t } = useTranslation();
   const [isProcessing, setIsProcessing] = useState(false);
 
-  const { removeAttachment, clearAttachments, readFileAsBase64 } =
+  const { removeAttachment, clearAttachments, readFileAsBase64, addAttachments } =
     useAttachments();
   const { notifySuccess, notifyError } = useToast();
   const documentConversionMode = useSelector(selectDocumentConversionMode);
@@ -364,6 +365,21 @@ export default function Attachment({
                 >
                   {badge}
                 </span>
+                {/* Transcribe / speakers / translate / subtitles for audio and video */}
+                {(fileType === "audio" || fileType === "video") && (
+                  <AudioTextActions
+                    fileId={attachment.fileId}
+                    fileName={file.name}
+                    // The result joins the draft message, also when the source is in the history.
+                    onResultFile={(resultFile) =>
+                      addAttachments({
+                        localState,
+                        setLocalState,
+                        selectedFiles: [resultFile],
+                      })
+                    }
+                  />
+                )}
                 {/* Download button - positioned at card corner */}
                 {(inHistory || inAssistant) && (
                   <button
