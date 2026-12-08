@@ -18,3 +18,7 @@ Memory now defaults to **Learn**; migration 13 moves profiles still on Off (the 
 Fix: on a page that is not a secure context (the app opened over plain http on a LAN IP, e.g. from a phone) the browser has no `navigator.storage`, and every agent send failed with "navigator.storage.getDirectory is undefined". Chat storage now falls back to an in-memory tree (`workspace/memoryDirectory.ts`) whose files last until reload, and the other `navigator.storage` / `crypto.randomUUID` uses on that path are guarded.
 
 Apart from those changes, no data, storage or API behaviour changed; every `data-guide` hook used by the feature guides is kept.
+- Message actions (copy, speak, fork, edit, retry, feedback) share one quiet ghost button style
+  (`components/Conversation/messageActions.js`): neutral icons instead of accent blue, always
+  visible on touch screens, and the row wraps instead of clipping. The render-mode switch is a
+  daisyUI `join`, and the token/cost line is hidden on phones.

@@ -28,13 +28,10 @@ export default function MetaBox({ meta }) {
     const displayText = parts.join(" \u00A0•\u00A0 ");
 
     return (
-        <div className="
-            items-center justify-end min-w-0 flex-shrink w-auto
-            max-w-[200px] sm:max-w-[400px] md:max-w-[800px]
-            opacity-0 sm:opacity-25 group-hover:opacity-100 group-focus:opacity-100 transition-opacity duration-300">
+        <div className="hidden min-w-0 shrink px-1 sm:block max-w-[400px] md:max-w-[800px]">
             <p
                 className="
- text-xs text-base-content/70 text-right
+ text-xs text-base-content/60
                     truncate
                 "
             >

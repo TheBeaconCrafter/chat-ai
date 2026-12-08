@@ -1,4 +1,5 @@
 import { Edit } from "lucide-react";
+import { ACTION_BUTTON, ACTION_ICON } from "../messageActions";
 
 export default function EditButton({ setEditMode }) {
     // Function to handle editing message
@@ -7,10 +8,9 @@ export default function EditButton({ setEditMode }) {
     };
 
     return (
-        <button onClick={handleEdit}>
-            {" "}
+        <button onClick={handleEdit} title="Edit message" aria-label="Edit message" className={ACTION_BUTTON}>
             <Edit
-                className="h-[18px] w-[18px] cursor-pointer text-accent"
+                className={ACTION_ICON}
                 alt="edit_icon"
             />
         </button>

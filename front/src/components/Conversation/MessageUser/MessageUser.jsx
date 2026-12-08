@@ -77,7 +77,7 @@ export default React.memo(({
             )}
          {/* Buttons area */}
             {!editMode && (
-                <div className="flex flex-row pt-1 w-fit opacity-60 md:opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200 gap-1 items-center justify-end ml-auto text-base-content/60">
+                <div className="ml-auto flex w-fit flex-row items-center justify-end gap-0.5 pt-0.5 text-base-content/50 transition-opacity duration-200 md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100">
                     {/* Retry button */}
                     <RetryButton
                         localState={localState}

@@ -1,5 +1,6 @@
 import { ThumbsUp, ThumbsDown, MessageCircleReply } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { ACTION_BUTTON, ACTION_ICON } from "../messageActions";
 
 /**
  * Rating controls under an assistant message.
@@ -38,22 +39,22 @@ export default function FeedbackButtons({
   };
 
   return (
-    <div className="group flex justify-between mt-1 gap-2" data-guide="feedback">
-      <button type="button" onClick={sendFeedbackThumbsUp} title={t("feedback.thumbsup")}>
+    <div className="flex shrink-0 items-center gap-0.5" data-guide="feedback">
+      <button type="button" onClick={sendFeedbackThumbsUp} title={t("feedback.thumbsup")} aria-label={t("feedback.thumbsup")} className={ACTION_BUTTON}>
         <ThumbsUp
-          className={`h-[22px] w-[22px] cursor-pointer ${msg?.feedback?.rating == 1 ? "text-error" : "text-accent"}`}
+          className={`${ACTION_ICON} ${msg?.feedback?.rating == 1 ? "text-primary" : ""}`}
           alt={t("feedback.thumbsup")}
         />
       </button>
-      <button type="button" onClick={sendFeedbackThumbsDown} title={t("feedback.thumbsdown")}>
+      <button type="button" onClick={sendFeedbackThumbsDown} title={t("feedback.thumbsdown")} aria-label={t("feedback.thumbsdown")} className={ACTION_BUTTON}>
         <ThumbsDown
-          className={`h-[22px] w-[22px] cursor-pointer ${msg?.feedback?.rating == -1 ? "text-error" : "text-accent"}`}
+          className={`${ACTION_ICON} ${msg?.feedback?.rating == -1 ? "text-primary" : ""}`}
           alt={t("feedback.thumbsdown")}
         />
       </button>
-      <button type="button" onClick={editFeedback} title={t("feedback.send")}>
+      <button type="button" onClick={editFeedback} title={t("feedback.send")} aria-label={t("feedback.send")} className={ACTION_BUTTON}>
         <MessageCircleReply
-          className={`h-[22px] w-[22px] cursor-pointer ${msg?.feedback?.comment ? "text-error" : "text-accent"}`}
+          className={`${ACTION_ICON} ${msg?.feedback?.comment ? "text-primary" : ""}`}
           alt={t("feedback.send")}
         />
       </button>

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useForkConversation } from "../../../hooks/useForkConversation";
 import { useModal } from "../../../modals/ModalContext";
 import Tooltip from "../../Others/Tooltip";
+import { ACTION_BUTTON, ACTION_ICON } from "../messageActions";
 
 export default function ForkButton({ localState, message_index }) {
   const { t } = useTranslation();
@@ -23,9 +24,9 @@ export default function ForkButton({ localState, message_index }) {
 
   return (
     <Tooltip text={t("common.fork")}>
-      <button onClick={handleFork} disabled={forking} className="flex">
+      <button onClick={handleFork} disabled={forking} aria-label={t("common.fork")} className={ACTION_BUTTON}>
         <Workflow
-          className="h-[20px] w-[20px] cursor-pointer text-accent"
+          className={ACTION_ICON}
           alt="icon_fork"
         />
       </button>

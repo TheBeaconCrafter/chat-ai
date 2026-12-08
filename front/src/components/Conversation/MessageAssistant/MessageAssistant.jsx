@@ -552,9 +552,9 @@ export default React.memo(({ localState, setLocalState, message_index, modelsDat
                 )}
               <MessageTimestamp message={message} className="pt-1" />
               {/* Bottom panel for message */}
-              <div className="group flex justify-between w-full gap-2 text-base-content/60 opacity-70 md:opacity-40 group-hover/answer:opacity-100 focus-within:opacity-100 transition-opacity duration-200">
+              <div className="group flex w-full items-center justify-between gap-2 text-base-content/50 transition-opacity duration-200 md:opacity-40 md:group-hover/answer:opacity-100 md:focus-within:opacity-100">
                 {/* Buttons on the bottom left */}
-                <div className="flex items-center justify-end gap-3 overflow-hidden">
+                <div className="flex min-w-0 flex-wrap items-center gap-0.5">
                   {aiMarkerAsset && (
                     <span
                       className="inline-flex h-[18px] items-center"
@@ -564,7 +564,7 @@ export default React.memo(({ localState, setLocalState, message_index, modelsDat
                       <img
                         src={aiMarkerAsset}
                         alt={aiMarkerLabel || "AI"}
-                        className={`h-[18px] w-auto opacity-70 ${aiMarkerInvert}`}
+                        className={`h-4 w-auto opacity-70 ${aiMarkerInvert}`}
                       />
                     </span>
                   )}
@@ -573,21 +573,14 @@ export default React.memo(({ localState, setLocalState, message_index, modelsDat
                   <ForkButton handleForkConversation={handleForkConversation} />
                   <EditButton setEditMode={setEditMode} />
                   {/* Vertical seperator like | */}
-                  <div className="hidden md:flex w-px h-6 bg-base-300 opacity-25 group-hover:opacity-100 transition-opacity duration-300"></div>
+                  <div className="mx-1 hidden h-4 w-px bg-base-300 md:flex"></div>
                   {/* Render Mode Selector on the bottom left*/}
-                  <div className="hidden md:flex h-6 bg-base-300 rounded-xl overflow-hidden opacity-25 group-hover:opacity-100 transition-opacity duration-300 ">
+                  <div className="hidden md:flex join">
                     {renderModes.map((mode) => (
                       <button
                         key={mode}
                         onClick={() => !loading && setRenderMode(mode)}
-                        className={`px-2 text-xs font-medium rounded-xl transition-all duration-300 ease-in-out min-w-[60px] cursor-pointer select-none
-                    ${loading ? "cursor-not-allowed opacity-25" : ""}
-                    ${
-                      renderMode === mode
-                        ? "bg-accent text-accent-content rounded-xl"
-                        : "bg-base-300 text-base-content/70 hover:bg-base-300"
-                    }
-                    `}
+                        className={`btn btn-ghost btn-xs join-item font-normal ${renderMode === mode ? "btn-active" : ""}`}
                         disabled={loading}
                       >
                         {mode}
@@ -595,10 +588,10 @@ export default React.memo(({ localState, setLocalState, message_index, modelsDat
                     ))}
                   </div>
                   { /* Show message metadata, led by the answering model's mark */
-                  message?.meta && (<div className="w-px h-6 bg-base-300 opacity-25 group-hover:opacity-100 transition-opacity duration-300"></div>)}
+                  message?.meta && (<div className="mx-1 h-4 w-px bg-base-300"></div>)}
                   {message?.meta?.model && (
                     <span
-                      className="inline-flex shrink-0"
+                      className="inline-flex shrink-0 px-1"
                       title={t("shell.answered_by", { model: message.meta.model })}
                     >
                       <ProviderMark model={answerModel} size={14} />

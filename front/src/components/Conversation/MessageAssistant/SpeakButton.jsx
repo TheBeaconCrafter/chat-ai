@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Volume2, Square } from "lucide-react";
 import generateAudio from "../../../apis/generateAudio";
 import { getSpeechModule, toSpeechText } from "../../../utils/speechAudio";
+import { ACTION_BUTTON, ACTION_ICON } from "../messageActions";
 
 export default function SpeakButton({
    message
@@ -117,16 +118,16 @@ export default function SpeakButton({
 
   return speechModule && (
     !isSpeaking ? (
-        <button onClick={handleSpeak} data-guide="speak" title="Speak" className="inline-grid h-[22px] w-[22px] cursor-pointer" disabled={isSpeaking}>
+        <button onClick={handleSpeak} data-guide="speak" title="Speak" aria-label="Speak" className={ACTION_BUTTON} disabled={isSpeaking}>
         <Volume2
-            className="opacity-20 group-hover:opacity-100 transition-opacity duration-300 h-[22px] w-[22px] cursor-pointer text-accent"
+            className={ACTION_ICON}
             alt="speak_icon"
         />
         </button>
       ) : (
-        <button onClick={handleStop} data-guide="speak" title="Stop" className="inline-grid h-[22px] w-[22px] cursor-pointer" disabled={!isSpeaking}>
+        <button onClick={handleStop} data-guide="speak" title="Stop" aria-label="Stop" className={ACTION_BUTTON} disabled={!isSpeaking}>
         <Square
-            className="opacity-20 group-hover:opacity-100 transition-opacity duration-300 h-[22px] w-[22px] cursor-pointer text-accent"
+            className={ACTION_ICON}
             alt="stop_icon"
         />
         </button>
