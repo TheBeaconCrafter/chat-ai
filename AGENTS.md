@@ -404,7 +404,7 @@ Verified in `back/service.mjs`:
 
 **Entry point.** `rendererComponents.code` in `MarkdownRenderer.jsx` handles fenced blocks:
 ` ```mermaid ` goes to `MermaidDiagram.jsx`, ` ```latex ` / ` ```tex ` goes to `LatexBlock.jsx`
-(§4.10), ` ```typst ` / ` ```typ ` goes to `TypstBlock.jsx` (rendering defaults to off via the
+(§4.10), ` ```typst ` / ` ```typ ` goes to `TypstBlock.jsx` (the default view follows the
 preference), and every other language also goes to `TypstBlock.jsx` with `defaultRender={false}`.
 Inline code is returned directly and never rendered.
 
@@ -428,8 +428,11 @@ Compile errors fall back to the raw source.
 **Per-block UI.** ` ```typst ` / ` ```typ ` blocks start rendered or as code according to the
 `user_settings.render_typst` flag (Chat preferences → Rendering). All other code blocks start as
 code. Every block keeps a "Render as Typst" / "Show code" toggle regardless of the preference; the
-preference only selects the default view. The selector defaults the flag to `false`, so blocks are
-shown as code unless rendering is enabled.
+preference only selects the default view. The flag, like `render_latex`, `render_graphviz`,
+`render_vega` and `render_chartjs`, defaults to `true` (and `html_render_mode` to `"render"`), and the
+selectors fall back to the same value for a profile that never stored the key. Rendering on by
+default still downloads nothing unasked: Typst and LaTeX wait for their one-time WASM consent
+(`hooks/useWasmConsent`).
 
 **Resources and security.** The WASM modules are served from the app's own build output. The
 default text fonts are vendored in `front/public/typst-assets/` (from

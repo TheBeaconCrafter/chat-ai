@@ -11,4 +11,6 @@ Redesign the web interface as a "calmer workspace".
 
 New setting **Quiet notices** (`user_settings.quiet_disclaimers`, Chat tab, off by default): skips the web search notice, the hallucination banner and the copy-chat confirmation. Destructive confirmations (delete, clear, regenerate, close) and the shared-link import check still appear, and the web search row keeps its warning triangle. The Meta chat reads and proposes it, and a feature guide covers it.
 
-Apart from that setting, no data, storage or API behaviour changed; every `data-guide` hook used by the feature guides is kept.
+Rendering is now on by default for new profiles: Typst, LaTeX, Graphviz, Vega-Lite and Chart.js blocks start rendered and HTML blocks start in **Render** (sandboxed, strict by default). Existing profiles keep their saved choice; Typst and LaTeX still ask once before downloading their WASM.
+
+Apart from those two changes, no data, storage or API behaviour changed; every `data-guide` hook used by the feature guides is kept.

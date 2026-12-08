@@ -26,6 +26,7 @@ import userSettingsReducer, {
   selectRenderGraphviz,
   selectRenderVega,
   selectRenderChartjs,
+  selectHtmlRenderMode,
   selectConversationSummaries,
   selectCollapseReasoningWhileStreaming,
   selectShowTimestamps,
@@ -393,10 +394,15 @@ describe("user settings reducer", () => {
   });
 
   it("toggles diagram rendering preferences and imports them", () => {    let state = init(userSettingsReducer);
-    expect(selectRenderGraphviz({ user_settings: state })).toBe(false);
-    expect(selectRenderVega({ user_settings: state })).toBe(false);
-    expect(selectRenderChartjs({ user_settings: state })).toBe(false);
+    // Rendering is on by default; a missing key (older profile) follows it.
+    expect(selectRenderGraphviz({ user_settings: state })).toBe(true);
+    expect(selectRenderVega({ user_settings: state })).toBe(true);
+    expect(selectRenderChartjs({ user_settings: state })).toBe(true);
+    expect(selectRenderGraphviz({ user_settings: {} })).toBe(true);
+    expect(selectHtmlRenderMode({ user_settings: {} })).toBe("render");
 
+    state = userSettingsReducer(state, setRenderGraphviz(false));
+    expect(selectRenderGraphviz({ user_settings: state })).toBe(false);
     state = userSettingsReducer(state, setRenderGraphviz(true));
     state = userSettingsReducer(state, setRenderVega(true));
     state = userSettingsReducer(state, setRenderChartjs(true));

@@ -15,15 +15,15 @@ function baseInitialState() {
     timeout: 300000,
     memory_mode: 0,
     suggest_user_prompts: false,
-    html_render_mode: "off",
+    html_render_mode: "render",
     html_load_external: false,
     html_sanitization: "strict",
     set_title_once: true,
-    render_typst: false,
-    render_latex: false,
-    render_graphviz: false,
-    render_vega: false,
-    render_chartjs: false,
+    render_typst: true,
+    render_latex: true,
+    render_graphviz: true,
+    render_vega: true,
+    render_chartjs: true,
     collapse_reasoning_while_streaming: true,
     document_conversion_mode: "choice",
     conversation_summaries: true,
@@ -699,7 +699,7 @@ export const selectSuggestUserPrompts = (state) =>
   state.user_settings.suggest_user_prompts ?? false;
 export const selectHtmlRenderMode = (state) => {
   const mode = state.user_settings.html_render_mode;
-  return ["render", "code", "off"].includes(mode) ? mode : "off";
+  return ["render", "code", "off"].includes(mode) ? mode : "render";
 };
 export const selectHtmlLoadExternal = (state) =>
   // A brand may forbid external references (config/brandPolicy.js). The stored
@@ -715,15 +715,15 @@ export const selectHtmlSanitization = (state) => {
 export const selectSetTitleOnce = (state) =>
   state.user_settings.set_title_once ?? true;
 export const selectRenderTypst = (state) =>
-  state.user_settings.render_typst ?? false;
+  state.user_settings.render_typst ?? true;
 export const selectRenderLatex = (state) =>
-  state.user_settings.render_latex ?? false;
+  state.user_settings.render_latex ?? true;
 export const selectRenderGraphviz = (state) =>
-  state.user_settings.render_graphviz ?? false;
+  state.user_settings.render_graphviz ?? true;
 export const selectRenderVega = (state) =>
-  state.user_settings.render_vega ?? false;
+  state.user_settings.render_vega ?? true;
 export const selectRenderChartjs = (state) =>
-  state.user_settings.render_chartjs ?? false;
+  state.user_settings.render_chartjs ?? true;
 export const selectCollapseReasoningWhileStreaming = (state) =>
   state.user_settings.collapse_reasoning_while_streaming ?? true;
 export const selectDocumentConversionMode = (state) => {
