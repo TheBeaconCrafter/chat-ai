@@ -3617,6 +3617,7 @@ export default {
     description: "Verbleibende Anfragen, wie von der API mit der letzten Antwort gemeldet.",
     requests_left: "Verbleibende Anfragen",
     window_label: {
+      "10s": "Letzte 10 Sekunden",
       minute: "Diese Minute",
       hour: "Diese Stunde",
       day: "Heute",
@@ -3632,6 +3633,7 @@ export default {
       unknown: "",
     },
     window: {
+      "10s": "Das 10-Sekunden-Limit",
       minute: "Das Minutenlimit",
       hour: "Das Stundenlimit",
       day: "Das Tageslimit",

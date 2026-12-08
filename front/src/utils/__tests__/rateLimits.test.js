@@ -180,3 +180,19 @@ describe("429 messages", () => {
     );
   });
 });
+
+describe("SAIA gateway header names", () => {
+  it("reads the requests-<window> headers and their own resets", () => {
+    const info = parseRateLimitHeaders(
+      new Headers({
+        "x-ratelimit-limit-requests-10s": "10",
+        "x-ratelimit-remaining-requests-10s": "9",
+        "x-ratelimit-limit-requests-day": "800",
+        "x-ratelimit-remaining-requests-day": "767",
+        "x-ratelimit-reset-requests-day": "8217",
+      }),
+    );
+    expect(info.windows["10s"]).toEqual({ limit: 10, remaining: 9 });
+    expect(info.windows.day).toEqual({ limit: 800, remaining: 767, reset: 8217 });
+  });
+});

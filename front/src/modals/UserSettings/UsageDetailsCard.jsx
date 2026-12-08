@@ -123,9 +123,11 @@ export default function UsageDetailsCard({
   // The sidebar's card only points at the Usage tab: the full breakdown lives
   // there, so it never unfolds in place.
   expandable = true,
+  // The Usage tab opens with the breakdown shown.
+  defaultOpen = false,
 }) {
   const { t } = useTranslation();
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(defaultOpen);
 
   const metrics = sections.flatMap((section) => section.metrics);
   const groups = [];

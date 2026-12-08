@@ -8,6 +8,7 @@ import {
 import UserLimitsDisplay from "./UserLimitsDisplay";
 import OrgLimitsDisplay from "./OrgLimitsDisplay";
 import ProfilePreferenceSwitch from "./ProfilePreferenceSwitch";
+import SidebarUsageSummary, { buildUsageSummary } from "./SidebarUsageSummary";
 import { RateLimitRows } from "../../components/Others/RateLimitMeter";
 import useRateLimits from "../../hooks/useRateLimits";
 
@@ -36,6 +37,32 @@ export default function UsageSettings({ userData }) {
   const { t } = useTranslation();
   const showUsageInSidebar = useSelector(selectShowUsageInSidebar);
   const limits = userData?.limits;
+  // A gateway that reports per-scope budgets (`external` / `internal`) has no
+  // `limits` object; the sidebar already showed those, so the tab must too.
+  const scoped = !limits?.user && !limits?.org && buildUsageSummary(userData, t);
+
+  const sidebarSwitch = (
+    <div className="border-t border-base-300 pt-3">
+      <ProfilePreferenceSwitch
+        label={t("user_settings.sidebar_usage.label")}
+        description={t("user_settings.sidebar_usage.description")}
+        checked={showUsageInSidebar}
+        onChange={(checked) => dispatch(setShowUsageInSidebar(checked))}
+      />
+    </div>
+  );
+
+  if (scoped) {
+    return (
+      <div className="flex flex-col gap-5">
+        <div className="rounded-xl border border-base-300">
+          <SidebarUsageSummary data={userData} defaultOpen />
+        </div>
+        <RequestLimits />
+        {sidebarSwitch}
+      </div>
+    );
+  }
 
   if (!limits) {
     return (
@@ -55,14 +82,7 @@ export default function UsageSettings({ userData }) {
         <OrgLimitsDisplay limits={limits} />
       </div>
       <RequestLimits />
-      <div className="border-t border-base-300 pt-3">
-        <ProfilePreferenceSwitch
-          label={t("user_settings.sidebar_usage.label")}
-          description={t("user_settings.sidebar_usage.description")}
-          checked={showUsageInSidebar}
-          onChange={(checked) => dispatch(setShowUsageInSidebar(checked))}
-        />
-      </div>
+      {sidebarSwitch}
     </div>
   );
 }

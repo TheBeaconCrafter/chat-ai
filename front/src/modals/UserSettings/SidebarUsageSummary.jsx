@@ -270,8 +270,9 @@ function buildScope(scopeKey, scopeLabel, scopeData, t) {
   };
 }
 
-export default function SidebarUsageSummary({ data, onOpenUsage = null }) {
-  const { t } = useTranslation();
+// The per-scope breakdown (external / internal, or the older flat `limits`)
+// shared by the sidebar card and the Usage tab. `null` when nothing is known.
+export function buildUsageSummary(data, t) {
   const sections = [];
   const collapsedMetrics = [];
   let flat = false;
@@ -292,6 +293,14 @@ export default function SidebarUsageSummary({ data, onOpenUsage = null }) {
     collapsedMetrics.push(flatScope.compact);
     flat = true;
   }
+  return { sections, collapsedMetrics, flat };
+}
+
+export default function SidebarUsageSummary({ data, onOpenUsage = null, defaultOpen = false }) {
+  const { t } = useTranslation();
+  const summary = buildUsageSummary(data, t);
+  if (!summary) return null;
+  const { sections, collapsedMetrics, flat } = summary;
 
   return (
     <UsageDetailsCard
@@ -303,6 +312,7 @@ export default function SidebarUsageSummary({ data, onOpenUsage = null }) {
       expandedTable={!flat}
       onOpenLabel={onOpenUsage}
       expandable={!onOpenUsage}
+      defaultOpen={defaultOpen}
     />
   );
 }

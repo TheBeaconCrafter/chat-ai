@@ -3583,6 +3583,7 @@ export default {
     description: "Remaining requests, as reported by the API with your last answer.",
     requests_left: "Requests left",
     window_label: {
+      "10s": "Last 10 seconds",
       minute: "This minute",
       hour: "This hour",
       day: "Today",
@@ -3598,6 +3599,7 @@ export default {
       unknown: "Your",
     },
     window: {
+      "10s": "10-second",
       minute: "per-minute",
       hour: "hourly",
       day: "daily",

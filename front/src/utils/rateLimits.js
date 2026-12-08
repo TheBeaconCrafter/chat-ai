@@ -3,14 +3,33 @@
 // `ratelimit-reset`) and the extra ones of a 429 (`x-ratelimit-scope`,
 // `retry-after`, `x-should-retry`). `back` forwards and exposes them.
 //
-// The store is a tiny module-level snapshot for `useSyncExternalStore`: nothing is
-// persisted, so a reload starts empty and the meter only shows what this tab has
-// actually seen.
+// The SAIA gateway names its request windows `requests-10s`, `requests-hour`
+// and `requests-day` (`x-ratelimit-limit-requests-day`, with a per-window
+// `x-ratelimit-reset-requests-day` in seconds); the bare form
+// (`x-ratelimit-limit-day`) is accepted as well.
+//
+// The store is a tiny module-level snapshot for `useSyncExternalStore`. The last
+// snapshot is kept in localStorage (`chatai.rateLimits`) so the Usage tab has
+// something to show after a reload; it is a per-viewer cache, nothing reads it
+// but this module.
 
-export const RATE_LIMIT_WINDOWS = ["minute", "hour", "day", "month"];
+export const RATE_LIMIT_WINDOWS = ["10s", "minute", "hour", "day", "month"];
 
 // Seconds per window: used to pick the binding limit (the longest exhausted one).
-const WINDOW_SECONDS = { minute: 60, hour: 3600, day: 86400, month: 2592000 };
+const WINDOW_SECONDS = { "10s": 10, minute: 60, hour: 3600, day: 86400, month: 2592000 };
+
+const headerNames = (kind, window) => [
+  `x-ratelimit-${kind}-requests-${window}`,
+  `x-ratelimit-${kind}-${window}`,
+];
+
+const firstHeader = (headers, names) => {
+  for (const name of names) {
+    const value = readHeader(headers, name);
+    if (value !== null && value !== undefined && value !== "") return value;
+  }
+  return null;
+};
 
 const readHeader = (headers, name) => {
   if (!headers) return null;
@@ -52,10 +71,11 @@ export function parseRateLimitHeaders(headers, now = Date.now()) {
   if (!headers) return null;
   const windows = {};
   for (const window of RATE_LIMIT_WINDOWS) {
-    const limit = toInt(readHeader(headers, `x-ratelimit-limit-${window}`));
-    const remaining = toInt(readHeader(headers, `x-ratelimit-remaining-${window}`));
+    const limit = toInt(firstHeader(headers, headerNames("limit", window)));
+    const remaining = toInt(firstHeader(headers, headerNames("remaining", window)));
     if (limit === null && remaining === null) continue;
-    windows[window] = { limit, remaining };
+    const reset = parseSeconds(firstHeader(headers, headerNames("reset", window)), now);
+    windows[window] = reset === null ? { limit, remaining } : { limit, remaining, reset };
   }
   const scope = readHeader(headers, "x-ratelimit-scope");
   const reset = parseSeconds(readHeader(headers, "ratelimit-reset"), now);
@@ -79,7 +99,33 @@ export function parseRateLimitHeaders(headers, now = Date.now()) {
 
 // ---- store ---------------------------------------------------------------
 
-let snapshot = { windows: {}, updatedAt: null, limited: null };
+const STORAGE_KEY = "chatai.rateLimits";
+const emptySnapshot = () => ({ windows: {}, updatedAt: null, limited: null });
+
+const loadSnapshot = () => {
+  try {
+    const stored = JSON.parse(globalThis.localStorage?.getItem(STORAGE_KEY) ?? "null");
+    if (stored && typeof stored.windows === "object" && stored.windows) {
+      return { windows: stored.windows, updatedAt: stored.updatedAt ?? null, limited: null };
+    }
+  } catch {
+    // An unreadable cache is just an empty meter
+  }
+  return emptySnapshot();
+};
+
+const saveSnapshot = (value) => {
+  try {
+    globalThis.localStorage?.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ windows: value.windows, updatedAt: value.updatedAt }),
+    );
+  } catch {
+    // Storage can be unavailable (private mode); the meter still works in memory
+  }
+};
+
+let snapshot = loadSnapshot();
 const listeners = new Set();
 
 const emit = () => listeners.forEach((listener) => listener());
@@ -94,7 +140,12 @@ export function getRateLimitSnapshot() {
 }
 
 export function resetRateLimits() {
-  snapshot = { windows: {}, updatedAt: null, limited: null };
+  snapshot = emptySnapshot();
+  try {
+    globalThis.localStorage?.removeItem(STORAGE_KEY);
+  } catch {
+    // ignore
+  }
   emit();
 }
 
@@ -109,13 +160,15 @@ export function recordRateLimits(headers, status, now = Date.now()) {
   const resetAt = info.reset !== null ? now + info.reset * 1000 : null;
   const windows = { ...snapshot.windows };
   for (const [name, value] of Object.entries(info.windows)) {
-    windows[name] = { ...value, resetAt };
+    const ownReset = value.reset !== undefined ? now + value.reset * 1000 : resetAt;
+    windows[name] = { limit: value.limit, remaining: value.remaining, resetAt: ownReset };
   }
   snapshot = {
     windows,
     updatedAt: now,
     limited: status === 429 ? { ...info, at: now } : snapshot.limited,
   };
+  saveSnapshot(snapshot);
   emit();
   return info;
 }
