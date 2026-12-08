@@ -2,7 +2,6 @@ import { useEffect, useMemo, useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams, useSearchParams } from "react-router";
 
-import AnnouncementBar from "../components/Header/AnnouncementBar";
 import Header from "../components/Header/Header";
 import SidebarWrapper from "../components/Sidebar/SidebarWrapper";
 import CollapsibleFooter from "../components/Footer/CollapsibleFooter";
@@ -194,16 +193,14 @@ export default function AgentPage() {
   return (
     <div className="h-dvh grid grid-rows-[auto_1fr]">
       <div className="min-w-0 overflow-x-clip">
-        <AnnouncementBar />
         <Header
-          className="md:hidden"
           localState={sidebarState}
           setLocalState={() => {}}
           modelsData={modelsData}
           userData={userData}
         />
       </div>
-      <div className="grid grid-cols-1 grid-rows-[1fr_auto] md:grid-cols-[auto_1fr] md:grid-rows-[1fr_auto] md:gap-x-2 gap-y-1 md:pt-1 bg-base-200 overflow-hidden">
+      <div className="grid grid-cols-1 grid-rows-[1fr_auto] md:grid-cols-[auto_1fr] md:grid-rows-[1fr_auto] bg-base-200 overflow-hidden">
         <SidebarWrapper
           localState={sidebarState}
           setLocalState={() => {}}
@@ -246,7 +243,7 @@ export default function AgentPage() {
             />
           )}
         </div>
-        <CollapsibleFooter className="row-start-3 col-span-full md:row-start-2 md:col-start-1 md:col-end-3" />
+        <CollapsibleFooter className="md:row-start-2 md:col-start-2" />
       </div>
     </div>
   );

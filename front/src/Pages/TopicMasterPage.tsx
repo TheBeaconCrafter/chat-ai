@@ -21,7 +21,6 @@ import {
 } from "../Redux/reducers/userSettingsReducer";
 import { selectDarkMode } from "../Redux/reducers/interfaceSettingsSlice";
 
-import AnnouncementBar from "../components/Header/AnnouncementBar";
 import CollapsibleFooter from "../components/Footer/CollapsibleFooter";
 import Header from "../components/Header/Header";
 import SidebarWrapper from "../components/Sidebar/SidebarWrapper";
@@ -205,9 +204,7 @@ export default function TopicMasterPage() {
   return (
     <div className="grid h-dvh grid-rows-[auto_1fr]">
       <div className="min-w-0 overflow-x-clip">
-        <AnnouncementBar />
         <Header
-          className="md:hidden"
           localState={draftState}
           setLocalState={setDraftState}
           modelsData={modelsData}
@@ -215,7 +212,7 @@ export default function TopicMasterPage() {
         />
       </div>
 
-      <div className="grid grid-cols-1 grid-rows-[1fr_auto] gap-y-1 overflow-hidden bg-base-200 md:grid-cols-[auto_1fr] md:grid-rows-[1fr_auto] md:gap-x-2 md:pt-1">
+      <div className="grid grid-cols-1 grid-rows-[1fr_auto] overflow-hidden bg-base-200 md:grid-cols-[auto_1fr] md:grid-rows-[1fr_auto]">
         <SidebarWrapper
           localState={draftState}
           setLocalState={setDraftState}
@@ -395,7 +392,7 @@ export default function TopicMasterPage() {
           )}
         </main>
 
-        <CollapsibleFooter className="row-start-3 col-span-full md:row-start-2 md:col-start-1 md:col-end-3" />
+        <CollapsibleFooter className="md:row-start-2 md:col-start-2" />
       </div>
     </div>
   );

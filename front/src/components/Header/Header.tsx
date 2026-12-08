@@ -1,43 +1,98 @@
+import { useTranslation } from "react-i18next";
+import { useDispatch, useSelector } from "react-redux";
+import { SidePanelOpen, SidePanelClose } from "@carbon/icons-react";
+
 import HamburgerMenu from "./HamburgerMenu";
 import BrandHeader from "./BrandHeader";
 import LogoContainer from "./LogoContainer";
-import ModelSelectorWrapper from "./ModelSelectorWrapper";
-import WarningExternalModel from "./WarningExternalModel";
+import AnnouncementNotice from "./AnnouncementNotice";
+import AiServicesMenu from "../Sidebar/AiServicesMenu";
+import { useBrand } from "../../config/BrandProvider";
+import { localizeBrandValue, withBase } from "../../config/brands";
+import { useWindowSize } from "../../hooks/useWindowSize";
+import {
+  selectShowSidebar,
+  toggleSidebar,
+} from "../../Redux/reducers/interfaceSettingsSlice";
 
-function Header({ className, localState, setLocalState, modelsData, userData }) {
+/**
+ * The app header of every page: the brand mark (with the AI services menu),
+ * the service family it belongs to, the deployment's notice and a Help link.
+ * Below the desktop breakpoint the sidebar is a drawer, so the header leads
+ * with the hamburger instead of the panel toggle.
+ *
+ * The props are kept for the pages that still pass the conversation; the model
+ * choice itself now lives in the prompt box on every screen size.
+ */
+function Header({
+  className = "",
+}: {
+  className?: string;
+  localState?: any;
+  setLocalState?: any;
+  modelsData?: any;
+  userData?: any;
+}) {
+  const { t, i18n } = useTranslation();
+  const dispatch = useDispatch();
+  const { brand } = useBrand();
+  const { isDesktop } = useWindowSize();
+  const showSidebar = useSelector(selectShowSidebar);
+
+  // Help prefers the brand's own help file and falls back to its docs.
+  const helpUrl = brand?.footer?.help
+    ? withBase(localizeBrandValue(brand.footer.help, i18n.language))
+    : localizeBrandValue(brand?.links?.docs, i18n.language);
+  // The service family only names the GWDG services the brand is part of.
+  const showServiceFamily = brand?.services !== false;
+
   return (
     <>
       <BrandHeader />
-      {/* Mobile/Tablet Header - Show below desktop breakpoint (1281px) */}
-      <nav className={`${className} flex top-0 left-0 z-[995] w-full h-14 bg-base-100 border-b border-base-300`}>
-        <div className="w-full pr-4 pl-2 flex items-center gap-3">
-          {/* Left Section */}
-          <div className="flex items-center gap-2 flex-shrink-0">
-            {/* Hamburger Menu - Always show on mobile/tablet */}
+      <nav
+        className={`${className} relative z-[995] flex h-14 w-full shrink-0 items-center gap-3 border-b border-base-300 bg-base-200 px-2 md:px-4`}
+        data-guide="app-header"
+      >
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          {isDesktop ? (
+            <button
+              type="button"
+              onClick={() => dispatch(toggleSidebar())}
+              aria-label={t("shell.toggle_sidebar")}
+              title={t("shell.toggle_sidebar")}
+              className="btn btn-ghost btn-sm btn-square text-base-content/60 hover:text-base-content"
+            >
+              {showSidebar ? <SidePanelClose size={18} /> : <SidePanelOpen size={18} />}
+            </button>
+          ) : (
             <HamburgerMenu />
-            {/* Small Logo (Mobile) */}
+          )}
+          <div className="hidden md:flex">
+            <AiServicesMenu compact />
+          </div>
+          <div className="md:hidden">
             <LogoContainer isMobile={true} />
           </div>
+          {showServiceFamily && (
+            <span className="hidden items-center gap-3 text-sm text-base-content/60 md:flex">
+              <span aria-hidden="true" className="h-5 w-px bg-base-300" />
+              {t("shell.service_family")}
+            </span>
+          )}
+        </div>
 
-          {/* Center Section - Model Selector*/}
-          <div
-            className="model-selector-header flex-grow min-w-0 relative w-full"
-            style={{ maxWidth: "calc(100vw - 50px)" }}
-            tabIndex={0}
-          >
-            <ModelSelectorWrapper
-              localState={localState}
-              setLocalState={setLocalState}
-              modelsData={modelsData}
-              inHeader={true}
-            />
-          </div>
-
-          {/* Right Section */}
-          <div className="flex items-center gap-3">
-            {/* External Model Warning */}
-            <WarningExternalModel localState={localState} userData={userData} />
-          </div>
+        <div className="flex shrink-0 items-center gap-2 md:gap-4">
+          <AnnouncementNotice />
+          {helpUrl && (
+            <a
+              href={helpUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden text-sm text-base-content/80 transition-colors hover:text-base-content md:inline"
+            >
+              {t("shell.help")}
+            </a>
+          )}
         </div>
       </nav>
     </>

@@ -1456,6 +1456,7 @@ export default {
   },
   // Footer
   footer: {
+    links: "Footer links",
     sitemap: "Sitemap",
     help: "Help",
     imprint: "Imprint",
@@ -3468,5 +3469,35 @@ export default {
     error_rejected:
       "The report was rejected. Please shorten it or remove an attachment.",
     error_failed: "The report could not be sent. Please try again later.",
+  },
+  // The "calmer workspace" shell: app header, sidebar, composer and empty state.
+  shell: {
+    service_family: "Academic Cloud",
+    notice: "Notice",
+    help: "Help",
+    toggle_sidebar: "Toggle sidebar",
+    hero_title: "Start with a question.",
+    hero_subtitle: "Ask a question, attach a file, or choose a model for the job.",
+    local_history: "Chat history is stored in this browser.",
+    persona_cta: "Chat with a persona",
+    prompt_placeholder: "Message {{name}}…",
+    search_chats: "Search chats",
+    search_description: "Find a conversation in this browser.",
+    search_placeholder: "Search conversations…",
+    search_scope: "Only the current browser's history is searched.",
+    search_empty: "No chats yet.",
+    search_no_results: 'No chats match "{{query}}".',
+    recent_chats: "Recent chats",
+    workspace_tools: "Workspace tools",
+    import_chat: "Import chat",
+    profile_settings: "Profile settings",
+    models: "Models",
+    load: "Load",
+    search_models: "Search models…",
+    no_models: "No models match.",
+    model_external: "External model: requests leave GWDG",
+    message_actions: "Message actions",
+    close_actions: "Close actions",
+    answered_by: "Answered by {{model}}",
   },
 };

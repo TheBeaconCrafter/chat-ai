@@ -2,13 +2,11 @@ import type { ReactNode } from "react";
 
 export default function SidebarPanel({ children }: { children: ReactNode }) {
   /*
-  Small Container for the Desktop Extended Sidebar
+  The desktop sidebar: a flat column on the page plane, ruled off by one line.
   */
   return (
     <div
-      className={`brand-sidebar h-full bg-base-100
-              rounded-xl shadow-md
-              overflow-hidden`}
+      className="brand-sidebar h-full overflow-hidden border-r border-base-300 bg-base-200"
     >
       {children}
     </div>

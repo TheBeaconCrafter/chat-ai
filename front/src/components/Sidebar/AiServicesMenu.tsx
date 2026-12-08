@@ -34,17 +34,22 @@ const items = [
   },
 ]
 
-export default function AiServicesMenu() {
+// `compact` is the app header's size: a 28px-high mark in a tight hit area.
+export default function AiServicesMenu({ compact = false }: { compact?: boolean } = {}) {
   const { brand } = useBrand()
   const headerVariant = brand.logo?.headerVariant ?? "full"
+  const logoClass = compact
+    ? "h-6 w-auto max-w-[140px] object-contain"
+    : "h-10 w-auto max-w-[180px] object-contain"
+  const frameClass = compact ? "p-1" : "m-1 p-2"
 
   // A sub-brand may present its own identity without the GWDG service family.
   if (brand.services === false) {
     return (
-      <div className="m-1 p-2 inline-flex items-center" aria-label={brand.name}>
+      <div className={`${frameClass} inline-flex items-center`} aria-label={brand.name}>
         <BrandLogo
           variant={headerVariant}
-          className="h-10 w-auto max-w-[180px] object-contain"
+          className={logoClass}
           alt={brand.logo?.alt || brand.name}
         />
       </div>
@@ -55,11 +60,11 @@ export default function AiServicesMenu() {
     <Popover className="relative ">
       <PopoverButton
         aria-label="Open AI services menu"
-        className="focus:outline-none m-1 p-2 inline-flex items-center rounded-xl hover:bg-base-200 cursor-pointer transition-colors duration-150 "
+        className={`focus:outline-none ${frameClass} inline-flex items-center rounded-xl hover:bg-base-300/50 cursor-pointer transition-colors duration-150`}
       >
         <BrandLogo
           variant={headerVariant}
-          className="h-10 w-auto max-w-[180px] object-contain"
+          className={logoClass}
           alt={brand.logo?.alt || brand.name}
         />
       </PopoverButton>

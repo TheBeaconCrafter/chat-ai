@@ -1470,6 +1470,7 @@ export default {
   },
   // Footer
   footer: {
+    links: "Fußzeilen-Links",
     sitemap: "Sitemap",
     help: "Hilfe",
     imprint: "Impressum",
@@ -3502,5 +3503,35 @@ export default {
     error_rejected:
       "Die Meldung wurde abgelehnt. Bitte kürze sie oder entferne einen Anhang.",
     error_failed: "Die Meldung konnte nicht gesendet werden. Bitte später erneut versuchen.",
+  },
+  // Die ruhigere Oberfläche: Kopfzeile, Seitenleiste, Eingabe und leerer Chat.
+  shell: {
+    service_family: "Academic Cloud",
+    notice: "Hinweis",
+    help: "Hilfe",
+    toggle_sidebar: "Seitenleiste umschalten",
+    hero_title: "Beginne mit einer Frage.",
+    hero_subtitle: "Stelle eine Frage, hänge eine Datei an oder wähle ein Modell für die Aufgabe.",
+    local_history: "Der Chatverlauf wird in diesem Browser gespeichert.",
+    persona_cta: "Mit einer Persona chatten",
+    prompt_placeholder: "Nachricht an {{name}}…",
+    search_chats: "Chats durchsuchen",
+    search_description: "Finde eine Unterhaltung in diesem Browser.",
+    search_placeholder: "Unterhaltungen durchsuchen…",
+    search_scope: "Durchsucht wird nur der Verlauf dieses Browsers.",
+    search_empty: "Noch keine Chats.",
+    search_no_results: "Keine Chats passen zu „{{query}}“.",
+    recent_chats: "Letzte Chats",
+    workspace_tools: "Arbeitsbereich-Werkzeuge",
+    import_chat: "Chat importieren",
+    profile_settings: "Profileinstellungen",
+    models: "Modelle",
+    load: "Auslastung",
+    search_models: "Modelle durchsuchen…",
+    no_models: "Kein Modell passt.",
+    model_external: "Externes Modell: Anfragen verlassen die GWDG",
+    message_actions: "Aktionen zur Nachricht",
+    close_actions: "Aktionen schließen",
+    answered_by: "Beantwortet von {{model}}",
   },
 };

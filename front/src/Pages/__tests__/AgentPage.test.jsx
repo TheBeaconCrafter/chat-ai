@@ -30,7 +30,6 @@ vi.mock("react-i18next", () => ({
 
 // The page is a shell around the bridge wiring, so only the pieces that decide whether the
 // bridge runs are real here.
-vi.mock("../../components/Header/AnnouncementBar", () => ({ default: () => null }));
 vi.mock("../../components/Header/Header", () => ({ default: () => null }));
 vi.mock("../../components/Sidebar/SidebarWrapper", () => ({ default: () => null }));
 vi.mock("../../components/Footer/CollapsibleFooter", () => ({ default: () => null }));

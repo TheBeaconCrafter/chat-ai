@@ -33,7 +33,6 @@ vi.mock("../../hooks/useUpdateUserData", () => ({
 vi.mock("../../components/Sidebar/SidebarWrapper", () => ({
   default: () => <div data-testid="sidebar" />,
 }));
-vi.mock("../../components/Header/AnnouncementBar", () => ({ default: () => null }));
 vi.mock("../../components/Header/Header", () => ({ default: () => null }));
 vi.mock("../../components/Footer/CollapsibleFooter", () => ({ default: () => null }));
 vi.mock("../../components/TopicMaster/TopicComposer", () => ({ default: () => null }));

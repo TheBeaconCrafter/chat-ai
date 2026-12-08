@@ -51,8 +51,8 @@ export default function SidebarRail({
 
   const { isTouch } = useWindowSize();
   return (
-    <div className="brand-sidebar bg-base-100 rounded-xl shadow-md
-          overflow-hidden h-full flex flex-col items-center justify-between gap-2"
+    <div className="brand-sidebar flex h-full flex-col items-center justify-between gap-2
+          overflow-hidden border-r border-base-300 bg-base-200"
     >
         {/* Top - Logo and new chat */}
         <div className="mt-2 flex flex-col gap-4 items-center">

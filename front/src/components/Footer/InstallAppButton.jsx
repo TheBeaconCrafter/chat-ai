@@ -18,7 +18,7 @@ export default function InstallAppButton() {
   return (
     <button
       type="button"
-      className="btn btn-ghost btn-sm btn-square touch-manipulation"
+      className="btn btn-ghost btn-xs btn-square touch-manipulation"
       data-guide="pwa-install"
       title={t("pwa.install")}
       aria-label={t("pwa.install")}
@@ -27,7 +27,7 @@ export default function InstallAppButton() {
       }}
       style={{ WebkitTapHighlightColor: "transparent" }}
     >
-      <Download size={20} className="flex-shrink-0 text-accent" />
+      <Download size={16} className="flex-shrink-0" />
     </button>
   );
 }

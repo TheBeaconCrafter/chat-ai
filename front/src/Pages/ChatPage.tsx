@@ -35,7 +35,6 @@ import { setLastConversation } from "../Redux/reducers/lastConversationSlice";
 import { selectGlobalMcpServers, selectMcpToolPolicy } from "../Redux/reducers/userSettingsReducer";
 
 import { useNavigate } from "react-router";
-import AnnouncementBar from "../components/Header/AnnouncementBar";
 import { isFeatureEnabled } from "../config/deployment";
 
 export default function ChatPage() {
@@ -147,9 +146,7 @@ export default function ChatPage() {
       {/* Header + optional Announcement */}
       <div className="min-w-0 overflow-x-clip">
         {isFeatureEnabled("tutorials") && <TourManager />}
-        <AnnouncementBar />
         <Header
-          className="md:hidden"
           localState={localState}
           setLocalState={setLocalState}
           modelsData={modelsData}
@@ -164,7 +161,6 @@ export default function ChatPage() {
           grid
           grid-cols-1 grid-rows-[1fr_auto]
           md:grid-cols-[auto_1fr] md:grid-rows-[1fr_auto]
-          md:gap-x-2 gap-y-1 md:pt-1
           bg-base-200
           overflow-hidden
         "
@@ -202,9 +198,7 @@ export default function ChatPage() {
           )}
         </div>
 
-        <CollapsibleFooter
-          className="row-start-3 col-span-full md:row-start-2 md:col-start-1 md:col-end-3"
-        />
+        <CollapsibleFooter className="md:row-start-2 md:col-start-2" />
       </div>
       </div>
       {filePreview && (

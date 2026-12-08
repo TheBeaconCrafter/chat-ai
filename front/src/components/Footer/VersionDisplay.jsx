@@ -21,7 +21,7 @@ export default function VersionDisplay() {
         href={brand?.homeUrl || DEFAULT_HOME}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-info hover:underline inline-flex items-center"
+        className="inline-flex items-center hover:text-base-content hover:underline"
       >
         {name}
         {" v"}

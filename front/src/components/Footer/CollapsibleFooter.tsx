@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { Debug } from "@carbon/icons-react";
@@ -67,20 +66,24 @@ function footerLabel(
 function FooterLinkItem({ url, label }: { url: string; label: string }) {
   if (isInternalUrl(url)) {
     return (
-      <Link to={url}>
-        <p className="text-center text-info hover:underline">{label}</p>
+      <Link to={url} className="whitespace-nowrap hover:text-base-content hover:underline">
+        {label}
       </Link>
     );
   }
   return (
-    <a href={url} target="_blank" rel="noopener noreferrer">
-      <p className="text-center text-info hover:underline">{label}</p>
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="whitespace-nowrap hover:text-base-content hover:underline"
+    >
+      {label}
     </a>
   );
 }
 
 export default function CollapsibleFooter({ className }: { className?: string }) {
-  const [open, setOpen] = useState(false);
   const { t, i18n } = useTranslation();
   const { brand } = useBrand();
   const { openModal } = useModal();
@@ -101,56 +104,49 @@ export default function CollapsibleFooter({ className }: { className?: string })
   const showIso = brand?.footer?.isoCertified !== false;
 
   return (
-    <footer className={`bg-base-100 rounded-xl text-xs md:text-sm ${className}`}>
-      {/* Header / handle: always visible */}
-      <div className="flex justify-between">
-        
-        <div className=" h-[3vh] top-0 flex items-center justify-center gap-3 truncate overflow-hidden">
-          <button
-          type="button"
-          aria-expanded={open}
-          aria-controls="footer-content"
-          onClick={() => {}}
-          className="w-full h-[3vh] flex items-center justify-center gap-2 rounded-t-xl"
-        >
-        </button>
-          {/* Version Display - Desktop and Tablet */}
-          <div className="hidden md:block flex flex-col md:flex-row justify-center items-center gap-4 text-base-content w-full md:p-0 py-2">
+    <footer
+      className={`border-t border-base-300 bg-base-100 text-xs text-base-content/50 ${className}`}
+    >
+      <div className="flex min-h-9 items-center justify-between gap-3 px-3 md:px-6">
+        <div className="flex min-w-0 items-center gap-2 truncate">
+          <span className="hidden md:inline">
             <VersionDisplay />
-          </div>
-          {helpUrl && (
-            <FooterLinkItem url={helpUrl} label={t("footer.help")} />
-          )}
-          {links.map((link) => (
-            <FooterLinkItem key={link.id} url={link.url} label={link.label} />
-          ))}
+          </span>
+          {showIso ? (
+            <>
+              <span aria-hidden="true" className="hidden lg:inline">·</span>
+              <span className="hidden truncate lg:inline">{t("footer.iso_certified")}</span>
+            </>
+          ) : null}
         </div>
 
-        {/* Right section */}
-        <div className="interface-toggles h-[3vh] top-0 flex items-center pr-3 gap-2"> 
-          {showIso ? (
-            <p className="hidden md:block text-center w-full flex flex-grow whitespace-nowrap overflow-visible text-base-content">
-              {t("footer.iso_certified")}
-            </p>
-          ) : null}
+        <div className="interface-toggles flex shrink-0 items-center gap-1">
+          <nav className="mr-1 flex items-center gap-2 overflow-hidden" aria-label={t("footer.links")}>
+            {helpUrl && <FooterLinkItem url={helpUrl} label={t("footer.help")} />}
+            {links.map((link, index) => (
+              <span key={link.id} className="flex items-center gap-2">
+                {(index > 0 || helpUrl) && <span aria-hidden="true">·</span>}
+                <FooterLinkItem url={link.url} label={link.label} />
+              </span>
+            ))}
+          </nav>
           <ThemeToggle />
           <InstallAppButton />
           {isFeedbackReportEnabled() && (
             <button
               type="button"
-              className="btn btn-ghost btn-sm btn-square touch-manipulation"
+              className="btn btn-ghost btn-xs btn-square touch-manipulation"
               data-guide="bug-report"
               title={t("bug_report.title")}
               aria-label={t("bug_report.title")}
               onClick={() => openModal("bugReport")}
               style={{ WebkitTapHighlightColor: "transparent" }}
             >
-              <Debug size={20} className="flex-shrink-0 text-accent" />
+              <Debug size={16} className="flex-shrink-0" />
             </button>
           )}
           <LanguageSelector />
         </div>
-
       </div>
     </footer>
   );

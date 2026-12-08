@@ -34,12 +34,12 @@ export default function LanguageSelector() {
       <div
         tabIndex={0}
         role="button"
-        className="btn btn-ghost btn-sm touch-manipulation gap-1 px-2"
+        className="btn btn-ghost btn-xs touch-manipulation gap-1 px-1.5"
         aria-label={t("language.label")}
         title={t("language.label")}
         style={{ WebkitTapHighlightColor: "transparent" }}
       >
-        <Globe size={20} className="flex-shrink-0 text-accent" />
+        <Globe size={16} className="flex-shrink-0" />
         <span className="hidden sm:inline text-xs uppercase">
           {choice === LANGUAGE_AUTO
             ? t("language.auto_short")

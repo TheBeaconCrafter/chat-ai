@@ -23,7 +23,6 @@ import Header from "../components/Header/Header";
 import Conversation from "../components/Conversation/Conversation";
 import CloseChatButton from "../components/Conversation/CloseChatButton";
 import TourManager from "../components/SettingsPanel/TourManager";
-import AnnouncementBar from "../components/Header/AnnouncementBar";
 import { isFeatureEnabled } from "../config/deployment";
 import FeatureGuideCard from "../components/Others/FeatureGuideCard";
 import TutorialCatalog from "../components/Others/TutorialCatalog";
@@ -212,9 +211,7 @@ export default function MetaChatPage() {
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <div className="min-w-0 overflow-x-clip">
           {isFeatureEnabled("tutorials") && <TourManager />}
-          <AnnouncementBar />
           <Header
-            className="md:hidden"
             localState={localState}
             setLocalState={setLocalState}
             modelsData={modelsData}
@@ -228,7 +225,6 @@ export default function MetaChatPage() {
             grid
             grid-cols-1 grid-rows-[1fr_auto]
             md:grid-cols-[auto_1fr] md:grid-rows-[1fr_auto]
-            md:gap-x-2 gap-y-1 md:pt-1
             bg-base-200
             overflow-hidden
           "
@@ -324,7 +320,7 @@ export default function MetaChatPage() {
             )}
           </div>
 
-          <CollapsibleFooter className="row-start-3 col-span-full md:row-start-2 md:col-start-1 md:col-end-3" />
+          <CollapsibleFooter className="md:row-start-2 md:col-start-2" />
         </div>
         </div>
         {filePreview && (
