@@ -18,6 +18,7 @@ import Motto from "./Motto";
 import UndoButton from "./UndoButton";
 import Tooltip from "../Others/Tooltip";
 import CloseChatButton from "./CloseChatButton";
+import { useWindowSize } from "../../hooks/useWindowSize";
 
 export default function Conversation({
   localState,
@@ -36,6 +37,12 @@ export default function Conversation({
   // UI
   const [copied, setCopied] = useState(false);
   const emptyConversation = Boolean(localState?.messages?.length <= 2);
+  const isMetaChat =
+    localState?.isMetaChat === true || localState?.id === "meta-chat";
+  // On a wide screen the empty chat's hero sits in the middle, so the model
+  // list opens below the composer; once docked at the bottom it opens above.
+  const { windowWidth } = useWindowSize();
+  const modelPlacement = emptyConversation && windowWidth >= 768 ? "bottom" : "top";
 
   // --- Core scroll state ---
   const [autoFollow, setAutoFollow] = useState(true); // << explicit follow switch
@@ -365,21 +372,22 @@ export default function Conversation({
 
   return (
     <div
-      className={`w-full flex flex-col gap-2 relative min-h-0 h-full overflow-hidden
-                  ${emptyConversation ? "justify-start" : "justify-between"}`}
+      className={`relative flex h-full min-h-0 w-full flex-col overflow-hidden ${
+        emptyConversation ? "justify-end md:justify-center" : "justify-between"
+      }`}
     >
-      {/* Empty conversation */}
+      {/* Empty conversation: the hero above the composer */}
       <div
-        className={`flex flex-col space-y-16 md:max-h-[45vh] xl:max_h-[45vh] justify-end
-          ${emptyConversation ? "flex-grow" : "absolute pointer-events-none"}`}
+        className={`flex flex-col justify-end ${
+          emptyConversation ? "pb-8" : "pointer-events-none absolute"
+        }`}
       >
         <div
-          className={`transition-all duration-500 ease-in-out p-10  
-            ${
-              emptyConversation
-                ? "scale-100 opacity-80"
-                : "scale-90 opacity-0 pointer-events-none"
-            }`}
+          className={`transition-all duration-500 ease-in-out ${
+            emptyConversation
+              ? "scale-100 opacity-100"
+              : "pointer-events-none scale-95 opacity-0"
+          }`}
         >
           {emptyConversation && (
             <EmptyConversation localState={localState} userData={userData} />
@@ -397,16 +405,6 @@ export default function Conversation({
               : "scale-100 opacity-100 flex-1 min-h-0"
           }`}
       >
-        {/* Close chat - floats over the top of the chat, so no band sits on top of it */}
-        {!hideCloseButton && localState?.id && (
-          <div className="absolute right-2 top-2 z-20">
-            <CloseChatButton
-              localState={localState}
-              setLocalState={setLocalState}
-            />
-          </div>
-        )}
-
         {/* Scrollable messages container */}
         <div className="relative flex-1 min-h-0">
           <div ref={containerRef}
@@ -418,14 +416,24 @@ export default function Conversation({
               }}
           >
           <div
-            className="p-1.5 flex flex-col gap-1.5 h-full md:max-w-[85vw] xl:max-w-[1300px] transition-[max-width] duration-300 ease-in-out motion-reduce:transition-none mx-auto"
+            className="mx-auto flex h-full w-full max-w-3xl flex-col gap-1.5 px-4 pt-6 pb-4"
           >
+            {/* The chat's title, with its close control in the same row. */}
+            <div className="mb-3 flex items-start gap-3 border-b border-base-300 pb-4">
+              <h1 className="min-w-0 flex-1 break-words text-xl font-semibold leading-snug text-base-content md:text-2xl">
+                {localState?.title ||
+                  t("conversation.untitled", { defaultValue: "Untitled Chat" })}
+              </h1>
+              {!hideCloseButton && localState?.id && (
+                <CloseChatButton
+                  localState={localState}
+                  setLocalState={setLocalState}
+                />
+              )}
+            </div>
             {/* The chat disclaimer scrolls with the messages instead of covering
                 the top of the conversation. */}
-            {!(
-              localState?.isMetaChat === true ||
-              localState?.id === "meta-chat"
-            ) && (hasBrandChatDisclaimer ? <BrandChatWarning /> : <HallucinationWarning />)}
+            {!isMetaChat && (hasBrandChatDisclaimer ? <BrandChatWarning /> : <HallucinationWarning />)}
             {localState.messages.slice(0, -1)?.map((message, message_index) => (
               <div
                 key={message_index}
@@ -506,7 +514,7 @@ export default function Conversation({
         </div>
 
         <div
-          className="relative px-1.5 flex flex-col w-full max-h-0 md:max-w-[85vw] xl:max-w-[1300px] mx-auto"
+          className="relative mx-auto flex max-h-0 w-full max-w-3xl flex-col px-4"
         >
         {/* Floating next-message / scroll-to-bottom buttons */}
           {showScrollButton && (
@@ -555,15 +563,22 @@ export default function Conversation({
         </div>
       </div>
 
-      {/* Prompt */}
-      <Prompt
-        localState={localState}
-        setLocalState={setLocalState}
-        userData={userData}
-        modelsData={modelsData}
-      />
+      {/* Prompt: one element in both states, so the draft survives the switch */}
+      <div className={`w-full px-3 md:px-6 ${emptyConversation ? "" : "pb-3"}`}>
+        <Prompt
+          localState={localState}
+          setLocalState={setLocalState}
+          userData={userData}
+          modelsData={modelsData}
+          modelPlacement={modelPlacement}
+        />
+      </div>
       {emptyConversation && <BrandDisclaimer />}
-      {emptyConversation && <Motto />}
+      {emptyConversation && (
+        <div className="px-4 pb-6 md:pb-0">
+          <Motto topicId={localState?.folderId} showPersona={!isMetaChat} />
+        </div>
+      )}
     </div>
   );
 }

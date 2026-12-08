@@ -1,12 +1,20 @@
-import BrandLogo from "../Others/BrandLogo";
+import { useTranslation } from "react-i18next";
 
+/**
+ * The empty chat's hero above the composer. The brand mark already sits in
+ * the app header, so the hero is only the invitation.
+ */
 export default function EmptyConversation() {
+  const { t } = useTranslation();
 
   return (
-    <div className="flex flex-col items-center justify-center w-full p-4 select-none">
-      <BrandLogo
-        className="max-w-[160px] sm:max-w-[200px] md:max-w-[240px] w-full object-contain filter opacity-80 grayscale drop-shadow-lg"
-      />
+    <div className="flex w-full select-none flex-col items-center px-4 text-center">
+      <h1 className="text-3xl font-semibold tracking-tight text-base-content md:text-4xl">
+        {t("shell.hero_title")}
+      </h1>
+      <p className="mt-3 max-w-xl text-base text-base-content/60">
+        {t("shell.hero_subtitle")}
+      </p>
     </div>
   );
 }

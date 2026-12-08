@@ -38,16 +38,16 @@ beforeEach(() => {
 });
 
 describe("CloseChatButton", () => {
-  it("renders one circular close control with no overlay class of its own", () => {
+  it("renders one quiet square close control with no overlay class of its own", () => {
     const { container } = renderButton({ id: "chat-1" });
     const button = screen.getByRole("button", { name: "Close chat" });
 
     expect(button).toHaveAttribute("data-guide", "close-chat");
-    expect(button).toHaveClass("btn", "btn-circle", "shadow-lg");
+    expect(button).toHaveClass("btn", "btn-ghost", "btn-square");
     expect(button.className).not.toMatch(/(^|\s)(absolute|fixed|z-\d+)(\s|$)/);
     const icon = button.querySelector("svg");
     expect(icon).toBeInTheDocument();
-    expect(icon).toHaveClass("h-5", "w-5");
+    expect(icon).toHaveClass("h-4", "w-4");
 
     expect(container.querySelectorAll("button")).toHaveLength(1);
     expect(container.firstElementChild.tagName).toBe("SPAN");

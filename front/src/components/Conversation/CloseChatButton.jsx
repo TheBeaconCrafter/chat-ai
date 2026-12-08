@@ -70,9 +70,9 @@ export default function CloseChatButton({ localState, setLocalState }) {
         onClick={handleClose}
         aria-label={label}
         data-guide="close-chat"
-        className="btn btn-circle shadow-lg"
+        className="btn btn-ghost btn-sm btn-square shrink-0 text-base-content/60 hover:text-error"
       >
-        <X className="cursor-pointer h-5 w-5 text-base-content/70 hover:text-error transition-colors" />
+        <X className="h-4 w-4" />
       </button>
     </Tooltip>
   );

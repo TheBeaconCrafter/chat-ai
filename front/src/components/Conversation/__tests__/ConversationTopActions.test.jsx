@@ -78,35 +78,41 @@ const getFloatingCluster = () => {
 };
 
 describe("Conversation top and floating actions", () => {
-  it("floats the close button over the top of the chat without a cover above it", () => {
-    const { container } = renderConversation();
+  it("puts the close control in the chat's title row, above the notice", () => {
+    const { container } = renderConversation({
+      localState: { ...longLocalState, title: "Grant proposal" },
+    });
 
     const closeButtons = screen.getAllByRole("button", { name: "Close chat" });
     expect(closeButtons).toHaveLength(1);
     const closeButton = closeButtons[0];
     expect(closeButton).toHaveAttribute("data-guide", "close-chat");
-    expect(closeButton).toHaveClass("btn", "btn-circle", "shadow-lg");
+    expect(closeButton).toHaveClass("btn", "btn-ghost", "btn-square");
     expect(closeButton.className).not.toMatch(/(^|\s)(absolute|fixed)(\s|$)/);
 
-    const closeRow = closeButton.parentElement.parentElement;
-    expect(closeRow).toHaveClass("absolute", "right-2", "top-2", "z-20");
+    const title = screen.getByRole("heading", { level: 1, name: "Grant proposal" });
+    const titleRow = title.parentElement;
+    expect(titleRow).toContainElement(closeButton);
 
+    // The title row scrolls with the messages and comes before the notice.
     const messageList = container.querySelector(".overflow-y-auto");
     expect(messageList).not.toBeNull();
-    expect(messageList).not.toContainElement(closeRow);
-
-    // The notice is the first item of the conversation, not a band over it.
-    const warning = screen.getByTestId("hallucination-warning");
     const column = messageList.firstElementChild;
-    expect(column.firstElementChild).toBe(warning);
-    expect(closeRow).not.toContainElement(warning);
+    expect(column.firstElementChild).toBe(titleRow);
+    expect(titleRow.nextElementSibling).toBe(
+      screen.getByTestId("hallucination-warning"),
+    );
 
     const cluster = getFloatingCluster();
-    expect(closeRow).not.toBe(cluster);
     expect(cluster).not.toContainElement(closeButton);
+  });
+
+  it("names an untitled chat in the title row", () => {
+    renderConversation();
+
     expect(
-      within(cluster).queryByRole("button", { name: "Close chat" }),
-    ).not.toBeInTheDocument();
+      screen.getByRole("heading", { level: 1, name: "Untitled Chat" }),
+    ).toBeInTheDocument();
   });
 
   it("keeps undo floating in the bottom-right cluster", () => {
