@@ -1335,6 +1335,7 @@ export default {
       "Schalte dieses Werkzeug ein, um es zu konfigurieren.",
     tool_details: "Einstellungen für {{name}}",
     chat_settings: "Chat-Einstellungen",
+    chat_settings_hint: "Gilt nur für diesen Chat.",
     label_web_search: "Websuche",
     label_image_generation: "Bildgenerierung",
     label_image_modification: "Bildbearbeitung",

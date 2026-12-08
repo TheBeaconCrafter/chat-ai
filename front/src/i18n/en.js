@@ -1322,6 +1322,7 @@ export default {
     tools_enable_to_configure: "Turn this tool on to configure it.",
     tool_details: "{{name}} settings",
     chat_settings: "Chat settings",
+    chat_settings_hint: "Applies to this chat only.",
     label_web_search: "Web Search",
     label_image_generation: "Image Generation",
     label_image_modification: "Image Modification",

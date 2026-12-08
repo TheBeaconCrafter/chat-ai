@@ -38,7 +38,7 @@ const ArcanaContainer = ({ localState, setLocalState }) => {
         <div className="flex-shrink-0 flex items-center gap-2 select-none">
           <p className="text-sm">{t("settings.label_arcana")}</p>
           <CircleHelp
-            className="h-[16px] w-[16px] cursor-pointer text-accent"
+            className="h-[14px] w-[14px] cursor-pointer text-base-content/40 hover:text-base-content/70"
             alt="help"
             onClick={() => openModal("helpArcana")}
           />

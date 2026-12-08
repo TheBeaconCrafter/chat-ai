@@ -54,7 +54,7 @@ function AttachMenu({ workspaceIds, localState, setLocalState, openFilePicker })
                 }}
                 className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm hover:bg-base-200"
             >
-                <Attachment size={18} className="shrink-0 text-accent" />
+                <Attachment size={18} className="shrink-0 text-base-content/60" />
                 {t("conversation.prompt.attach_device")}
             </button>
             <button
@@ -63,7 +63,7 @@ function AttachMenu({ workspaceIds, localState, setLocalState, openFilePicker })
                 onClick={() => setView("workspace")}
                 className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm hover:bg-base-200"
             >
-                <FolderOpen size={18} className="shrink-0 text-accent" />
+                <FolderOpen size={18} className="shrink-0 text-base-content/60" />
                 {t("conversation.prompt.attach_workspace")}
             </button>
         </div>
@@ -151,7 +151,7 @@ export default function AttachButton({
             >
                 <PopoverPanel
                     anchor="top"
-                    className="z-[60] mb-2 w-72 max-w-[calc(100vw-2rem)] max-h-[70vh] overflow-y-auto rounded-xl border border-base-300 bg-base-100 p-2 shadow-xl"
+                    className="z-[60] mb-2 w-72 max-w-[calc(100vw-2rem)] max-h-[70vh] overflow-y-auto rounded-2xl border border-base-300 bg-base-100 p-2 shadow-xl"
                 >
                     <AttachMenu
                         workspaceIds={workspaceIds}

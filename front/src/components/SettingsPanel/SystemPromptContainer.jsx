@@ -60,22 +60,22 @@ export default function SystemPromptContainer({ localState, setLocalState }) {
   };
 
   return (
-    <div className="w-full flex flex-col flex-grow gap-4">
+    <div className="w-full flex flex-col flex-grow gap-2">
       <div className="flex-shrink-0 flex items-center gap-2">
         <MessageSquareText
-          className="h-4 w-4 shrink-0 text-accent"
+          className="h-4 w-4 shrink-0 text-base-content/50"
           aria-hidden="true"
         />
         <p className="text-sm font-medium">System prompt</p>
         <CircleHelp
-          className="h-[16px] w-[16px] cursor-pointer text-accent"
+          className="h-[14px] w-[14px] cursor-pointer text-base-content/40 hover:text-base-content/70"
           alt="help"
           onClick={() => openModal("helpSystemPrompt")}
         />
       </div>
       <div className="w-full relative z-10 flex-grow">
           <textarea
-            className="textarea h-full resize-none w-full min-h-[24vh] text-sm overflow-y-auto"
+            className="textarea h-full w-full min-h-32 resize-y rounded-xl border-base-300 bg-base-200/60 text-sm overflow-y-auto"
             type="text"
             name="systemPrompt"
             placeholder={t("settings.system_prompt_placeholder")}

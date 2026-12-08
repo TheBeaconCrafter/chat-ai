@@ -90,7 +90,7 @@ export default function ShareSettingsButton({ localState }) {
 
   return (
     <button
-      className="btn btn-success md:w-fit select-none flex gap-2"
+      className="btn btn-ghost btn-sm select-none flex gap-2"
       type="reset"
       data-guide="share-settings"
       onClick={() =>
@@ -102,11 +102,11 @@ export default function ShareSettingsButton({ localState }) {
         })
       }
     >
-      <div className="hidden desktop:block text-sm">
+      <div className="text-sm">
         <Trans i18nKey="common.share" />
       </div>
       <Share
-        className="h-[20px] w-[20px] desktop:h-[16px] desktop:w-[16px] cursor-pointer text-white"
+        className="h-4 w-4 cursor-pointer"
         alt="share_icon"
       />
     </button>

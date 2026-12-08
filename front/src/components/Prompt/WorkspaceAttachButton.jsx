@@ -118,9 +118,9 @@ function WorkspaceMenu({
               className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content transition hover:bg-base-200"
             >
               {showFiles ? (
-                <Folder size={16} className="shrink-0 text-accent" />
+                <Folder size={16} className="shrink-0 text-base-content/60" />
               ) : (
-                <Workspace size={16} className="shrink-0 text-accent" />
+                <Workspace size={16} className="shrink-0 text-base-content/60" />
               )}
               <span className="min-w-0 flex-1 truncate">{workspace.name}</span>
               <ChevronRight size={12} className="shrink-0 text-base-content/40" />
@@ -197,7 +197,7 @@ function WorkspaceMenu({
           }}
           className="flex w-full items-center gap-2 rounded-lg py-1 pl-1 pr-1 text-left text-xs font-medium text-base-content transition hover:bg-base-200"
         >
-          <DataBase size={16} className="shrink-0 text-accent" />
+          <DataBase size={16} className="shrink-0 text-base-content/60" />
           <span className="min-w-0 flex-1 truncate">
             {t("workspace.manage_workspace")}
           </span>
@@ -215,7 +215,7 @@ function WorkspaceMenu({
           }}
           className="flex w-full items-center gap-2 rounded-lg py-1 pl-1 pr-1 text-left text-xs font-medium text-base-content transition hover:bg-base-200"
         >
-          <Folder size={16} className="shrink-0 text-accent" />
+          <Folder size={16} className="shrink-0 text-base-content/60" />
           <span className="min-w-0 flex-1 truncate">
             {t("workspace.file_manager")}
           </span>
@@ -331,7 +331,7 @@ export default function WorkspaceAttachButton({ localState, setLocalState }) {
       >
         <PopoverPanel
           anchor="bottom"
-          className="z-[60] w-72 max-w-[calc(100vw-2rem)] max-h-[70vh] overflow-y-auto rounded-xl border border-base-300 bg-base-100 p-3 shadow-xl"
+          className="z-[60] w-72 max-w-[calc(100vw-2rem)] max-h-[70vh] overflow-y-auto rounded-2xl border border-base-300 bg-base-100 p-3 shadow-xl"
         >
           <WorkspaceMenu
             localState={localState}

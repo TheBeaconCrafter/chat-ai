@@ -1,7 +1,7 @@
  
 //Libraries
 import { useEffect, useRef, useState } from "react";
-import { Trans } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 
 //Components
@@ -31,6 +31,7 @@ const SPEECH_MODULE_ENABLED = Boolean(getSpeechModule());
 
 const SettingsPanel = ({ localState, setLocalState, userData, modelsData }) => {
   const conversations = useConversationList();
+  const { t } = useTranslation();
 
   //Hooks
   const userSettings = useSelector(selectUserSettings);
@@ -91,12 +92,17 @@ const SettingsPanel = ({ localState, setLocalState, userData, modelsData }) => {
 
   return (
     <>
-      <div className="flex relative w-full h-full flex-col items-center text-accent min-w-0 min-h-0 max-h-full" data-guide="conversation-settings-panel">
-        {/* Settings Panel */}
-        <div className="flex flex-col gap-3 p-3 lg:p-4 h-full w-full min-h-0 overflow-y-auto">
-
+      <div className="flex relative w-full h-full flex-col text-base-content min-w-0 min-h-0 max-h-full" data-guide="conversation-settings-panel">
+        <div className="shrink-0 border-b border-base-300 px-4 pt-3.5 pb-3">
+          <p className="text-sm font-semibold">{t("settings.chat_settings")}</p>
+          <p className="text-xs text-base-content/50">{t("settings.chat_settings_hint")}</p>
+        </div>
+        {/* Settings Panel: one section per concern, separated by hairlines */}
+        <div className="flex h-full w-full min-h-0 flex-col divide-y divide-base-300 overflow-y-auto px-4 [&>*]:py-3.5">
           {/* Warning for external models */}
-          <DataSafetyText localState={localState} userData={userData} />
+          <div className="empty:hidden">
+            <DataSafetyText localState={localState} userData={userData} />
+          </div>
           {SPEECH_MODULE_ENABLED && (
             <AudioSettingsContainer
               localState={localState}
@@ -109,42 +115,31 @@ const SettingsPanel = ({ localState, setLocalState, userData, modelsData }) => {
               setLocalState={setLocalState}
             />
           )}
-          {/* temperature Slider */}
-          <TemperatureSlider
+          <div className="flex flex-col gap-3">
+            <TemperatureSlider
+              localState={localState}
+              setLocalState={setLocalState}
+            />
+            <TopPSlider localState={localState} setLocalState={setLocalState} />
+          </div>
+          <ReasoningEffortContainer
             localState={localState}
             setLocalState={setLocalState}
           />
-          {/* top_p Slider */}
-          <TopPSlider localState={localState} setLocalState={setLocalState} />
-          {/* Reasoning effort container */}
-          <ReasoningEffortContainer 
-            localState={localState}
-            setLocalState={setLocalState}
-          />
-          {/* System Prompt */}
           <SystemPromptContainer
             localState={localState}
             setLocalState={setLocalState}
           />
-          <div className="flex flex-wrap md:justify-end gap-2 md:gap-4 items-center w-full">
-            {/* Share Settings Button */}
-            <ShareSettingsButton
-              localState={localState}
-            />
-            {/* Reset Default Button */}
-            <button
-              className="btn md:w-fit select-none"
-              type="reset"
-              onClick={resetDefault}
-            >
-              <div className="hidden desktop:block text-sm">
-                <Trans i18nKey="settings.reset_default" />
-              </div>
-              <div className="block desktop:hidden text-sm">
-                <Trans i18nKey="settings.default" />
-              </div>
-            </button>
-          </div>
+        </div>
+        <div className="flex shrink-0 items-center justify-end gap-1 border-t border-base-300 px-3 py-2">
+          <ShareSettingsButton localState={localState} />
+          <button
+            className="btn btn-ghost btn-sm select-none"
+            type="reset"
+            onClick={resetDefault}
+          >
+            <Trans i18nKey="settings.reset_default" />
+          </button>
         </div>
       </div>
     </>

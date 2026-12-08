@@ -312,7 +312,7 @@ export default function ToolsContainer({ localState, setLocalState }) {
         readOnly
         checked={active}
         disabled={disabled}
-        className="toggle toggle-sm toggle-success pointer-events-none"
+        className="toggle toggle-sm toggle-accent pointer-events-none"
         tabIndex={-1}
         aria-hidden="true"
       />
@@ -329,7 +329,7 @@ export default function ToolsContainer({ localState, setLocalState }) {
         <div className="flex-shrink-0 flex items-center gap-2">
           <p className="text-sm font-medium">{t("settings.tools_title")}</p>
           <CircleHelp
-            className="h-[16px] w-[16px] cursor-pointer text-base-content/70"
+            className="h-[14px] w-[14px] cursor-pointer text-base-content/40 hover:text-base-content/70"
             alt="help"
             onClick={() => openModal("helpTools")}
           />
@@ -337,7 +337,7 @@ export default function ToolsContainer({ localState, setLocalState }) {
 
         {agentMode ? (
           agentWithoutTools && (
-            <span className="text-sm font-medium text-gray-600 dark:text-gray-300 select-none">
+            <span className="text-sm font-medium text-base-content/60 select-none">
               {t("settings.tools_agent_external")}
             </span>
           )
@@ -368,12 +368,12 @@ export default function ToolsContainer({ localState, setLocalState }) {
               readOnly
               checked={toolsEnabled}
               disabled={isExternalModel}
-              className="toggle toggle-success pointer-events-none"
+              className="toggle toggle-accent pointer-events-none"
             />
           </button>
 
           {toolsEnabled ? (
-            <span className="text-sm font-medium text-success">
+            <span className="text-sm font-medium text-base-content">
               <Trans i18nKey="settings.tools_enabled">Tools are enabled</Trans>
             </span>
           ) : (
@@ -562,7 +562,7 @@ export default function ToolsContainer({ localState, setLocalState }) {
                         readOnly
                         checked={active}
                         disabled={disabled}
-                        className="toggle toggle-sm toggle-success pointer-events-none shrink-0"
+                        className="toggle toggle-sm toggle-accent pointer-events-none shrink-0"
                       />
                       <span aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
                     </span>

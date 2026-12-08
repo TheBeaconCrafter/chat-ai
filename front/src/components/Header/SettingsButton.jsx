@@ -32,7 +32,7 @@ export default function SettingsButton({ localState, setLocalState, userData, mo
             >
                 <PopoverPanel
                     anchor="top"
-                    className="z-50 mb-2 w-[26rem] max-w-[90vw] max-h-[70vh] overflow-y-auto rounded-2xl border border-base-300 bg-base-100 shadow-xl dark:shadow-dark"
+                    className="z-50 mb-2 flex w-[25rem] max-w-[calc(100vw-1.5rem)] max-h-[70vh] flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-xl dark:shadow-dark"
                 >
                     <SettingsContent
                         localState={localState}

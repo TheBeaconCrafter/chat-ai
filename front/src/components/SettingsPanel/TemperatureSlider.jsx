@@ -55,19 +55,19 @@ export default function TemperatureSlider({ localState, setLocalState }) {
     <div className="flex flex-row w-full md:items-center">
       <div className="flex-shrink-0 flex items-center gap-2 min-w-[80px]">
         <Thermometer
-          className="h-4 w-4 shrink-0 text-accent"
+          className="h-4 w-4 shrink-0 text-base-content/50"
           aria-hidden="true"
         />
         <p className="text-sm font-medium">temp</p>
         <CircleHelp
-          className="h-[16px] w-[16px] cursor-pointer text-accent"
+          className="h-[14px] w-[14px] cursor-pointer text-base-content/40 hover:text-base-content/70"
           alt="help"
           onClick={() => openModal("helpTemperature")}
         />
       </div>
 
       <div className="w-full">
-        <div className="select-none flex justify-between text-[10px] text-accent">
+        <div className="select-none flex justify-between text-[10px] text-base-content/50">
           <span>Logical</span>
           <span>Creative</span>
         </div>
@@ -101,7 +101,7 @@ export default function TemperatureSlider({ localState, setLocalState }) {
             style={{ left: `${progressPercentage}%` }}
           >
             {showValue && (
-              <div className="absolute -top-9 left-1/2 transform -translate-x-1/2 bg-base-100 text-accent text-xs px-2 py-1 rounded shadow-lg whitespace-nowrap">
+              <div className="absolute -top-9 left-1/2 transform -translate-x-1/2 bg-base-100 text-base-content text-xs px-2 py-1 rounded shadow-lg whitespace-nowrap">
                 {Number(value).toFixed(1)}
                 <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-2 border-r-2 border-t-2 border-l-transparent border-r-transparent border-t-base-100"></div>
               </div>

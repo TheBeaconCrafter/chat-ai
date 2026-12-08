@@ -32,12 +32,12 @@ const ReasoningEffortContainer = ({ localState, setLocalState }) => {
       <div className="min-w-0">
         <div className="flex-shrink-0 flex items-center gap-2 min-w-[80px]">
           <Brain
-            className="h-4 w-4 shrink-0 text-accent"
+            className="h-4 w-4 shrink-0 text-base-content/50"
             aria-hidden="true"
           />
           <p className="text-sm font-medium">{t("settings.reasoning_effort.title")}</p>
           <CircleHelp
-            className="h-[16px] w-[16px] cursor-pointer text-accent"
+            className="h-[14px] w-[14px] cursor-pointer text-base-content/40 hover:text-base-content/70"
             alt="help"
             onClick={() => openModal("helpReasoning")}
           />
@@ -63,7 +63,7 @@ const ReasoningEffortContainer = ({ localState, setLocalState }) => {
               type="button"
               aria-pressed={selected}
               onClick={() => dispatch(setReasoningEffort(index))}
-              className={`tab min-w-0 text-xs font-medium ${selected ? "tab-active text-accent!" : ""}`}
+              className={`tab min-w-0 text-xs font-medium ${selected ? "tab-active" : ""}`}
             >
               <span className="block truncate">
                 {t(`settings.reasoning_effort.options.${option}.label`)}

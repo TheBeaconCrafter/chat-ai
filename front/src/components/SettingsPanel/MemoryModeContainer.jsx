@@ -80,12 +80,12 @@ export default function MemoryModeContainer({ localState, setLocalState }) {
           title={t("settings.memory_mode.description")}
         >
           <Brain
-            className="h-4 w-4 shrink-0 text-accent"
+            className="h-4 w-4 shrink-0 text-base-content/50"
             aria-hidden="true"
           />
           <h3
             id="conversation-memory-mode-label"
-            className="text-sm font-medium text-accent"
+            className="text-sm font-medium"
           >
             {t("settings.memory_mode.label")}
           </h3>
@@ -94,7 +94,7 @@ export default function MemoryModeContainer({ localState, setLocalState }) {
             onClick={() => openModal("helpMemory")}
             aria-label={t("settings.memory_mode.description")}
             title={t("settings.memory_mode.description")}
-            className="rounded-md p-1 text-accent transition-colors hover:bg-base-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 "
+            className="rounded-md p-1 text-base-content/40 transition-colors hover:text-base-content/70 hover:bg-base-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 "
           >
             <HelpCircle className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -122,7 +122,7 @@ export default function MemoryModeContainer({ localState, setLocalState }) {
                   },
                 }))
               }
-              className={`tab min-w-0 text-xs font-medium ${selected ? "tab-active text-accent!" : ""}`}
+              className={`tab min-w-0 text-xs font-medium ${selected ? "tab-active" : ""}`}
             >
               <span className="block truncate">
                 {t(`settings.memory_mode.options.${option.key}.label`)}
@@ -140,7 +140,7 @@ export default function MemoryModeContainer({ localState, setLocalState }) {
       </p>
 
       <label className="flex items-center gap-2">
-        <span className="shrink-0 text-xs font-medium text-accent">
+        <span className="shrink-0 text-xs font-medium text-base-content/60">
           {t("settings.memory_mode.group_label")}
         </span>
         <select
