@@ -1,4 +1,5 @@
 import { Fragment, useRef, useState } from "react";
+import { COMPOSER_ICON_SIZE, COMPOSER_TOOL_CLASS } from "./composerTool";
 import {
     Popover,
     PopoverButton,
@@ -114,12 +115,15 @@ export default function AttachButton({
             <>
                 {fileInput}
                 <Tooltip text={t("conversation.prompt.attach")}>
-                    <Attachment
-                        size={24}
-                        className="cursor-pointer flex text-accent"
+                    <button
+                        type="button"
+                        className={COMPOSER_TOOL_CLASS}
                         onClick={openFilePicker}
+                        aria-label={t("conversation.prompt.attach")}
                         data-guide="attach-file"
-                    />
+                    >
+                        <Attachment size={COMPOSER_ICON_SIZE} />
+                    </button>
                 </Tooltip>
             </>
         );
@@ -129,11 +133,11 @@ export default function AttachButton({
         <Popover className="relative flex">
             {fileInput}
             <PopoverButton
-                className="h-[30px] w-[30px] flex items-center justify-center cursor-pointer focus:outline-none"
+                className={COMPOSER_TOOL_CLASS}
                 aria-label={t("conversation.prompt.attach")}
                 data-guide="attach-file"
             >
-                <Attachment size={24} className="text-accent" />
+                <Attachment size={COMPOSER_ICON_SIZE} />
             </PopoverButton>
 
             <Transition

@@ -3514,6 +3514,8 @@ export default {
     hero_subtitle: "Stelle eine Frage, hänge eine Datei an oder wähle ein Modell für die Aufgabe.",
     local_history: "Der Chatverlauf wird in diesem Browser gespeichert.",
     persona_cta: "Mit einer Persona chatten",
+    more_tools: "Weitere Werkzeuge",
+    less_tools: "Werkzeuge ausblenden",
     prompt_placeholder: "Nachricht an {{name}}…",
     search_chats: "Chats durchsuchen",
     search_description: "Finde eine Unterhaltung in diesem Browser.",

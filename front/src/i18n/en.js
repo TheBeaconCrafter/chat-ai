@@ -3480,6 +3480,8 @@ export default {
     hero_subtitle: "Ask a question, attach a file, or choose a model for the job.",
     local_history: "Chat history is stored in this browser.",
     persona_cta: "Chat with a persona",
+    more_tools: "More tools",
+    less_tools: "Hide tools",
     prompt_placeholder: "Message {{name}}…",
     search_chats: "Search chats",
     search_description: "Find a conversation in this browser.",

@@ -1,3 +1,4 @@
+import { COMPOSER_ICON_SIZE, COMPOSER_TOOL_CLASS } from "./composerTool";
 import { useRef, useState } from "react";
 
 import Tooltip from "../Others/Tooltip";
@@ -212,11 +213,11 @@ export default function MicButton({
             }
             >
             <button
-                className={`btn btn-circle btn-sm h-[30px] w-[30px] min-h-0 ${
+                className={
                 isRecording
-                    ? "btn-error animate-pulse"
-                    : ""
-                }`}
+                    ? "btn btn-circle btn-sm btn-error animate-pulse"
+                    : COMPOSER_TOOL_CLASS
+                }
                 type="button"
                 data-guide="mic"
                 onClick={handleAudioClick}
@@ -232,7 +233,7 @@ export default function MicButton({
                 <div className="w-3 h-3 bg-base-100 rounded-sm"></div>
                 ) : (
                 // Microphone icon when not recording
-                <Microphone size={18} className="text-accent" />
+                <Microphone size={COMPOSER_ICON_SIZE} />
                 )}
             </button>
             </Tooltip>

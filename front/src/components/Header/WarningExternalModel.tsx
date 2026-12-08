@@ -208,18 +208,28 @@ export default function WarningExternalModel({
   if (!isBrandUiVisible("external_warning")) return null;
 
   return (
-    <div onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
+    // In the composer (compact) the indicator is a quiet icon, not a tinted
+    // box; on a phone the all-clear state is dropped to keep the row to one
+    // line, while a warning always stays visible.
+    <div
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      className={compact && isSafe ? "hidden md:block" : undefined}
+    >
       <button
         ref={buttonRef}
         onClick={handleToggleButton}
         onFocus={() => setSuppressHoverTooltip(false)}
-        className={`flex items-center justify-center gap-2 relative border
+        className={
+          compact
+            ? `btn btn-ghost btn-square btn-sm relative ${tone.text}`
+            : `flex items-center justify-center gap-2 relative border
                     rounded-xl text-sm font-medium transition-colors cursor-pointer
-                    ${compact ? "h-8 w-8 p-1.5" : "h-10 w-10 px-2 py-1"}
-                    ${tone.button}`}
+                    h-10 w-10 px-2 py-1 ${tone.button}`
+        }
       >
         <span className="relative inline-flex">
-          <ToneIcon size={compact ? 20 : 24} />
+          <ToneIcon size={compact ? 18 : 24} />
           {e2ee && (
             <span className="absolute -right-1 -bottom-1 rounded-full bg-base-100 p-[1px]">
               <Link size={compact ? 12 : 14} aria-hidden="true" />

@@ -1,3 +1,4 @@
+import { COMPOSER_ICON_SIZE, COMPOSER_TOOL_CLASS } from "../Prompt/composerTool";
 import { Fragment } from "react";
 import { Popover, PopoverButton, PopoverPanel, Transition } from "@headlessui/react";
 import { useTranslation } from "react-i18next";
@@ -15,8 +16,8 @@ export default function SettingsButton({ localState, setLocalState, userData, mo
     return (
         <Popover className="settings-toggle relative flex">
             <Tooltip text={t("settings.chat_settings")}>
-                <PopoverButton className="flex cursor-pointer focus:outline-none">
-                    <SettingsAdjust size={24} className="cursor-pointer text-accent" />
+                <PopoverButton className={COMPOSER_TOOL_CLASS} aria-label={t("settings.chat_settings")}>
+                    <SettingsAdjust size={COMPOSER_ICON_SIZE} />
                 </PopoverButton>
             </Tooltip>
 

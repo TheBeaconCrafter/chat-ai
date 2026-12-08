@@ -1,3 +1,4 @@
+import { COMPOSER_ICON_SIZE, COMPOSER_TOOL_CLASS } from "./composerTool";
 import { Fragment, useMemo, useState } from "react";
 import {
   Popover,
@@ -312,10 +313,10 @@ export default function WorkspaceAttachButton({ localState, setLocalState }) {
       <Tooltip text={t("workspace.chat_workspaces")}>
         <PopoverButton
           data-guide="chat-workspaces"
-          className="h-[30px] w-[30px] flex items-center justify-center cursor-pointer focus:outline-none"
+          className={COMPOSER_TOOL_CLASS}
           aria-label={t("workspace.chat_workspaces")}
         >
-          <Workspace size={24} className="text-accent" />
+          <Workspace size={COMPOSER_ICON_SIZE} />
         </PopoverButton>
       </Tooltip>
 

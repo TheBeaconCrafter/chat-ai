@@ -1,3 +1,4 @@
+import { COMPOSER_ICON_SIZE, COMPOSER_TOOL_CLASS } from "./composerTool";
 import { Fragment } from "react";
 import { Popover, PopoverButton, PopoverPanel, Transition } from "@headlessui/react";
 import { useTranslation } from "react-i18next";
@@ -20,8 +21,8 @@ export default function ToolsButton({ localState, setLocalState }) {
     return (
         <Popover className="relative flex">
             <Tooltip text={t("settings.tools_title")}>
-                <PopoverButton className="flex cursor-pointer focus:outline-none" data-guide="tools">
-                    <Tools size={24} className="cursor-pointer text-accent" />
+                <PopoverButton className={COMPOSER_TOOL_CLASS} data-guide="tools" aria-label={t("settings.tools_title")}>
+                    <Tools size={COMPOSER_ICON_SIZE} />
                 </PopoverButton>
             </Tooltip>
 

@@ -17,6 +17,11 @@ import PromptTextArea from "./PromptTextArea";
 import ModelNoToolsWarning from "./ModelNoToolsWarning";
 import SpeechModeButton from "./SpeechModeButton";
 import SpeechModePanel from "./SpeechModePanel";
+import { Close, OverflowMenuHorizontal } from "@carbon/icons-react";
+import { COMPOSER_ICON_SIZE, COMPOSER_TOOL_CLASS } from "./composerTool";
+import { isAgentEnabled } from "../../apis/agentEndpoints";
+import { isToolsEnabled } from "../../utils/modules";
+import { isBrandLocked } from "../../config/brandPolicy";
 
 import { useSendMessage } from "../../hooks/useSendMessage";
 import { useSpeechSession } from "../../hooks/useSpeechSession";
@@ -49,6 +54,15 @@ export default function Prompt({
   const sendMessage = sendMessageOverride ?? defaultSendMessage;
   const { openModal } = useModal();
   const speechModeAvailable = Boolean(getSpeechModule()) && !sendMessageOverride;
+  // Mirrors the null-render conditions of WorkspaceAttachButton/ToolsButton, so
+  // the phone's "more" toggle only appears when it actually hides something.
+  const workspacesAvailable = isFeatureEnabled("workspaces");
+  const toolsAvailable =
+    !isBrandLocked("tools") && (isToolsEnabled() || isAgentEnabled());
+  const [trayOpen, setTrayOpen] = useState(false);
+  const hasTrayItems =
+    speechModeAvailable ||
+    (!metaChatSend && (workspacesAvailable || toolsAvailable));
   const speechSession = useSpeechSession({
     localState,
     setLocalState,
@@ -189,11 +203,12 @@ export default function Prompt({
           }
         />
 
-        {/* Toolbar: inputs and chat settings on the left, the model and Send
-            on the right. When both do not fit (a phone), the right group wraps
-            onto its own line instead of hiding controls behind a scroll. */}
-        <div className="relative flex w-full flex-wrap items-center gap-x-2 gap-y-2 rounded-b-2xl bg-base-100 px-3 pt-1 pb-3">
-          <div className="flex shrink-0 items-center gap-2 md:gap-3">
+        {/* Toolbar: one row. Attach, voice and the chat settings are always
+            visible; on a phone the rarer controls (speech mode, workspace,
+            tools) sit behind a "more" toggle that swaps them in for the model
+            pill, so the row never wraps. From md up everything is inline. */}
+        <div className="relative flex w-full items-center gap-1 rounded-b-2xl bg-base-100 px-2 pt-1 pb-2 md:gap-1.5 md:px-3 md:pb-3">
+          <div className="flex shrink-0 items-center gap-1 md:gap-1.5">
             <AttachButton
               localState={localState}
               setLocalState={setLocalState}
@@ -202,20 +217,29 @@ export default function Prompt({
               localState={localState}
               setLocalState={setLocalState}
             />
-            {speechModeAvailable && <SpeechModeButton onClick={openSpeechMode} />}
-            {!metaChatSend && (
-              <>
-                {isFeatureEnabled("workspaces") && (
-                  <WorkspaceAttachButton
-                    localState={localState}
-                    setLocalState={setLocalState}
-                  />
+            {hasTrayItems && (
+              <div
+                data-testid="composer-tray"
+                className={`${trayOpen ? "flex" : "hidden"} items-center gap-1 md:flex md:gap-1.5`}
+              >
+                {speechModeAvailable && <SpeechModeButton onClick={openSpeechMode} />}
+                {!metaChatSend && (
+                  <>
+                    {workspacesAvailable && (
+                      <WorkspaceAttachButton
+                        localState={localState}
+                        setLocalState={setLocalState}
+                      />
+                    )}
+                    {toolsAvailable && (
+                      <ToolsButton
+                        localState={localState}
+                        setLocalState={setLocalState}
+                      />
+                    )}
+                  </>
                 )}
-                <ToolsButton
-                  localState={localState}
-                  setLocalState={setLocalState}
-                />
-              </>
+              </div>
             )}
             <SettingsButton
               localState={localState}
@@ -223,21 +247,39 @@ export default function Prompt({
               userData={userData}
               modelsData={modelsData}
             />
+            {hasTrayItems && (
+              <button
+                type="button"
+                className={`${COMPOSER_TOOL_CLASS} md:hidden`}
+                aria-expanded={trayOpen}
+                aria-label={trayOpen ? t("shell.less_tools") : t("shell.more_tools")}
+                title={trayOpen ? t("shell.less_tools") : t("shell.more_tools")}
+                onClick={() => setTrayOpen((open) => !open)}
+              >
+                {trayOpen ? (
+                  <Close size={COMPOSER_ICON_SIZE} />
+                ) : (
+                  <OverflowMenuHorizontal size={COMPOSER_ICON_SIZE} />
+                )}
+              </button>
+            )}
           </div>
-          <div className="ml-auto flex min-w-0 shrink items-center justify-end gap-2">
-            {/* Data safety indicator */}
-            <WarningExternalModel
-              localState={localState}
-              userData={userData}
-              portalPanel
-              compact
-            />
-            <ModelButton
-              localState={localState}
-              setLocalState={setLocalState}
-              modelsData={modelsData}
-              placement={modelPlacement}
-            />
+          <div className="ml-auto flex min-w-0 shrink items-center justify-end gap-1.5 md:gap-2">
+            <div className={`${trayOpen ? "hidden md:flex" : "flex"} min-w-0 items-center gap-1.5 md:gap-2`}>
+              {/* Data safety indicator */}
+              <WarningExternalModel
+                localState={localState}
+                userData={userData}
+                portalPanel
+                compact
+              />
+              <ModelButton
+                localState={localState}
+                setLocalState={setLocalState}
+                modelsData={modelsData}
+                placement={modelPlacement}
+              />
+            </div>
             <AbortButton
               localState={localState}
               setLocalState={setLocalState}
