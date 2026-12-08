@@ -190,9 +190,10 @@ export default function Prompt({
         />
 
         {/* Toolbar: inputs and chat settings on the left, the model and Send
-            on the right. The left group gives way first, so Send keeps its place. */}
-        <div className="relative flex w-full items-center gap-2 rounded-b-2xl bg-base-100 px-3 pt-1 pb-3">
-          <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto md:gap-3">
+            on the right. When both do not fit (a phone), the right group wraps
+            onto its own line instead of hiding controls behind a scroll. */}
+        <div className="relative flex w-full flex-wrap items-center gap-x-2 gap-y-2 rounded-b-2xl bg-base-100 px-3 pt-1 pb-3">
+          <div className="flex shrink-0 items-center gap-2 md:gap-3">
             <AttachButton
               localState={localState}
               setLocalState={setLocalState}
@@ -223,7 +224,7 @@ export default function Prompt({
               modelsData={modelsData}
             />
           </div>
-          <div className="flex min-w-0 shrink items-center justify-end gap-2">
+          <div className="ml-auto flex min-w-0 shrink items-center justify-end gap-2">
             {/* Data safety indicator */}
             <WarningExternalModel
               localState={localState}
