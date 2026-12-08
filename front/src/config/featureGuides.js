@@ -1608,7 +1608,7 @@ export const featureGuides = {
   quiet_disclaimers: {
     titleKey: "feature_guide.quiet_disclaimers.title",
     prompt:
-      "Skip notices that need no decision (web search notice, hallucination banner, copy-chat confirmation). Open user settings, choose the Chat tab, and enable Quiet notices in the Messages section. Warnings before deleting or replacing something still appear.",
+      "Skip notices that need no decision (web search notice, copy-chat confirmation). Open user settings, choose the Chat tab, and enable Quiet notices in the Messages section. Warnings before deleting or replacing something still appear.",
     keywords: ["disclaimer", "notice", "nag", "warning", "hinweis", "quiet"],
     steps: [
       {

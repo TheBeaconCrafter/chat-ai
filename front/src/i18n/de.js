@@ -1512,6 +1512,8 @@ export default {
   },
   // Footer
   footer: {
+    ai_note_link: "Chatbots können halluzinieren",
+    ai_note_rest: "– prüfen Sie wichtige Angaben.",
     links: "Fußzeilen-Links",
     sitemap: "Sitemap",
     help: "Hilfe",
@@ -1780,7 +1782,7 @@ export default {
         quiet_disclaimers: {
           label: "Ruhige Hinweise",
           description:
-            "Überspringt Hinweise, die keine Entscheidung brauchen: den Hinweis zur Websuche, das Halluzinationsbanner und die Bestätigung beim Kopieren eines Chats. Warnungen vor dem Löschen oder Ersetzen erscheinen weiterhin.",
+            "Überspringt Hinweise, die keine Entscheidung brauchen: den Hinweis zur Websuche und die Bestätigung beim Kopieren eines Chats. Warnungen vor dem Löschen oder Ersetzen erscheinen weiterhin.",
         },
       },
       feedback: {

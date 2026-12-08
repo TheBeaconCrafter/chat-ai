@@ -8,6 +8,7 @@ import LogoContainer from "./LogoContainer";
 import AnnouncementNotice from "./AnnouncementNotice";
 import ModelSelectorWrapper from "./ModelSelectorWrapper";
 import AiServicesMenu from "../Sidebar/AiServicesMenu";
+import HelpMenu from "./HelpMenu";
 import { useBrand } from "../../config/BrandProvider";
 import { localizeBrandValue, withBase } from "../../config/brands";
 import { useWindowSize } from "../../hooks/useWindowSize";
@@ -96,16 +97,7 @@ function Header({
 
         <div className="flex shrink-0 items-center gap-2 md:gap-4">
           <AnnouncementNotice />
-          {helpUrl && (
-            <a
-              href={helpUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden text-sm text-base-content/80 transition-colors hover:text-base-content md:inline"
-            >
-              {t("shell.help")}
-            </a>
-          )}
+          <HelpMenu docsUrl={helpUrl} />
         </div>
       </nav>
     </>

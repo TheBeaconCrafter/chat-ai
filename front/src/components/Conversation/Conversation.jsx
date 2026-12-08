@@ -11,7 +11,6 @@ import Prompt from "../Prompt/Prompt";
 import BrandChatWarning from "./BrandChatWarning";
 import BrandDisclaimer from "./BrandDisclaimer";
 import EmptyConversation from "./EmptyConversation";
-import HallucinationWarning from "./HallucinationWarning";
 import MessageAssistant from "./MessageAssistant/MessageAssistant";
 import MessageUser from "./MessageUser/MessageUser";
 import Motto from "./Motto";
@@ -440,7 +439,7 @@ export default function Conversation({
             </div>
             {/* The chat disclaimer scrolls with the messages instead of covering
                 the top of the conversation. */}
-            {!isMetaChat && (hasBrandChatDisclaimer ? <BrandChatWarning /> : <HallucinationWarning />)}
+            {!isMetaChat && hasBrandChatDisclaimer && <BrandChatWarning />}
             {localState.messages.slice(0, -1)?.map((message, message_index) => (
               <div
                 key={message_index}

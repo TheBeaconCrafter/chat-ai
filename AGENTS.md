@@ -553,7 +553,7 @@ optionally the key to `userSettings` in `secrets/front.json.sample` so a deploym
 
 `user_settings.quiet_disclaimers` ("Quiet notices", default off) only silences notices that need no
 decision: `ToolsContainer` treats it as an accepted web search notice (the row keeps its triangle),
-`HallucinationWarning` renders nothing, and `ModalContext#confirmAction` skips the keys in
+`ModalContext#confirmAction` skips the keys in
 `QUIET_SKIPPABLE_WARNINGS` (only `warn_fork`). Never add a destructive warning key to that set, and
 never let it bypass the shared-link `importSettingsDisclaimer` or the MCP per-call confirmation.
 
@@ -654,7 +654,7 @@ panel stays to model/temperature; with it off the sidebar is chats, topics and w
 
 The chat's close control is a ghost square X (`Conversation/CloseChatButton.jsx`, `data-guide="close-chat"`)
 rendered in normal flow in the chat's **title row** — the `<h1>` with the chat title at the top of the
-messages column, above `HallucinationWarning` and any persona banner — never floating over the
+messages column, above any persona banner — never floating over the
 conversation, and never stacked above the undo button, which alone stays in the bottom-right cluster.
 
 The composer (`Prompt/Prompt.jsx`) is one `rounded-2xl` card on `bg-base-100`, `max-w-3xl`: the
@@ -2391,7 +2391,12 @@ while editing:
   and `body.dark .brand-sidebar`. `SidebarRail`, `SidebarPanel` and `SidebarDrawer` carry the
   class; a new surface needs its class on the component root and an entry in `SURFACE_TOKENS`,
   because the rule works by overriding daisyUI variables for the utilities already there.
-- **The footer is brand data.** `CollapsibleFooter` iterates `brand.footer.links` (default:
+- **The footer is brand data, shown in two places.** The desktop bar carries only the version, the
+  ISO line, the AI notice (`Footer/AiNote.jsx`, which replaced the dismissible hallucination
+  banner) and the toggles; the brand's help file and its `footer.links` are listed by the header's
+  **Help** menu (`Header/HelpMenu.jsx`, docs first) and, on a phone, by the drawer footer. Both read
+  `Footer/footerLinks.tsx#useFooterLinks`, so a brand link appears in either view.
+- **The footer links are brand data.** `CollapsibleFooter` iterates `brand.footer.links` (default:
   imprint, privacy, terms, docs), taking `label` (string or `{en, de}`), `url` (falling back
   to `brand.links[id]`) and `visible`; a new id appends a link. `footer.isoCertified: false`
   removes the ISO 27001 line, which is GWDG's certificate and must not appear under another

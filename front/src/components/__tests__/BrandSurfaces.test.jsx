@@ -82,7 +82,7 @@ describe("brand surfaces", () => {
     render(
       <Provider store={store}>
         <MemoryRouter>
-          <CollapsibleFooter />
+          <CollapsibleFooter variant="drawer" />
         </MemoryRouter>
       </Provider>,
     );
@@ -99,7 +99,7 @@ describe("brand surfaces", () => {
     render(
       <Provider store={store}>
         <MemoryRouter>
-          <CollapsibleFooter />
+          <CollapsibleFooter variant="drawer" />
         </MemoryRouter>
       </Provider>,
     );

@@ -1498,6 +1498,8 @@ export default {
   },
   // Footer
   footer: {
+    ai_note_link: "Chatbots can hallucinate",
+    ai_note_rest: "— check important information.",
     links: "Footer links",
     sitemap: "Sitemap",
     help: "Help",
@@ -1761,7 +1763,7 @@ export default {
         quiet_disclaimers: {
           label: "Quiet notices",
           description:
-            "Skip notices that need no decision: the web search notice, the hallucination banner and the copy-chat confirmation. Warnings before deleting or replacing something still appear.",
+            "Skip notices that need no decision: the web search notice and the copy-chat confirmation. Warnings before deleting or replacing something still appear.",
         },
       },
       feedback: {

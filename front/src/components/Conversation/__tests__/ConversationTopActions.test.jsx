@@ -17,9 +17,6 @@ vi.mock("../../../db", () => ({
 vi.mock("../../Prompt/Prompt", () => ({
   default: () => <div data-testid="prompt" />,
 }));
-vi.mock("../HallucinationWarning", () => ({
-  default: () => <div data-testid="hallucination-warning" />,
-}));
 vi.mock("../MessageUser/MessageUser", () => ({
   default: () => <div data-testid="message-user" />,
 }));
@@ -78,7 +75,7 @@ const getFloatingCluster = () => {
 };
 
 describe("Conversation top and floating actions", () => {
-  it("puts the close control in the chat's title row, above the notice", () => {
+  it("puts the close control in the chat's title row, at the top of the messages", () => {
     const { container } = renderConversation({
       localState: { ...longLocalState, title: "Grant proposal" },
     });
@@ -95,14 +92,12 @@ describe("Conversation top and floating actions", () => {
     const titleRow = title.parentElement.parentElement;
     expect(titleRow).toContainElement(closeButton);
 
-    // The title row scrolls with the messages and comes before the notice.
+    // The title row scrolls with the messages and leads the column. The AI
+    // notice is a footer line now, so no banner follows it.
     const messageList = container.querySelector(".overflow-y-auto");
     expect(messageList).not.toBeNull();
     const column = messageList.firstElementChild;
     expect(column.firstElementChild).toBe(titleRow);
-    expect(titleRow.nextElementSibling).toBe(
-      screen.getByTestId("hallucination-warning"),
-    );
 
     const cluster = getFloatingCluster();
     expect(cluster).not.toContainElement(closeButton);

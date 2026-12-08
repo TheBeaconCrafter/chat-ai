@@ -28,7 +28,6 @@ import { isFeatureEnabled } from "../config/deployment";
 import FeatureGuideCard from "../components/Others/FeatureGuideCard";
 import TutorialCatalog from "../components/Others/TutorialCatalog";
 import UseCaseCatalog from "../components/Others/UseCaseCatalog";
-import HallucinationWarning from "../components/Conversation/HallucinationWarning";
 import { MetaChatSendContext } from "../context/MetaChatContext";
 import { useFilePreview } from "../context/FilePreviewContext";
 import { useFeatureGuide } from "../context/FeatureGuideContext";
@@ -240,9 +239,6 @@ export default function MetaChatPage() {
 
           <div className="flex min-h-0 min-w-0 flex-1 gap-2">
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <div className="mx-auto w-full md:max-w-[85vw] xl:max-w-[1300px]">
-              <HallucinationWarning />
-            </div>
             <div className="mx-auto w-full max-w-3xl px-4 pt-3">
             <div className="flex items-start gap-3 rounded-2xl border border-base-300 bg-base-100 px-4 py-3">
               <ChattyLogo className="mt-0.5 h-4 w-4 shrink-0 text-base-content/50" />

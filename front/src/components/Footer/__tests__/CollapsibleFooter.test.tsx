@@ -29,7 +29,10 @@ const renderFooter = () =>
   render(
     <Provider store={store}>
       <MemoryRouter>
+        {/* The bar carries version, ISO and the AI notice; its links moved to
+            the header's Help menu, so the drawer variant is where they render. */}
         <CollapsibleFooter />
+        <CollapsibleFooter variant="drawer" />
       </MemoryRouter>
     </Provider>,
   );
@@ -142,7 +145,7 @@ describe("CollapsibleFooter", () => {
     vi.stubEnv("VITE_FEEDBACK_ENDPOINT", "/feedback");
     openModal.mockClear();
     renderFooter();
-    fireEvent.click(screen.getByRole("button", { name: "Report a problem" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Report a problem" })[0]);
     expect(openModal).toHaveBeenCalledWith("bugReport");
     vi.unstubAllEnvs();
   });
@@ -184,5 +187,19 @@ describe("CollapsibleFooter", () => {
     expect(
       container.querySelector('[data-guide="language-picker"]'),
     ).toHaveClass("dropdown-top");
+  });
+
+  it("keeps the links out of the desktop bar and shows the AI notice there", async () => {
+    await i18n.changeLanguage("en");
+    currentBrand.current = getBrandProfile("chat-ai");
+    const { container } = render(
+      <Provider store={store}>
+        <MemoryRouter>
+          <CollapsibleFooter />
+        </MemoryRouter>
+      </Provider>,
+    );
+    expect(screen.queryByText("Imprint")).not.toBeInTheDocument();
+    expect(container.querySelector('[data-guide="ai-note"]')).toBeInTheDocument();
   });
 });

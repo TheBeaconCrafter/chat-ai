@@ -5,7 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import { configureStore } from "@reduxjs/toolkit";
 import interfaceSettingsReducer from "../../../Redux/reducers/interfaceSettingsSlice";
 import userSettingsReducer from "../../../Redux/reducers/userSettingsReducer";
-import HallucinationWarning from "../HallucinationWarning";
+import AiNote from "../../Footer/AiNote";
 import { ModalProvider, useModal } from "../../../modals/ModalContext";
 
 function makeStore(quiet) {
@@ -31,14 +31,10 @@ function renderWith(store, ui) {
 }
 
 describe("quiet notices", () => {
-  it("shows the hallucination banner by default", () => {
-    renderWith(makeStore(false), <HallucinationWarning />);
-    expect(screen.getByText(/Hallucination/i)).toBeInTheDocument();
-  });
-
-  it("hides the hallucination banner when quiet notices are on", () => {
-    const { container } = renderWith(makeStore(true), <HallucinationWarning />);
-    expect(container).toBeEmptyDOMElement();
+  it("shows the AI notice as a quiet footer line, never a dismissible banner", () => {
+    renderWith(makeStore(false), <AiNote />);
+    expect(screen.getByText(/hallucinate/i)).toBeInTheDocument();
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   function Probe({ warningKey, onConfirm }) {
