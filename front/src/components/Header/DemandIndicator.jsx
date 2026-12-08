@@ -1,10 +1,13 @@
 
 
+import { isOfflineStatus } from "../../utils/modelStatus";
+
 //Demand indicator for each model, used by the ModelSelector
 export default function DemandIndicator({ demand, status }) {
   const gray = "bg-base-300 opacity-40";
   const online = (status === "ready");
-  const offline = (status === "offline");
+  // `unavailable` (the documented /models value) means the same as `offline`
+  const offline = isOfflineStatus(status);
   const loading = (status === "loading");
   const unavailable = !(online || offline || loading);
 

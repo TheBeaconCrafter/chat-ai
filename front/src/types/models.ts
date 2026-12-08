@@ -6,7 +6,8 @@ export interface BaseModelInfo {
   owned_by: string;
   name: string;
   demand: number;
-  status: "ready" | "offline";
+  // `unavailable` is the documented value; `offline` is the older one (utils/modelStatus.js)
+  status: "ready" | "offline" | "unavailable" | "loading";
   created: number;
 };
 

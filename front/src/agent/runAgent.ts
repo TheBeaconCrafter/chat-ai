@@ -30,6 +30,8 @@ import { WorkspaceAgentVfs } from "../workspace/agentVfs";
 import { getChatWorkspaceBundle } from "../workspace/agentBridge";
 import { isFeatureEnabled } from "../config/deployment";
 import { brandChatTool } from "../config/brandFeatures";
+import { rateLimitRecordingFetch } from "../utils/rateLimits";
+import { coldStartFetch } from "../utils/coldStart";
 
 const PROVIDER = "chat-ai";
 
@@ -392,7 +394,9 @@ export async function runAgentTurn({
     const fetchFn = gatewayFetch(
       (exchange) =>
         gatewayMessages.push(toAgentMessage(exchange, { api: model.api, provider: PROVIDER, model: spec.id })),
-      e2eeFetch,
+      // Below the model client: a cold-starting model is waited for (utils/coldStart.js)
+      // and every answer's quota headers are recorded (utils/rateLimits.js).
+      coldStartFetch(rateLimitRecordingFetch(e2eeFetch), { model: spec.name || spec.id }),
     );
 
     // The workspace tools also carry file access for sources that are not mounted into the

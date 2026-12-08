@@ -24,6 +24,7 @@ import { localizeBrandValue } from "../../config/brands";
 import Tooltip from "../Others/Tooltip";
 import E2eeLock from "../Others/E2eeLock";
 import DemandIndicator from "./DemandIndicator";
+import { isModelOffline } from "../../utils/modelStatus";
 
 const isExternalModel = (model: { name?: string } | undefined) =>
   typeof model?.name === "string" && model.name.toLowerCase().includes("external");
@@ -128,7 +129,7 @@ export default function ModelSelectorSimple({ selectedModel, modelsData, onChang
       <div
         onClick={onClick}
         data-index={idx} data-id={model.id} tabIndex={idx}
-        className={`item cursor-pointer my-1 px-2 py-1 hover:bg-base-200 rounded-2xl border bg-base-100 ${selected ? "border-info" : "border-base-300"}`}
+        className={`item cursor-pointer my-1 px-2 py-1 hover:bg-base-200 rounded-2xl border bg-base-100 ${selected ? "border-info" : "border-base-300"}${isModelOffline(model) ? " opacity-50" : ""}`}
       >
         <div className="flex items-center justify-between gap-2 min-w-0">
           <div className="flex items-center gap-2 min-w-0">

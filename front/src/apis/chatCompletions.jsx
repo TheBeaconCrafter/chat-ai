@@ -86,8 +86,10 @@ async function* chatCompletions (
 
     // Get chat completion response
     const streamResponse = await openai.chat.completions.create(
-      params, { 
+      params, {
       signal: controller.signal,
+      // Shown while a cold-starting model is waited for (utils/coldStart.js)
+      modelLabel: conversation.settings.model?.name || model,
     });
 
     if (!stream) {

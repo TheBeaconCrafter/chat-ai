@@ -1,7 +1,9 @@
 /* eslint-disable no-unused-vars */
 import { useSelector } from "react-redux";
 import { editMemory, addMemory, selectAllMemories } from "../Redux/reducers/userSettingsReducer";
+import i18n from "i18next";
 import { chatCompletions } from "../apis/chatCompletions";
+import { friendlyModelError } from "./modelErrors";
 import generateMemory from "../apis/generateMemory";
 import generateChoiceProposal from "../apis/generateChoiceProposal";
 import generateTitle from "../apis/generateTitle";
@@ -845,7 +847,14 @@ const sendMessage = async ({
         onMcpNameMismatch: handleMcpNameMismatch,
       });
       if (result.error && !result.text) throw new Error(result.error);
-      if (result.error) notifyError(result.error);
+      if (result.error) {
+        notifyError(
+          friendlyModelError(new Error(result.error), {
+            t: i18n.t.bind(i18n),
+            model: localState.settings.model?.name || localState.settings.model?.id,
+          }) || result.error
+        );
+      }
       return {
         answer: [{ type: "text", text: result.text }, ...result.files],
         usage: result.usage,
@@ -881,11 +890,17 @@ const sendMessage = async ({
       const errorType = error?.type || "Error";
       const errorMsg = error?.error?.message || error?.error || error?.message || "An unknown error occurred";
       const errorStatus = error?.status ? `${error.status}` : "";
-      notifyError(`${errorType}: ${errorMsg.toString()} (${errorStatus})`);
+      // A reached quota or a model that did not start get a sentence the user can act on
+      const friendly = friendlyModelError(error, {
+        t: i18n.t.bind(i18n),
+        model: localState.settings.model?.name || localState.settings.model?.id,
+      });
+      if (friendly) notifyError(friendly, { autoClose: 8000 });
+      else notifyError(`${errorType}: ${errorMsg.toString()} (${errorStatus})`);
       console.error(error);
       meta = {
         model: localState.settings.model?.name || localState.settings.model?.id || "",
-        error: `${errorType} ${errorStatus}: ${errorMsg.toString()}`
+        error: friendly || `${errorType} ${errorStatus}: ${errorMsg.toString()}`
       };
     } finally {
       // A regenerated answer keeps the versions it replaced.

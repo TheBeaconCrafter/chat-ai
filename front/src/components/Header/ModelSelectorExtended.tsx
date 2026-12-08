@@ -22,6 +22,7 @@ import { modelSupportsReasoning } from "../../utils/modelCapabilities";
 
 import type { ExtendedModelInfo } from "../../types/models";
 
+import { isModelOffline } from "../../utils/modelStatus";
 import {
   faArrowUpAZ,
   faCircleInfo
@@ -192,7 +193,7 @@ export default function ModelSelectorSimple({ selectedModel, modelsData, onChang
       <div
         onClick={onClick}
         tabIndex={idx} data-index={idx} data-id={model.id}
-        className="item cursor-pointer px-2 py-1 hover:bg-base-200 rounded-2xl border border-base-300"
+        className={`item cursor-pointer px-2 py-1 hover:bg-base-200 rounded-2xl border border-base-300${isModelOffline(model) ? " opacity-50" : ""}`}
       >
         <div className="flex flex-wrap justify-between gap-1 min-w-0">
           <div className="flex items-center md:gap-2 gap-1 min-w-0">
@@ -237,7 +238,7 @@ export default function ModelSelectorSimple({ selectedModel, modelsData, onChang
       <div
         onClick={onClick}
         tabIndex={idx} data-index={idx} data-id={model.id}
-        className="item cursor-pointer px-4 py-3 hover:bg-base-200 rounded-2xl border border-base-300"
+        className={`item cursor-pointer px-4 py-3 hover:bg-base-200 rounded-2xl border border-base-300${isModelOffline(model) ? " opacity-50" : ""}`}
       >
         <div className="flex items-center md:gap-2 gap-1">
           <div className="pl-1">
@@ -283,7 +284,7 @@ export default function ModelSelectorSimple({ selectedModel, modelsData, onChang
       <div
         onClick={onClick}
         tabIndex={idx} data-index={idx} data-id={model.id}
-        className="group rounded-2xl border border-base-300 p-3 h-full hover:bg-base-200 hover:shadow-md transition focus-within:ring-2 focus-within:ring-primary flex flex-col justify-between"
+        className={`group rounded-2xl border border-base-300 p-3 h-full hover:bg-base-200 hover:shadow-md transition focus-within:ring-2 focus-within:ring-primary flex flex-col justify-between${isModelOffline(model) ? " opacity-50" : ""}`}
       >
         <div className="grid grid-cols-[1fr_auto] gap-2 items-start">
           <div className="">

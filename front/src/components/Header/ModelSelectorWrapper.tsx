@@ -12,6 +12,7 @@ import { getDefaultChatAIModel } from '../../utils/conversationUtils';
 import { isBrandLocked, isBrandUiVisible } from '../../config/brandPolicy';
 import E2eeLock from '../Others/E2eeLock';
 import type { ModelInfo } from '../../types/models';
+import { isModelOffline } from "../../utils/modelStatus";
 
 function ModelSelectorWrapper({modelsData, localState, setLocalState, inHeader = false, listOnly = false, compact = false, headless = false, onSelected, selectedModel: selectedModelOverride, onChange}: {modelsData: [ModelInfo], localState: any, setLocalState: any, inHeader?: boolean, listOnly?: boolean, compact?: boolean, headless?: boolean, onSelected?: () => void, selectedModel?: ModelInfo | null, onChange?: (model: ModelInfo) => void}) {
   /*
@@ -50,7 +51,7 @@ function ModelSelectorWrapper({modelsData, localState, setLocalState, inHeader =
         sameCapabilities
       ) return;
     }
-    if (newModel?.status === "offline") {
+    if (isModelOffline(newModel)) {
       openModal("serviceOffline");
     }
     if (controlled) {

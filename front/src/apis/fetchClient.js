@@ -10,8 +10,13 @@
 // - aborting before the response throws "Request was aborted.", aborting
 //   mid-stream simply ends the stream;
 // - an SSE `error` event, or a chunk carrying `error`, throws an `APIError`.
+//
+// Beyond the SDK: a 503 "Model Not Loaded" (a model the HPC scheduler is still
+// starting) is not retried twice quickly but waited for every 10–15 s for up to
+// two minutes, reported through utils/coldStart.js and abortable by the signal.
 
 import { authHeaders } from "./authHeaders";
+import { createColdStartWait, isColdStartText } from "../utils/coldStart";
 
 const MAX_RETRIES = 2;
 
@@ -99,8 +104,7 @@ const parseErrorBody = (text) => {
   }
 };
 
-const errorFromResponse = async (response) => {
-  const text = await response.text().catch(() => "");
+const errorFromText = (response, text) => {
   const json = parseErrorBody(text);
   return new APIError(
     response.status,
@@ -109,6 +113,9 @@ const errorFromResponse = async (response) => {
     response.headers
   );
 };
+
+const errorFromResponse = async (response) =>
+  errorFromText(response, await response.text().catch(() => ""));
 
 // Fetch with a timeout that only covers waiting for the response headers.
 const fetchOnce = async (fetchImpl, url, init, timeout, userSignal) => {
@@ -134,24 +141,52 @@ const fetchOnce = async (fetchImpl, url, init, timeout, userSignal) => {
   }
 };
 
-const request = async (fetchImpl, url, init, timeout, signal) => {
-  for (let retriesRemaining = MAX_RETRIES; ; retriesRemaining--) {
-    if (signal?.aborted) throw new APIUserAbortError();
-    let response;
-    try {
-      response = await fetchOnce(fetchImpl, url, init, timeout, signal);
-    } catch (err) {
-      if (err instanceof APIUserAbortError || !retriesRemaining) throw err;
-      await sleep(retryDelay(retriesRemaining));
-      continue;
+const request = async (fetchImpl, url, init, timeout, signal, model) => {
+  let coldStart = null;
+  try {
+    for (let retriesRemaining = MAX_RETRIES; ; ) {
+      if (signal?.aborted) throw new APIUserAbortError();
+      let response;
+      try {
+        response = await fetchOnce(fetchImpl, url, init, timeout, signal);
+      } catch (err) {
+        if (err instanceof APIUserAbortError || !retriesRemaining) throw err;
+        await sleep(retryDelay(retriesRemaining));
+        retriesRemaining--;
+        continue;
+      }
+      if (response.ok) return response;
+      // A cold-starting model: wait for it instead of two quick retries
+      if (response.status === 503) {
+        const text = await response.text().catch(() => "");
+        if (isColdStartText(text)) {
+          coldStart ??= createColdStartWait({
+            model,
+            signal,
+            abortError: () => new APIUserAbortError(),
+          });
+          if (await coldStart.next()) continue;
+          const error = errorFromText(response, text);
+          error.coldStart = true;
+          throw error;
+        }
+        if (retriesRemaining && shouldRetry(response)) {
+          await sleep(retryDelay(retriesRemaining, response.headers));
+          retriesRemaining--;
+          continue;
+        }
+        throw errorFromText(response, text);
+      }
+      if (retriesRemaining && shouldRetry(response)) {
+        response.body?.cancel().catch(() => {});
+        await sleep(retryDelay(retriesRemaining, response.headers));
+        retriesRemaining--;
+        continue;
+      }
+      throw await errorFromResponse(response);
     }
-    if (response.ok) return response;
-    if (retriesRemaining && shouldRetry(response)) {
-      response.body?.cancel().catch(() => {});
-      await sleep(retryDelay(retriesRemaining, response.headers));
-      continue;
-    }
-    throw await errorFromResponse(response);
+  } finally {
+    coldStart?.done();
   }
 };
 
@@ -234,7 +269,7 @@ export function createFetchClient({
   return {
     chat: {
       completions: {
-        async create(params, { signal } = {}) {
+        async create(params, { signal, modelLabel } = {}) {
           const response = await request(
             fetchImpl,
             url,
@@ -248,7 +283,8 @@ export function createFetchClient({
               body: JSON.stringify(params),
             },
             timeout,
-            signal
+            signal,
+            modelLabel || params?.model
           );
           if (params?.stream) return streamChunks(response);
           const text = await response.text();

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import PublicRoute from "./Route/PublicRoute";
 import { BrowserRouter } from "react-router";
 import AgentConflictWatcher from "./components/Others/AgentConflictWatcher";
+import ColdStartWatcher from "./components/Others/ColdStartWatcher";
 import SyncOnboardingWatcher from "./components/Others/SyncOnboardingWatcher";
 import BrandConsentGate from "./components/Others/BrandConsentGate";
 import { ToastProvider } from "./components/Others/ToastProvider";
@@ -78,6 +79,7 @@ function App() {
       <TabTitleManager />
       <ToastProvider/>
       <AgentConflictWatcher />
+      <ColdStartWatcher />
       <ModalProvider>
         <BrandConsentGate />
         {isSyncEnabled() && <SyncOnboardingWatcher />}

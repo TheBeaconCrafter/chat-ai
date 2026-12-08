@@ -396,6 +396,21 @@ Verified in `back/service.mjs`:
 - **`/chat/completions` rebuilds the request from a fixed set of fields.** Anything else the client
   sends is dropped. `function` tools and `tool_choice` (the browser agent's) are forwarded only
   when `enable_tools` is unset; with `enable_tools` the request goes to the tool gateway instead.
+- **Quota headers are forwarded and exposed.** `back/rateLimitHeaders.mjs#copyRateLimitHeaders`
+  copies `x-ratelimit-*`, `ratelimit-*`, `retry-after` and `x-should-retry` from the upstream
+  answer onto every proxied route (`forward()`, the E2EE branch and the error paths of
+  `/chat/completions`; its success path already copies every header), and the global `cors()`
+  lists them in `exposedHeaders` — a new header must be added there too, or a cross-origin page
+  cannot read it. The front end records them through `utils/rateLimits.js#rateLimitRecordingFetch`
+  (wrapped around `e2eeFetch` in `openaiClient.js` and `agent/runAgent.ts`); the store is
+  in-memory only, and `RateLimitMeter` / Settings → Usage render only windows that were seen. A
+  429 is turned into "Your organisation's daily limit is reached. It resets in 4 h." by
+  `utils/modelErrors.js#friendlyModelError` in `sendMessage.jsx`.
+- **A 503 "Model Not Loaded" is a cold start, not an outage.** `fetchClient.js#request` and, for
+  the agent, `utils/coldStart.js#coldStartFetch` wait 10/12/15 s per attempt for up to two minutes
+  (abortable through the request signal, i.e. the stop button) and publish the wait for
+  `components/Others/ColdStartWatcher.jsx`. Model `status` `unavailable` (the documented value)
+  and `offline` (the older one) both read as offline through `utils/modelStatus.js`.
 - **`/user` is a hard-coded placeholder** in this repo: it always returns the same `sample-user`
   object. Real user data comes from the gateway in a full deployment, so don't debug user/usage
   features against this response.
