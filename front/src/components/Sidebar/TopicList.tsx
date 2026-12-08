@@ -711,7 +711,31 @@ export default function TopicList({
 
   return (
     <div className="flex flex-col gap-1.5" data-guide="topic-list">
-      {grouping === "topic" && (
+      {/* Without topics there is nothing to group: the chats are one flat list,
+          like any chat app, and creating the first topic is a quiet row below. */}
+      {grouping === "topic" && topics.length === 0 && (
+        <>
+          <div className="flex flex-col gap-1" data-guide="flat-chats">
+            {unsortedConversations.map((conv) =>
+              renderConversationRow(conv, { flush: true, neutral: true }),
+            )}
+          </div>
+          <button
+            type="button"
+            ref={createButtonRef}
+            onClick={() => {
+              const rect = createButtonRef.current?.getBoundingClientRect();
+              onCreateTopic({ x: rect?.right ?? 0, y: rect?.top ?? 0 });
+            }}
+            data-guide="create-topic"
+            className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content/50 transition hover:bg-base-300/50 hover:text-base-content"
+          >
+            <BookmarkAdd size={14} className="shrink-0" />
+            <span className="truncate">{t("folders.create_button")}</span>
+          </button>
+        </>
+      )}
+      {grouping === "topic" && topics.length > 0 && (
         <>
           <GroupHeading
             label={t("folders.topics_label")}

@@ -422,9 +422,10 @@ export default function WorkspaceList({
     <button
       type="button"
       onClick={create}
-      className="flex w-full items-center gap-1.5 rounded-xl border border-dashed border-base-300 px-3 py-2 text-left text-xs text-base-content/60 transition hover:border-accent/40 hover:bg-base-200/60"
+      className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-base-content/50 transition hover:bg-base-300/50 hover:text-base-content"
     >
-      {t("workspace.empty_sidebar_title")}
+      <Add size={14} className="shrink-0" />
+      <span className="truncate">{t("workspace.empty_sidebar_title")}</span>
     </button>
   ) : (
     <div className="space-y-0.5">

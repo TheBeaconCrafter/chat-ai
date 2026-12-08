@@ -26,7 +26,6 @@ import {
   DataBase,
   FolderMoveTo,
   FolderTree,
-  Grid,
   OverflowMenuVertical,
   Pin,
   PinFilled,
@@ -151,7 +150,6 @@ export default function SidebarContent({
     showAdvancedSidebarSections(advancedMode, isAgentsEnabled());
   const collapsedTopicIds = useSelector(selectCollapsedTopics) ?? [];
   const chatsCollapsed = collapsedTopicIds.includes("__chats__");
-  const workspaceToolsCollapsed = collapsedTopicIds.includes(WORKSPACE_TOOLS_ID);
 
   const { isDesktop, windowWidth } = useWindowSize();
   // Below this the sidebar is an overlay drawer (see Sidebar.jsx), which leaves
@@ -1006,6 +1004,11 @@ export default function SidebarContent({
             </button>
           </Tooltip>
         )}
+        <ImportPersonaButton
+          topicId={localState?.folderId}
+          workspaceId={activeWorkspaceId}
+          variant={"row"}
+        />
       </div>
 
       <div className="flex-1 flex flex-col overflow-hidden">
@@ -1040,6 +1043,16 @@ export default function SidebarContent({
               {showAgents && <AgentList variant="pinned" />}
             </PinnedSection>
           )}
+          {/* Workspaces sit above the chats, like projects in other chat apps. */}
+          {!hasSearch && isFeatureEnabled("workspaces") && (
+            <WorkspaceList
+              draggingConversationId={draggingConversationId}
+              onChatDragStart={handleWorkspaceChatDragStart}
+              onChatDragEnd={handleConversationDragEnd}
+              onChatDrop={handleWorkspaceDrop}
+              onSessionDrop={handleWorkspaceSessionDrop}
+            />
+          )}
           <div
             className={`sticky top-0 z-20 bg-base-200 px-3 ${SECTION_TOP} ${
               chatsCollapsed && !hasSearch ? SECTION_BOTTOM : "pb-0"
@@ -1067,6 +1080,11 @@ export default function SidebarContent({
             </span>
             {!(chatsCollapsed && !hasSearch) && (
             <div className="flex items-center gap-1">
+              <ImportChatButton
+                topicId={localState?.folderId}
+                workspaceId={activeWorkspaceId}
+                variant={"header"}
+              />
               <Popover className="relative">
                 <PopoverButton
                   aria-label={t("folders.sort_label")}
@@ -1222,57 +1240,13 @@ export default function SidebarContent({
             )}
           </div>
           )}
-          {!hasSearch && (
-            <div className={`px-3 ${SECTION_TOP}`} data-guide="workspace-tools">
-              <div className="mb-2 border-t border-base-300" />
-              <button
-                type="button"
-                onClick={() => dispatch(toggleTopic(WORKSPACE_TOOLS_ID))}
-                aria-expanded={!workspaceToolsCollapsed}
-                className={NAV_ROW_CLASS}
-              >
-                <Grid size={16} className="shrink-0 text-base-content/60" />
-                <span className="min-w-0 flex-1 truncate">{t("shell.workspace_tools")}</span>
-                <ChevronDown
-                  size={14}
-                  className={`shrink-0 text-base-content/50 transition-transform ${
-                    workspaceToolsCollapsed ? "-rotate-90" : ""
-                  }`}
-                />
-              </button>
-            </div>
-          )}
-          {!hasSearch && !workspaceToolsCollapsed && (
+          {!hasSearch && showMcpServers &&
+            isFeatureEnabled("mcp_servers") &&
+            isBrandExternalAllowed("mcp") && (
             <>
-              {isFeatureEnabled("workspaces") && (
-                <WorkspaceList
-                  draggingConversationId={draggingConversationId}
-                  onChatDragStart={handleWorkspaceChatDragStart}
-                  onChatDragEnd={handleConversationDragEnd}
-                  onChatDrop={handleWorkspaceDrop}
-                  onSessionDrop={handleWorkspaceSessionDrop}
-                />
-              )}
-              {showMcpServers &&
-                isFeatureEnabled("mcp_servers") &&
-                isBrandExternalAllowed("mcp") && (
-                <>
-                  {showAgents && <AgentList />}
-                  <McpServerList />
-                </>
-              )}
-              <div className="flex flex-col gap-0.5 px-3 pt-2 pb-2">
-                <ImportPersonaButton
-                  topicId={localState?.folderId}
-                  workspaceId={activeWorkspaceId}
-                  variant={"row"}
-                />
-                <ImportChatButton
-                  topicId={localState?.folderId}
-                  workspaceId={activeWorkspaceId}
-                  variant={"row"}
-                />
-              </div>
+              <div className="mx-3 mt-2 border-t border-base-300" />
+              {showAgents && <AgentList />}
+              <McpServerList />
             </>
           )}
         </div>

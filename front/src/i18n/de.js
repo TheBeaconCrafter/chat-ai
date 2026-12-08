@@ -263,7 +263,7 @@ export default {
     title: "Meta-Chat",
     prompt_placeholder: "Frag den Meta-Chat!",
     open: "Metachat: Chats durchsuchen",
-    help_label: "Hilfe/Meta-Assistent Chatty",
+    help_label: "Chatty fragen",
     help_tooltip:
       "Öffnet den Metachat: Fragen Sie nach Ihren Chats, Themen, Einstellungen und Erinnerungen oder lassen Sie sich Funktionen von Chat AI Schritt für Schritt erklären. Vorgeschlagene Änderungen werden erst nach Ihrer Bestätigung übernommen.",
     last_checked: "Zuletzt geprüft: {{date}}",
@@ -3562,7 +3562,7 @@ export default {
     search_scope: "Durchsucht wird nur der Verlauf dieses Browsers.",
     search_empty: "Noch keine Chats.",
     search_no_results: "Keine Chats passen zu „{{query}}“.",
-    recent_chats: "Letzte Chats",
+    recent_chats: "Chats",
     workspace_tools: "Arbeitsbereich-Werkzeuge",
     import_chat: "Chat importieren",
     profile_settings: "Profileinstellungen",

@@ -91,6 +91,32 @@ export default function ImportChatButton({
   }
 
   // Render icon variant (original behavior)
+  // A small icon in the Chats header, next to sort and organize.
+  if (variant === "header") {
+    return (
+      <>
+        <input
+          type="file"
+          ref={hiddenFileInputJSON}
+          accept="application/JSON"
+          onChange={handleFilesChangeJSON}
+          className="hidden"
+        />
+        <button
+          type="button"
+          onClick={handleClickJSON}
+          disabled={loading}
+          data-guide="import-chat"
+          aria-label={t("shell.import_chat")}
+          title={t("shell.import_chat")}
+          className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-base-content/60 transition hover:bg-base-300/50 hover:text-base-content"
+        >
+          <Upload size={16} />
+        </button>
+      </>
+    );
+  }
+
   if (variant === "icon") {
     return (
       <>

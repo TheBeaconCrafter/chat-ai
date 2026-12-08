@@ -262,7 +262,13 @@ describe("TopicList group colours", () => {
 
   it("keeps Unsorted Chats on the sidebar's own colour, never at band strength", () => {
     const looseChat = { id: "c9", title: "Loose chat", lastModified: 1 };
-    render(<TopicList {...baseProps} unsortedConversations={[looseChat]} />);
+    render(
+      <TopicList
+        {...baseProps}
+        topics={[{ id: "tu", name: "Some topic" }]}
+        unsortedConversations={[looseChat]}
+      />,
+    );
 
     const row = rowFor("Unsorted Chats");
     // Rest is the sidebar itself — no wash at all, so it cannot read as a band.
@@ -281,7 +287,13 @@ describe("TopicList group colours", () => {
 
   it("draws Unsorted Chats' brackets as a trace instead of the slate default", () => {
     const looseChat = { id: "c10", title: "Loose chat", lastModified: 1 };
-    render(<TopicList {...baseProps} unsortedConversations={[looseChat]} />);
+    render(
+      <TopicList
+        {...baseProps}
+        topics={[{ id: "tu", name: "Some topic" }]}
+        unsortedConversations={[looseChat]}
+      />,
+    );
 
     const brackets = rowFor("Unsorted Chats").parentElement.querySelector(
       '[data-guide="topic-chats"]',
@@ -537,6 +549,20 @@ describe("TopicList row controls", () => {
   });
 });
 
+describe("TopicList without topics", () => {
+  it("lists chats flat, with no Topics heading or Unsorted bucket", () => {
+    const looseChat = { id: "c20", title: "Loose chat", lastModified: 1 };
+    const { container } = render(
+      <TopicList {...baseProps} unsortedConversations={[looseChat]} />,
+    );
+
+    expect(screen.getByTestId("conv-c20")).toBeInTheDocument();
+    expect(screen.queryByText("Unsorted Chats")).toBeNull();
+    expect(container.querySelector('[data-guide="flat-chats"]')).not.toBeNull();
+    expect(container.querySelector('[data-guide="create-topic"]')).not.toBeNull();
+  });
+});
+
 describe("TopicList unsorted menu", () => {
   const looseChat = { id: "c12", title: "Loose chat", lastModified: 1 };
 
@@ -545,6 +571,7 @@ describe("TopicList unsorted menu", () => {
     render(
       <TopicList
         {...baseProps}
+        topics={[{ id: "tu", name: "Some topic" }]}
         unsortedConversations={[looseChat]}
         onDeleteUnsortedChats={onDeleteUnsortedChats}
       />,

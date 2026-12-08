@@ -118,11 +118,11 @@ export default function SidebarWrapper({
 
   return (
     <>
-      <div className="hidden md:flex relative min-w-[4rem] min-h-0">
+      <div className="hidden md:flex relative min-w-[3.25rem] min-h-0">
         {/**<div className={`hidden h-full md:flex ${showSidebar && isDesktop && "md:hidden"}`}> */}
         <div className={`h-full absolute
                       transition-all duration-300 ease-in-out
-                      ${showSidebar && isDesktop ? "w-[13vw] opacity-0 pointer-events-none" : "w-[4rem] opacity-100"}
+                      ${showSidebar && isDesktop ? "w-[13vw] opacity-0 pointer-events-none" : "w-[3.25rem] opacity-100"}
         `}>
           <SidebarRail 
             localState={localState}
@@ -138,7 +138,7 @@ export default function SidebarWrapper({
 
           <div className={`h-full
                         transition-all duration-300 ease-in-out overflow-hidden
-          ${showSidebar ? "opacity-100 w-[15rem]" : "w-[4rem] opacity-0 pointer-events-none"}`}>
+          ${showSidebar ? "opacity-100 w-[15rem]" : "w-[3.25rem] opacity-0 pointer-events-none"}`}>
             <SidebarPanel>{sidebarContent}</SidebarPanel>
           </div>
         )}

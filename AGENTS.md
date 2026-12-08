@@ -604,13 +604,19 @@ The Pinned, Chats, Workspace, Agents and MCP Servers sections share one quiet he
 `-mx-2 mb-0.5 flex min-h-8 … rounded-lg px-2 py-1` band whose label is `text-xs font-medium
 text-base-content/50` (sentence case, not uppercase), with `mx-2 my-1.5 border-t border-base-300`
 rules between the sections in `SidebarContent`. Headers start with the collapse chevron; the Chats
-band ("Recent chats", `shell.recent_chats`) has no section icon, the others keep a 12 px one (pin,
+band ("Chats", `shell.recent_chats`) has no section icon, the others keep a 12 px one (pin,
 workspace grid, robot, server) so they stay distinguishable while collapsed. A new sidebar section
 should reuse that pattern. The sidebar sits on the `base-200` plane, so row hovers inside it are
-`hover:bg-base-300/50`, never `hover:bg-base-200` (which is invisible there). Workspaces, Agents, MCP
-Servers and the Persona/Import rows are grouped under one collapsible **Workspace tools** row
-(`WORKSPACE_TOOLS_ID = "__workspace_tools__"` in `collapsed_topics`), open by default so the feature
-guides that target those rows still find them. Chat search is not inline any more: the top block's
+`hover:bg-base-300/50`, never `hover:bg-base-200` (which is invisible there). The open sidebar is,
+top to bottom: four rows (New chat, Search chats, Ask Chatty, Chat with Persona), the Workspace
+section, the Chats band (whose header carries Import, sort and Smart Sort as icons), and — in advanced
+mode only — Agents and MCP Servers below the chats. There is no "Workspace tools" wrapper any more;
+`WORKSPACE_TOOLS_ID` is still exported so old `collapsed_topics` entries stay harmless. While no topic
+exists, topic grouping renders the chats as one flat list (`data-guide="flat-chats"`) with a
+"New topic" row under it, instead of a Topics heading and an Unsorted bucket. The collapsed desktop
+sidebar is an icon rail (`Sidebar/SidebarRail.tsx`, 3.25 rem): open, new chat, search, Ask Chatty,
+workspaces, persona, and the user's initials at the bottom; a click on its empty middle opens the
+sidebar. Chat search is not inline any more: the top block's
 **Search chats** row (`data-guide="search-chats"`) opens the `searchChats` modal
 (`Sidebar/Modals/SearchChatsModal.jsx`, input `data-guide="search-input"`), which searches titles of
 this browser's chats, newest first. The Workspace section header and the workspace rows, and the topic rows in
