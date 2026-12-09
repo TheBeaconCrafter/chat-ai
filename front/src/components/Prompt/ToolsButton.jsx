@@ -37,7 +37,7 @@ export default function ToolsButton({ localState, setLocalState }) {
             >
                 <PopoverPanel
                     anchor="top"
-                    className="z-50 mb-2 w-[26rem] max-w-[90vw] max-h-[70vh] overflow-y-auto rounded-2xl border border-base-300 bg-base-100 shadow-xl dark:shadow-dark p-4"
+                    className="z-50 mb-2 w-[19rem] max-w-[90vw] max-h-[70vh] overflow-y-auto rounded-2xl border border-base-300 bg-base-100 shadow-xl dark:shadow-dark p-2"
                 >
                     <ToolsContainer localState={localState} setLocalState={setLocalState} />
                 </PopoverPanel>

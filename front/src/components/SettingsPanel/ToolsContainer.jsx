@@ -347,7 +347,7 @@ export default function ToolsContainer({ localState, setLocalState: setChatState
         readOnly
         checked={active}
         disabled={disabled}
-        className="toggle toggle-sm toggle-accent pointer-events-none"
+        className="toggle toggle-xs toggle-accent pointer-events-none"
         tabIndex={-1}
         aria-hidden="true"
       />
@@ -358,13 +358,13 @@ export default function ToolsContainer({ localState, setLocalState: setChatState
     key === "web_search" ? t("alert.web_search_usage") : t("alert.mcp_usage");
 
   return (
-    <div className="w-full space-y-3" data-guide="tools-panel">
+    <div className="w-full space-y-2" data-guide="tools-panel">
       {/* Header */}
-      <div className="flex flex-row flex-wrap md:gap-4 gap-3 w-full md:items-center">
+      <div className="flex w-full flex-row flex-wrap items-center gap-x-3 gap-y-2 px-1">
         <div className="flex-shrink-0 flex items-center gap-2">
-          <p className="text-sm font-medium">{t("settings.tools_title")}</p>
+          <p className="text-xs font-medium text-base-content/60">{t("settings.tools_title")}</p>
           <CircleHelp
-            className="h-[14px] w-[14px] cursor-pointer text-base-content/40 hover:text-base-content/70"
+            className="h-3 w-3 cursor-pointer text-base-content/40 hover:text-base-content/70"
             alt="help"
             onClick={() => openModal("helpTools")}
           />
@@ -403,28 +403,28 @@ export default function ToolsContainer({ localState, setLocalState: setChatState
               readOnly
               checked={toolsEnabled}
               disabled={isExternalModel}
-              className="toggle toggle-accent pointer-events-none"
+              className="toggle toggle-sm toggle-accent pointer-events-none"
             />
           </button>
 
           {toolsEnabled ? (
-            <span className="text-sm font-medium text-base-content">
+            <span className="text-xs text-base-content">
               <Trans i18nKey="settings.tools_enabled">Tools are enabled</Trans>
             </span>
           ) : (
-            <span className="text-sm font-medium text-base-content/70">
+            <span className="text-xs text-base-content/60">
               <Trans i18nKey="settings.tools_disabled">Tools are disabled</Trans>
             </span>
           )}
         </div>
         )}
         {!detailKey && (
-          <div className="ml-auto flex items-center gap-1">
+          <div className="ml-auto flex items-center">
             <button
               type="button"
               onClick={handleEnableAll}
               disabled={bulkActionsDisabled}
-              className="btn btn-xs btn-ghost"
+              className="btn btn-xs btn-ghost h-6 min-h-6 px-1.5 font-normal text-base-content/60"
               data-guide="tools-enable-all"
             >
               {t("settings.tools_enable_all")}
@@ -433,7 +433,7 @@ export default function ToolsContainer({ localState, setLocalState: setChatState
               type="button"
               onClick={handleDisableAll}
               disabled={bulkActionsDisabled}
-              className="btn btn-xs btn-ghost"
+              className="btn btn-xs btn-ghost h-6 min-h-6 px-1.5 font-normal text-base-content/60"
               data-guide="tools-disable-all"
             >
               {t("settings.tools_disable_all")}
@@ -496,7 +496,7 @@ export default function ToolsContainer({ localState, setLocalState: setChatState
       ) : (
         <ul
           data-guide="tools-grid"
-          className="overflow-hidden rounded-xl border border-base-300 bg-base-100"
+          className="space-y-px"
         >
           {TOOL_DEFS.map(({ key, Icon, label, detail }) => {
             const { active, onToggle, disabled, unavailable } =
@@ -508,29 +508,29 @@ export default function ToolsContainer({ localState, setLocalState: setChatState
             return (
               <li
                 key={key}
-                className="border-b border-base-300/70 last:border-b-0"
+                className=""
               >
                 {detail ? (
-                  <div className="flex w-full items-center gap-3 py-2.5 pl-3 pr-2 text-sm">
+                  <div className="flex w-full items-center gap-2.5 rounded-lg py-1.5 pl-2 pr-1.5 text-[13px] hover:bg-base-200">
                     <button
                       type="button"
                       onClick={() => setDetailKey(key)}
                       aria-label={t("settings.tool_details", { name: label })}
                       data-guide={`tool-${key}`}
                       title={title}
-                      className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left"
+                      className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left"
                     >
                       <Icon
-                        className="h-5 w-5 shrink-0 text-base-content/70"
+                        className="h-4 w-4 shrink-0 text-base-content/60"
                         aria-hidden="true"
                       />
-                      <span className="min-w-0 flex-1 truncate font-medium">
+                      <span className="min-w-0 flex-1 truncate">
                         {label}
                       </span>
                       {(key === "web_search" || key === "mcp") && (
                         <Tooltip text={warningTooltip(key)}>
                           <TriangleAlert
-                            className="h-3.5 w-3.5 shrink-0 text-warning"
+                            className="h-3 w-3 shrink-0 text-warning"
                             aria-hidden="true"
                           />
                         </Tooltip>
@@ -565,23 +565,23 @@ export default function ToolsContainer({ localState, setLocalState: setChatState
                     data-guide={`tool-${key}`}
                     title={title}
                     className={[
-                      "flex w-full items-center gap-3 py-2.5 pl-3 pr-2 text-left text-sm",
+                      "flex w-full items-center gap-2.5 rounded-lg py-1.5 pl-2 pr-1.5 text-left text-[13px]",
                       disabled
                         ? "cursor-not-allowed opacity-50"
                         : "cursor-pointer hover:bg-base-200",
                     ].join(" ")}
                   >
                     <Icon
-                      className="h-5 w-5 shrink-0 text-base-content/70"
+                      className="h-4 w-4 shrink-0 text-base-content/60"
                       aria-hidden="true"
                     />
-                    <span className="min-w-0 flex-1 truncate font-medium">
+                    <span className="min-w-0 flex-1 truncate">
                       {label}
                     </span>
                     {(key === "web_search" || key === "mcp") && (
                       <Tooltip text={warningTooltip(key)}>
                         <TriangleAlert
-                          className="h-3.5 w-3.5 shrink-0 text-warning"
+                          className="h-3 w-3 shrink-0 text-warning"
                           aria-hidden="true"
                         />
                       </Tooltip>
@@ -597,7 +597,7 @@ export default function ToolsContainer({ localState, setLocalState: setChatState
                         readOnly
                         checked={active}
                         disabled={disabled}
-                        className="toggle toggle-sm toggle-accent pointer-events-none shrink-0"
+                        className="toggle toggle-xs toggle-accent pointer-events-none shrink-0"
                       />
                       <span aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
                     </span>

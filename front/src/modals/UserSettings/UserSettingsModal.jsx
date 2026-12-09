@@ -414,14 +414,12 @@ export default function UserSettingsModal({
                   onClick={() => selectTab(tab.id)}
                   aria-pressed={selected}
                   data-guide={`settings-tab-${tab.id}`}
-                  className={`flex min-h-10 min-w-max items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 md:w-full ${
-                    selected
-                      ? "bg-base-300/70 text-base-content"
-                      : "text-base-content/70 hover:bg-base-300/40 hover:text-base-content"
-                  } ${
+                  className={`flex min-h-10 min-w-max items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-700 outline-none focus-visible:bg-base-300/60 md:w-full ${
                     selected && highlightActiveTab
-                      ? "ring-2 ring-accent ring-offset-2 ring-offset-base-200"
-                      : ""
+                      ? "bg-accent/15 text-base-content"
+                      : selected
+                        ? "bg-base-300/70 text-base-content"
+                        : "text-base-content/70 hover:bg-base-300/40 hover:text-base-content"
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
