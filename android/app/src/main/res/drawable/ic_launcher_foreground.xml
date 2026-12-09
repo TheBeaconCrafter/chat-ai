@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A speech bubble with the brand's blue-to-magenta spark, on the 108dp adaptive canvas. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#ECECEC"
+        android:pathData="M36,34h36a10,10 0 0 1 10,10v18a10,10 0 0 1 -10,10H52l-10,9v-9h-6a10,10 0 0 1 -10,-10V44a10,10 0 0 1 10,-10z" />
+    <path android:fillColor="#00A6E6"
+        android:pathData="M48,44h5v18h-5z" />
+    <path android:fillColor="#B4388D"
+        android:pathData="M57,44h5v18h-5z" />
+</vector>

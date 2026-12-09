@@ -1,0 +1,255 @@
+package de.gwdg.chatai.data
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import okhttp3.Call
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.Callback
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
+import java.io.IOException
+import java.text.DateFormat
+import java.util.Date
+import java.util.concurrent.TimeUnit
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+
+/** The OIDC session is gone (login redirect or 401): the user has to sign in again. */
+class SessionExpired : IOException("Your session expired. Sign in again.")
+
+class ApiError(val status: Int, message: String) : IOException(message)
+
+/**
+ * The model API: `/models`, `/user` and `/chat/completions` (streamed). Mirrors the
+ * request the web builds in `apis/chatCompletions.jsx` + `utils/sendMessage.jsx`.
+ */
+class ChatApi(
+    private val connection: Connection,
+    private val client: OkHttpClient = defaultClient,
+) {
+    companion object {
+        val defaultClient: OkHttpClient = OkHttpClient.Builder()
+            .followRedirects(false)
+            .followSslRedirects(false)
+            .connectTimeout(20, TimeUnit.SECONDS)
+            .readTimeout(10, TimeUnit.MINUTES)
+            .build()
+
+        private const val JSON = "application/json"
+        val INTERNAL_TOOLS = setOf("audio_transcription")
+
+        /** The JSON body of one chat request. Pure, so tests can compare it with the web. */
+        fun buildRequest(
+            conversation: Conversation,
+            model: ModelInfo?,
+            stream: Boolean = true,
+            now: Date = Date(),
+        ): JsonObject {
+            val settings = conversation.settings
+            val modelId = settings.model ?: model?.id
+            // External models never get the gateway tools, like the web (brand + data-safety rule).
+            val toolsActive = settings.enableTools && model?.external != true
+            var system = settings.systemPrompt
+            if (toolsActive) {
+                val date = DateFormat.getDateTimeInstance().format(now)
+                system = "\n\n--- Begin System Context ---\nCurrent Date: $date\n--- End System Context ---$system"
+            }
+            val messages = buildJsonArray {
+                if (system.isNotBlank()) add(buildJsonObject { put("role", "system"); put("content", system) })
+                for (m in conversation.messages) {
+                    if (m.role != "user" && m.role != "assistant") continue
+                    if (m.role == "assistant" && m.error != null && m.text.isBlank()) continue
+                    add(messageJson(m))
+                }
+            }
+            return buildJsonObject {
+                put("model", modelId)
+                put("messages", messages)
+                put("temperature", settings.temperature)
+                put("top_p", settings.topP)
+                put("stream", stream)
+                if (stream) put("stream_options", buildJsonObject { put("include_usage", true) })
+                ModelDefaults.reasoningParams(modelId, settings.reasoningEffort).forEach { (k, v) -> put(k, v) }
+                if (toolsActive) {
+                    put("enable_tools", true)
+                    put("tools", buildJsonArray {
+                        settings.tools.filter { it.value }.keys.forEach { key -> add(buildJsonObject { put("type", key) }) }
+                        INTERNAL_TOOLS.forEach { key -> add(buildJsonObject { put("type", key) }) }
+                    })
+                }
+            }
+        }
+
+        private fun messageJson(m: Message): JsonObject = buildJsonObject {
+            put("role", m.role)
+            if (m.role == "assistant") {
+                put("content", ThinkText.answerOnly(m.text))
+                return@buildJsonObject
+            }
+            val texts = m.attachments.filter { it.text != null }
+            val images = m.attachments.filter { it.dataUrl != null }
+            val body = buildString {
+                append(m.text)
+                for (a in texts) append("\n\n<attachment name=\"${a.name}\">\n${a.text}\n</attachment>")
+            }
+            if (images.isEmpty()) {
+                put("content", body)
+            } else {
+                put("content", buildJsonArray {
+                    add(buildJsonObject { put("type", "text"); put("text", body) })
+                    images.forEach { img ->
+                        add(buildJsonObject {
+                            put("type", "image_url")
+                            put("image_url", buildJsonObject { put("url", img.dataUrl) })
+                        })
+                    }
+                })
+            }
+        }
+
+        /** Readable text for an HTTP error, like `utils/modelErrors.js#friendlyModelError`. */
+        fun friendlyError(status: Int, body: String): String {
+            val parsed = runCatching { AppJson.parseToJsonElement(body) }.getOrNull()
+            val msg = parsed?.get("error")?.let { it["message"].str() ?: it.str() }
+                ?: parsed?.get("message").str()
+                ?: parsed?.get("detail").str()
+                ?: body.take(200).ifBlank { null }
+            return when (status) {
+                429 -> "The rate limit is reached. Try again later." + (msg?.let { " ($it)" } ?: "")
+                503 -> msg ?: "The model is not available right now."
+                else -> "$status ${msg ?: "Request failed"}"
+            }
+        }
+    }
+
+    private fun request(url: String): Request.Builder = Request.Builder().url(url).apply {
+        connection.headers().forEach { (k, v) -> header(k, v) }
+    }
+
+    private suspend fun Call.await(): Response = suspendCancellableCoroutine { cont ->
+        enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) { if (cont.isActive) cont.resumeWithException(e) }
+            override fun onResponse(call: Call, response: Response) { cont.resume(response) }
+        })
+        cont.invokeOnCancellation { cancel() }
+    }
+
+    private fun checkSession(response: Response) {
+        if (connection.kind == Connection.Kind.CHATAI && (response.code in 300..399 || response.code == 401)) {
+            response.close()
+            throw SessionExpired()
+        }
+    }
+
+    private suspend fun getJson(url: String): JsonElement = withContext(Dispatchers.IO) {
+        val response = client.newCall(request(url).header("Accept", JSON).get().build()).await()
+        checkSession(response)
+        response.use {
+            val body = it.body.string()
+            if (!it.isSuccessful) {
+                if (it.code == 401) throw ApiError(401, "The API key was rejected (401).")
+                throw ApiError(it.code, friendlyError(it.code, body))
+            }
+            val parsed = runCatching { AppJson.parseToJsonElement(body) }
+                .getOrElse { _ -> throw ApiError(it.code, "The server did not answer with JSON.") }
+            // The Chat AI back service answers an upstream rejection with 200 (AGENTS.md §4.8).
+            parsed["message"].str()?.takeIf { msg -> msg.contains("Unauthorized", true) }?.let { msg ->
+                if (connection.kind == Connection.Kind.CHATAI) throw SessionExpired()
+                throw ApiError(401, msg)
+            }
+            parsed
+        }
+    }
+
+    suspend fun models(): List<ModelInfo> = ModelInfo.parse(getJson(connection.modelsUrl))
+
+    suspend fun user(): JsonElement? = connection.userUrl?.let { getJson(it) }
+
+    /** One non-streamed completion, used for chat titles. */
+    suspend fun complete(model: String, messages: List<Pair<String, String>>): String = withContext(Dispatchers.IO) {
+        val body = buildJsonObject {
+            put("model", model)
+            put("messages", JsonArray(messages.map { (role, content) ->
+                buildJsonObject { put("role", role); put("content", content) }
+            }))
+            put("temperature", 0.3)
+            put("stream", false)
+            ModelDefaults.reasoningParams(model, 0).forEach { (k, v) -> put(k, v) }
+        }
+        val req = request(connection.chatUrl).post(body.toString().toRequestBody(JSON.toMediaType())).build()
+        val response = client.newCall(req).await()
+        checkSession(response)
+        response.use {
+            val text = it.body.string()
+            if (!it.isSuccessful) throw ApiError(it.code, friendlyError(it.code, text))
+            val json = AppJson.parseToJsonElement(text)
+            json["choices"].arr()?.firstOrNull()?.get("message")?.get("content").str().orEmpty()
+        }
+    }
+
+    /**
+     * Streams the SSE chunks of one chat turn. Waits through a cold-starting model
+     * (503 "Model Not Loaded") for up to two minutes, like `fetchClient.js`.
+     */
+    fun stream(body: JsonObject, onColdStart: (Boolean) -> Unit = {}): Flow<JsonElement> = flow {
+        var call: Call? = null
+        // A blocking read is not interrupted by coroutine cancellation: cancel the call instead.
+        currentCoroutineContext()[Job]?.invokeOnCompletion { call?.cancel() }
+        val deadline = System.currentTimeMillis() + 120_000
+        var response: Response
+        while (true) {
+            val req = request(connection.chatUrl)
+                .header("Accept", "text/event-stream")
+                .post(body.toString().toRequestBody(JSON.toMediaType()))
+                .build()
+            call = client.newCall(req)
+            response = call.await()
+            checkSession(response)
+            if (response.code == 503 && System.currentTimeMillis() < deadline) {
+                val text = response.body.string()
+                response.close()
+                if (text.contains("not loaded", ignoreCase = true)) {
+                    onColdStart(true)
+                    delay(10_000)
+                    continue
+                }
+                throw ApiError(503, friendlyError(503, text))
+            }
+            break
+        }
+        onColdStart(false)
+        if (!response.isSuccessful) {
+            val text = response.body.string()
+            response.close()
+            throw ApiError(response.code, friendlyError(response.code, text))
+        }
+        response.use { r ->
+            val source = r.body.source()
+            while (!source.exhausted()) {
+                val line = source.readUtf8Line() ?: break
+                if (!line.startsWith("data:")) continue
+                val data = line.removePrefix("data:").trim()
+                if (data.isEmpty()) continue
+                if (data == "[DONE]") break
+                val chunk = runCatching { AppJson.parseToJsonElement(data) }.getOrNull() ?: continue
+                emit(chunk)
+            }
+        }
+    }.flowOn(Dispatchers.IO)
+}
+

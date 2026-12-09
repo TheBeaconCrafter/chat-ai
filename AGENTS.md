@@ -2966,6 +2966,28 @@ which would only loop on an expired cookie. The Meta chat only reads the kind an
 endpoint (`describeConnection`), never the key or cookie, and cannot change the connection.
 `secrets/front-browser.json.sample` is the README quickstart config.
 
+### 4.38 The Android app mirrors the web, it does not fork it
+
+`android/` is a native Kotlin/Compose client (see `android/README.md`). It talks to the same
+endpoints as browser connection mode (§4.37): a Chat AI login cookie, or an OpenAI-compatible base
+URL plus a key.
+
+**Generated from `front/`, never edited by hand.** `node android/scripts/sync-web.mjs` writes four
+things: `res/values{,-de}/strings_web.xml` (the i18n keys in its `WEB_STRINGS` list), `assets/models/`
+(a copy of `config/models/*.json`), `ui/theme/WebTokens.kt` (the daisyUI palette from `index.css`)
+and `assets/web-sync.json` (the version). The output is committed. Re-run the script after changing
+any of those web sources; `--check` exits 1 when one is stale.
+
+**Ported by hand and covered by `app/src/test`:**
+
+- `reasoningParams` → `ModelDefaults`;
+- `handleToolEvent` and the `<think>` handling → `StreamAccumulator`;
+- the export format → `WebExport`.
+
+Change those together with their web counterpart. `android/PARITY.md` is the feature matrix: update
+it whenever a user-facing web feature lands. Build with `cd android && ./gradlew :app:assembleDebug`
+(JDK 21).
+
 ## 5. Conventions
 
 - **Gradual TypeScript.** `.jsx` and `.tsx` coexist. `front/tsconfig.json` is `strict: false`,
@@ -3064,6 +3086,8 @@ endpoint (`describeConnection`), never the key or cookie, and cannot change the 
       settings namespace must not import `Redux/store/store` statically
 - [ ] behaviour exercised in a browser, not just compiled
 - [ ] changelog fragment added in `changes/unreleased/`
+- [ ] changed i18n keys the app uses, `config/models/`, theme colours or the version →
+      `node android/scripts/sync-web.mjs`; new user-facing feature → a row in `android/PARITY.md` (§4.38)
 
 ## 8. Maintaining this file
 

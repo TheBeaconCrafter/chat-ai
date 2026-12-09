@@ -1,0 +1,9 @@
+{
+  "reasoning_effort": 2,
+  "reasoning_options": [
+    "low",
+    "medium",
+    "high",
+    "max"
+  ]
+}
