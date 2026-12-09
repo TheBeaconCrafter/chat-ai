@@ -56,10 +56,10 @@ import de.gwdg.chatai.BuildConfig
 import de.gwdg.chatai.ChatViewModel
 import de.gwdg.chatai.R
 import de.gwdg.chatai.UiState
+import de.gwdg.chatai.data.formatEuro
 import de.gwdg.chatai.data.Limit
 import de.gwdg.chatai.data.ThemeMode
 import de.gwdg.chatai.ui.theme.LocalWeb
-import java.text.NumberFormat
 import java.time.LocalDate
 
 @Composable
@@ -212,11 +212,10 @@ private fun webVersion(context: android.content.Context): String = runCatching {
 @Composable
 private fun UsageBar(label: String, limit: Limit) {
     val web = LocalWeb.current
-    val fmt = NumberFormat.getNumberInstance().apply { minimumFractionDigits = 0; maximumFractionDigits = 2 }
     Column(Modifier.padding(vertical = 4.dp)) {
         Row {
             Text(label, fontSize = 13.sp, modifier = Modifier.weight(1f), color = web.baseContent.copy(alpha = 0.75f))
-            Text(stringResource(R.string.usage_of, fmt.format(limit.usage), fmt.format(limit.limit)), fontSize = 13.sp, color = web.baseContent.copy(alpha = 0.6f))
+            Text(stringResource(R.string.usage_of, formatEuro(limit.usage), formatEuro(limit.limit)), fontSize = 13.sp, color = web.baseContent.copy(alpha = 0.6f))
         }
         LinearProgressIndicator(
             progress = { limit.fraction },

@@ -83,3 +83,13 @@ class LibraryTest {
         assertEquals(listOf("info", "user"), back.messages.map { it.role })
     }
 }
+
+class EuroFormatTest {
+    @Test
+    fun showsCentsAndTheEuroSign() {
+        assertEquals("0.74€", formatEuro(0.7412, java.util.Locale.US))
+        assertEquals("0.70€", formatEuro(0.7, java.util.Locale.US))
+        assertEquals("10€", formatEuro(10.0, java.util.Locale.US))
+        assertEquals("0,74€", formatEuro(0.74, java.util.Locale.GERMANY))
+    }
+}

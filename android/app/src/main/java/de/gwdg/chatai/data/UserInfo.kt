@@ -6,6 +6,16 @@ data class Limit(val usage: Double, val limit: Double) {
     val fraction: Float get() = if (limit > 0) (usage / limit).toFloat().coerceIn(0f, 1f) else 0f
 }
 
+/** A euro amount: cents always shown ("0.70€"), whole amounts without them ("10€"). */
+fun formatEuro(value: Double, locale: java.util.Locale = java.util.Locale.getDefault()): String {
+    val cents = Math.round(value * 100)
+    val digits = if (cents % 100 == 0L) 0 else 2
+    val fmt = java.text.NumberFormat.getNumberInstance(locale).apply {
+        minimumFractionDigits = digits; maximumFractionDigits = digits
+    }
+    return fmt.format(cents / 100.0) + "€"
+}
+
 /** The parts of `/user` the app shows: name, organisation and the monthly budgets. */
 data class UserInfo(
     val name: String,

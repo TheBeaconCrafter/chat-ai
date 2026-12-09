@@ -102,7 +102,7 @@
     <string name="import_failed">Diese Datei ist kein Chat-AI-Export.</string>
     <string name="exported">Chats exportiert</string>
     <string name="usage_none">Keine Nutzungsdaten für diese Verbindung.</string>
-    <string name="usage_of">%1$s / %2$s€</string>
+    <string name="usage_of">%1$s / %2$s</string>
     <string name="usage_all">Alle Modelle</string>
     <string name="voice_unavailable">Spracherkennung ist auf diesem Gerät nicht verfügbar.</string>
     <string name="copy_code">Code kopieren</string>
