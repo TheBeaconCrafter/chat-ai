@@ -2954,7 +2954,15 @@ and answers the app's `window` postMessage handshake (`pingConnectionExtension` 
 `requestSessionFromExtension` in `connection.js`) with the single `mod_auth_openidc_session` value;
 nothing leaves the browser. Without it the user logs in at chat-ai.academiccloud.de and pastes the
 cookie (`extractSessionCookie` accepts a bare token, `mod_auth_openidc_session=…` or a whole `Cookie:`
-header). The real OIDC login with no step at all works only when the app is served on that domain. The Meta chat only reads the kind and
+header). The real OIDC login with no step at all works only when the app is served on that domain.
+Without the extension the tab shows `ExtensionInstallCard`: a **Download extension** link to
+`/chatai-login-extension.zip`, which `vite-plugins/extensionZip.js` builds from `extensions/chatai-login`
+(a dependency-free stored zip — served by the dev/preview middleware and emitted into `dist/` on build),
+plus the browser's extensions address as a copy button (a page cannot navigate to `chrome://` URLs) and an
+"I've installed it — reload" button, because a newly installed content script only reaches pages loaded
+after the install. A 401 on start in browser connection mode must not use the OIDC "refresh" modal:
+`ErrorSessionExpiredModal` then offers **Reconnect** (opens `connectionSettings`) instead of a reload,
+which would only loop on an expired cookie. The Meta chat only reads the kind and
 endpoint (`describeConnection`), never the key or cookie, and cannot change the connection.
 `secrets/front-browser.json.sample` is the README quickstart config.
 

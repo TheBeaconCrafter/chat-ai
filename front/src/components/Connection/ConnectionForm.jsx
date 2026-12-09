@@ -13,6 +13,7 @@ import {
   saveConnection,
   testConnection,
 } from "../../apis/connection.js";
+import ExtensionInstallCard from "./ExtensionInstallCard";
 
 /**
  * Enter the API this browser talks to (browser connection mode, see
@@ -174,22 +175,22 @@ export default function ConnectionForm({ initial = null, onCancel = null }) {
               {autoLogin.error && <p className="text-xs text-error">{autoLogin.error}</p>}
             </div>
           ) : (
-            <p className="text-xs text-base-content/60" data-guide="connection-ext-install">
-              {t("connection.ext_install_hint")}
-            </p>
+            <ExtensionInstallCard />
           )}
 
-          <button
-            type="button"
-            className="btn btn-ghost btn-xs w-fit gap-1 text-base-content/70"
-            onClick={() => setManual((open) => !open)}
-            data-guide="connection-manual-toggle"
-            aria-expanded={manual || !extension}
-          >
-            {manual || !extension
-              ? t("connection.manual_hide")
-              : t("connection.manual_show")}
-          </button>
+          {extension ? (
+            <button
+              type="button"
+              className="btn btn-ghost btn-xs w-fit gap-1 text-base-content/70"
+              onClick={() => setManual((open) => !open)}
+              data-guide="connection-manual-toggle"
+              aria-expanded={manual}
+            >
+              {manual ? t("connection.manual_hide") : t("connection.manual_show")}
+            </button>
+          ) : (
+            <p className="text-xs font-medium text-base-content/70">{t("connection.manual_heading")}</p>
+          )}
 
           {(manual || !extension) && (
             <>

@@ -7,6 +7,7 @@ import { createRequire } from "module";
 import { servePrecompressed, staticAssetsBuild } from "./vite-plugins/staticAssets.js";
 import { assertInstalledDependencies } from "./vite-plugins/installedDeps.js";
 import { chataiRelay } from "./vite-plugins/chataiRelay.js";
+import { extensionZip } from "./vite-plugins/extensionZip.js";
 
 const require = createRequire(import.meta.url);
 const fasterLatexRoot = path.dirname(
@@ -358,6 +359,8 @@ export default defineConfig(({ mode }) => {
       // Browser connection mode, kind "chatai": the session-cookie relay
       // (src/apis/connection.js). Unused by an instance with a backendPath.
       chataiRelay(),
+      // The login-helper extension as one download (see ConnectionForm).
+      extensionZip({ dir: path.resolve(__dirname, "../extensions/chatai-login") }),
       servePrecompressed(),
       staticAssetsBuild(),
     ],

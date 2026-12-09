@@ -45,8 +45,9 @@ API on first load:
   (`https://chat-ai.academiccloud.de/api/chat/completions`) with your Academic Cloud login: paste the
   value of the `mod_auth_openidc_session` cookie. These calls go through a small relay in the dev and
   preview server, because a page cannot send another site's cookie; a static build has no relay.
-  For a one-click login with your university SSO (no copy-paste), install the small browser extension
-  in [`extensions/chatai-login`](extensions/chatai-login) and use **Log in with Chat AI**.
+  For a one-click login with your university SSO (no copy-paste), install the small browser extension:
+  the connection screen has a **Download extension** button and the three install steps, then use
+  **Log in with Chat AI**. The source is in [`extensions/chatai-login`](extensions/chatai-login).
 
 The connection is kept in that browser only (Settings → Profile → Connection changes or forgets it).
 No `back` service is needed in this mode.

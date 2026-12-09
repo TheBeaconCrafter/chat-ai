@@ -4802,6 +4802,8 @@ x-saia-bridge-depth: 2
           <tr><td><code>components/Connection/*</code></td><td>First-run screen and the shared form</td></tr>
           <tr><td><code>modals/UserSettings/ConnectionSettings.jsx</code></td><td>Profile → Connection: change or forget</td></tr>
           <tr><td><code>vite-plugins/chataiRelay.js</code></td><td>The same-origin relay in the dev and preview servers</td></tr>
+          <tr><td><code>vite-plugins/extensionZip.js</code></td><td>Serves <code>extensions/chatai-login</code> as <code>/chatai-login-extension.zip</code> (and emits it into <code>dist/</code>)</td></tr>
+          <tr><td><code>extensions/chatai-login</code></td><td>The optional login helper: reads the one Chat AI cookie for the local app</td></tr>
         </tbody>
       </table>
 
@@ -4812,6 +4814,8 @@ x-saia-bridge-depth: 2
         <li>The key and the cookie never leave that browser's storage except in requests to the chosen API:
           not synced, exported, backed up, or reported to the Meta chat (<code>describeConnection</code>).</li>
         <li>The relay's upstream origin is fixed, so it cannot be pointed at another host.</li>
+        <li>An expired session in browser mode opens <b>Reconnect</b>, never the OIDC reload modal, which
+          would loop on a cookie a reload cannot refresh.</li>
       </ul>
       <h3>Limits</h3>
       <ul class="checks limits">
