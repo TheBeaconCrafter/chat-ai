@@ -1,4 +1,5 @@
 import { authHeaders } from "./authHeaders";
+import { backendEndpoint } from "./connection.js";
 
 function createAudioFile(base64Data, format = "wav", filename = null) {
   const cleanedBase64 = base64Data.includes(",")
@@ -36,7 +37,7 @@ export default async function generateAudio(
 
   let audioPayload;
 
-  let baseURL = import.meta.env.VITE_BACKEND_ENDPOINT;
+  let baseURL = backendEndpoint();
 
   try {
     const controller = new AbortController();

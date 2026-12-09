@@ -34,6 +34,7 @@ describe("getUserData", () => {
 
   it("sends the configured fake identity headers", async () => {
     vi.stubEnv("VITE_USERDATA_ENDPOINT", "/assumes_behind_oidc/user");
+    vi.stubEnv("VITE_BACKEND_ENDPOINT", "http://localhost:10000/public/v1");
     vi.stubEnv("VITE_API_KEY", "");
     vi.stubEnv(
       "VITE_FAKE_AUTH_HEADERS",

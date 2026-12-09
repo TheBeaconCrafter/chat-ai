@@ -98,6 +98,7 @@ const PROFILE_TABS = [
 const DATA_SUBSECTIONS = new Set(["manage", "backup", "sync"]);
 const PROFILE_SUBSECTIONS = new Set([
   "user",
+  "connection",
   "institution",
   "feedback",
   "consents",

@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   Building2,
   MessageSquareWarning,
+  PlugZap,
   ShieldCheck,
   UserRound,
 } from "lucide-react";
@@ -20,6 +21,8 @@ import {
 } from "../../Redux/reducers/userSettingsReducer";
 import { useModal } from "../ModalContext";
 import BrandConsentSettings from "./BrandConsentSettings";
+import ConnectionSettings from "./ConnectionSettings";
+import { isBrowserConnectionMode } from "../../apis/connection.js";
 import InstituteSection from "./InstituteSection";
 import ProfilePreferenceSwitch from "./ProfilePreferenceSwitch";
 import { SettingsSection } from "./SettingsLayout";
@@ -45,6 +48,12 @@ const PROFILE_SECTIONS = [
     id: "user",
     icon: UserRound,
     labelKey: "user_settings.profile.sections.user",
+  },
+  {
+    id: "connection",
+    icon: PlugZap,
+    labelKey: "user_settings.profile.sections.connection",
+    connectionOnly: true,
   },
   {
     id: "institution",
@@ -129,6 +138,7 @@ export default function ProfileSettings({
 
   const sections = PROFILE_SECTIONS.filter(
     (section) =>
+      (!section.connectionOnly || isBrowserConnectionMode()) &&
       (!section.brandOnly || hasBrandInstitute(brand)) &&
       (!section.feedbackOnly || isChatFeedbackEnabled()) &&
       (!section.consentOnly || Boolean(brandConsentGate(brand))),
@@ -157,6 +167,14 @@ export default function ProfileSettings({
   const currentSection = resolveSection(activeSection);
 
   const renderSection = () => {
+    if (currentSection === "connection") {
+      return (
+        <div data-guide="profile-section-connection">
+          <ConnectionSettings />
+        </div>
+      );
+    }
+
     if (currentSection === "institution") {
       return (
         <div

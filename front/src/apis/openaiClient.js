@@ -6,6 +6,7 @@
 // is then loaded on demand so it never weighs on the default bundle.
 import { createFetchClient } from "./fetchClient";
 import { getApiKey, getFakeAuthHeaders } from "./authHeaders";
+import { backendEndpoint, connectionHeaders } from "./connection.js";
 import { e2eeFetch } from "../e2ee/fetch";
 import { rateLimitRecordingFetch } from "../utils/rateLimits";
 
@@ -15,7 +16,7 @@ const backendFetch = rateLimitRecordingFetch(e2eeFetch);
 
 // Resolve the backend endpoint from config
 export function resolveBaseURL() {
-  const endpoint = import.meta.env.VITE_BACKEND_ENDPOINT;
+  const endpoint = backendEndpoint();
   try {
     // If absolute, parse directly
     return new URL(endpoint).toString();
@@ -43,7 +44,7 @@ const createSdkClient = (timeout) => {
   }
   const client = sdkPromise.then(({ default: OpenAI }) => {
     const apiKey = getApiKey();
-    const defaultHeaders = { ...getFakeAuthHeaders() };
+    const defaultHeaders = { ...getFakeAuthHeaders(), ...connectionHeaders() };
     if (!apiKey) defaultHeaders.Authorization = null;
     return new OpenAI({
       baseURL: resolveBaseURL(),

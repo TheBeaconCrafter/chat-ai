@@ -16,6 +16,7 @@
 // has no WebSocket to carry it.
 
 import { authHeaders } from "./authHeaders";
+import { backendEndpoint } from "./connection.js";
 
 const MODEL = () => import.meta.env.VITE_AGENT_SERVICE_MODEL || "saia-agent";
 
@@ -24,7 +25,7 @@ export const agentTunnelEnabled = () =>
   import.meta.env.VITE_AGENT_SERVICE_MODE === "tunnel";
 
 const completionsUrl = () => {
-  const endpoint = String(import.meta.env.VITE_BACKEND_ENDPOINT || "/").replace(
+  const endpoint = String(backendEndpoint() || "/").replace(
     /\/+$/,
     "",
   );

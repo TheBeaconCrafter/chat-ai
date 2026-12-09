@@ -2917,6 +2917,36 @@ it in `get_user_settings` and proposes it through `SET_SETTING` (boolean only).
 - `SearchChatsModal` reads the flag through `hooks/useSemanticSearch.js#useSemanticSearchEnabled`,
   which tolerates a missing Redux provider, and drops related hits the keyword search already lists.
 
+### 4.37 Browser connection mode: the user enters the API
+
+A `front.json` with neither `backendPath` nor `apiKey` (`VITE_BACKEND_ENDPOINT` and `VITE_API_KEY`
+empty) is **browser connection mode**: `App.jsx` renders `components/Connection/ConnectionSetupScreen`
+instead of the routes until a connection is stored, and Profile → Connection
+(`modals/UserSettings/ConnectionSettings.jsx`, guide `connection_setup`) changes or forgets it. The
+connection lives in `localStorage["chatai.connection.v1"]` only — never Redux, sync, export or backup —
+and saving reloads the page, because the model list and the clients read the endpoints at start.
+
+`apis/connection.js` is the only reader of `VITE_BACKEND_ENDPOINT`, `VITE_MODELS_ENDPOINT`,
+`VITE_USERDATA_ENDPOINT` and `VITE_API_KEY`; everything else calls `backendEndpoint()`,
+`modelsEndpoint()`, `userDataEndpoint()`, `connectionApiKey()` (through `authHeaders.getApiKey`) and
+`connectionHeaders()` (merged by `authHeaders()` and the SDK's `defaultHeaders`). With a configured
+backend or key they return the env values unchanged and ignore a stored connection. Import it as
+`connection.js`: `config/featureGuides.js` reaches it, and `validate:guides` runs under plain Node.
+
+Two kinds. `openai` is any OpenAI-compatible base URL plus an optional key, called directly from the
+browser, so the endpoint must allow CORS (`https://chat-ai.academiccloud.de/v1` does; its `/models`
+has no `description`, so it gets the simple selector, §4.12). `chatai` is the Chat AI web endpoint
+with the `mod_auth_openidc_session` login cookie. That endpoint sends no CORS headers and a page cannot
+attach another site's cookie, so the calls go to `/__chatai` on the app's own origin, served by
+`vite-plugins/chataiRelay.js` in the dev and preview servers: `/models` and `/user` map to the same
+upstream paths, everything else to `/api/<path>`, and the cookie arrives in `x-chatai-session`. The
+upstream origin is fixed. A login redirect or Apache's HTML 401 becomes a JSON `session_expired`
+error. A static build has no relay: the form probes `/__chatai/__health` and refuses the kind there.
+Vite runs a function returned from `configureServer` as a post hook, so the plugin's hook must not
+return `middlewares.use(...)` (it returns the app, and the dev server then crashes on start).
+The Meta chat only reads the kind and endpoint (`describeConnection`), never the key or cookie, and
+cannot change the connection. `secrets/front-browser.json.sample` is the README quickstart config.
+
 ## 5. Conventions
 
 - **Gradual TypeScript.** `.jsx` and `.tsx` coexist. `front/tsconfig.json` is `strict: false`,

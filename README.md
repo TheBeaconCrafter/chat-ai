@@ -9,7 +9,7 @@ Chat AI, calmer: a fork of the Academic Cloud Chat AI web interface
 </h3>
 
 <p align="center">
-<a href="#what-this-fork-changes"><b>What changed</b></a> | <a href="#before-and-after"><b>Before and after</b></a> | <a href="#quick-installation-guide"><b>Install</b></a> | <a href="https://github.com/gwdg/chat-ai"><b>Upstream</b></a>
+<a href="#what-this-fork-changes"><b>What changed</b></a> | <a href="#before-and-after"><b>Before and after</b></a> | <a href="#local-quickstart"><b>Quickstart</b></a> | <a href="#quick-installation-guide"><b>Install</b></a> | <a href="https://github.com/gwdg/chat-ai"><b>Upstream</b></a>
 </p>
 
 <p align="center">
@@ -25,6 +25,29 @@ same `secrets/front.json`, and migrates an existing profile without losing anyth
 
 The rest of this README after the comparison is the upstream documentation, which still applies
 unchanged.
+
+## Local quickstart
+
+From the repository root, with Node.js 20 or newer. It starts the web interface at
+<http://localhost:8080>; press Ctrl+C to stop it.
+
+```bash
+cd front && npm install && CONFIG_LOCATION=../secrets/front-browser.json.sample npm run dev
+```
+
+The sample config names no backend, so the app starts in **browser connection mode** and asks for the
+API on first load:
+
+- **OpenAI-compatible API** – a base URL and an optional key, for example
+  `https://chat-ai.academiccloud.de/v1` with your [SAIA API key](https://docs.hpc.gwdg.de/services/saia/).
+  The browser calls it directly.
+- **GWDG Chat AI (browser session)** – the Chat AI web endpoint
+  (`https://chat-ai.academiccloud.de/api/chat/completions`) with your Academic Cloud login: paste the
+  value of the `mod_auth_openidc_session` cookie. These calls go through a small relay in the dev and
+  preview server, because a page cannot send another site's cookie; a static build has no relay.
+
+The connection is kept in that browser only (Settings → Profile → Connection changes or forgets it).
+No `back` service is needed in this mode.
 
 ## What this fork changes
 

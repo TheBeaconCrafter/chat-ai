@@ -6,6 +6,7 @@ import path from "path";
 import { createRequire } from "module";
 import { servePrecompressed, staticAssetsBuild } from "./vite-plugins/staticAssets.js";
 import { assertInstalledDependencies } from "./vite-plugins/installedDeps.js";
+import { chataiRelay } from "./vite-plugins/chataiRelay.js";
 
 const require = createRequire(import.meta.url);
 const fasterLatexRoot = path.dirname(
@@ -109,7 +110,8 @@ try {
       console.log("Models path:", value);
     } else if (key == "backendPath") {
       process.env["VITE_BACKEND_ENDPOINT"] = value;
-      console.log("Backend path:", value);
+      // Empty: browser connection mode, the user enters the API in the app.
+      console.log("Backend path:", value || "none (browser connection mode)");
     } else if (key == "userDataPath") {
       process.env["VITE_USERDATA_ENDPOINT"] = value;
       console.log("User data path:", value);
@@ -353,6 +355,9 @@ export default defineConfig(({ mode }) => {
       nodeShimsPlugin(),
       codemodeWithoutIsolation(),
       tikzAssetsPlugin,
+      // Browser connection mode, kind "chatai": the session-cookie relay
+      // (src/apis/connection.js). Unused by an instance with a backendPath.
+      chataiRelay(),
       servePrecompressed(),
       staticAssetsBuild(),
     ],

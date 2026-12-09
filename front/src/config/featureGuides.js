@@ -40,6 +40,7 @@ import { isFeedbackReportEnabled, isChatFeedbackEnabled } from "../apis/feedback
 import { currentBrand } from "./brands.js";
 import { brandConsentGate } from "./consent.js";
 import { brandFeatureFlag } from "./brandFeatures.js";
+import { isBrowserConnectionMode } from "../apis/connection.js";
 
 export const featureGuides = {
   workspace_overview: {
@@ -1391,6 +1392,36 @@ export const featureGuides = {
       },
     ],
   },
+  connection_setup: {
+    titleKey: "feature_guide.connection_setup.title",
+    prompt:
+      "Show where this browser's API connection is managed. An instance without a configured backend asks for an API on first start (an OpenAI-compatible endpoint with an optional key, or the GWDG Chat AI web endpoint with the login session cookie); afterwards the Profile tab's Connection section shows it and can change or disconnect it. The key and cookie stay in this browser.",
+    keywords: ["connection", "api key", "endpoint", "base url", "cookie", "session", "verbindung", "schlüssel"],
+    steps: [
+      {
+        target: ['[data-guide="user-settings"]', ".user-profile-button", ".user-profile-block"],
+        textKey: "feature_guide.connection_setup.step1",
+        completeOnTargetClick: true,
+      },
+      {
+        target: '[data-guide="settings-tab-profile"]',
+        prepare: openUserSettings,
+        textKey: "feature_guide.connection_setup.step2",
+        completeOnTargetClick: true,
+      },
+      {
+        target: '[data-guide="profile-subtab-connection"]',
+        prepare: () => selectProfileSection("connection"),
+        textKey: "feature_guide.connection_setup.step3",
+        completeOnTargetClick: true,
+      },
+      {
+        target: '[data-guide="connection-change"]',
+        prepare: () => selectProfileSection("connection"),
+        textKey: "feature_guide.connection_setup.step4",
+      },
+    ],
+  },
   institution: {
     titleKey: "feature_guide.institution.title",
     prompt:
@@ -2386,6 +2417,8 @@ export const FEATURE_GUIDE_AVAILABILITY = {
   // The Institution screen renders only for a brand that describes itself or
   // narrows something.
   institution: () => hasBrandInstitute(),
+  // The Connection section exists only without a configured backend.
+  connection_setup: () => isBrowserConnectionMode(),
   meta_chat_usage: metaChatAvailable,
   // The catalog buttons live in the Meta page's tutorial strip, which the
   // tutorials feature renders.
@@ -2462,6 +2495,7 @@ export const FEATURE_CATEGORIES = {
   settings: [
     "settings_overview",
     "settings_search",
+    "connection_setup",
     "institution",
     "e2ee",
     "sync_setup",

@@ -1,3 +1,5 @@
+import { connectionApiKey, connectionHeaders } from "./connection.js";
+
 // Optional API key for deployments where the browser calls an API directly
 // instead of going through the OIDC-protected `back` proxy, for example a local
 // SAIA engine. Set `"apiKey"` in front.json to enable it; without a key the
@@ -6,7 +8,7 @@
 // The key is compiled into the bundle by Vite, so treat it as public: it only
 // fits a non-production endpoint such as the local test stack.
 export function getApiKey() {
-  return import.meta.env.VITE_API_KEY || "";
+  return connectionApiKey();
 }
 
 // Fake identity headers for a direct endpoint whose routes normally sit behind
@@ -36,7 +38,7 @@ export function getFakeAuthHeaders() {
 }
 
 export function authHeaders() {
-  const headers = { ...getFakeAuthHeaders() };
+  const headers = { ...getFakeAuthHeaders(), ...connectionHeaders() };
   const apiKey = getApiKey();
   // A configured apiKey wins over a fake Authorization header.
   if (apiKey) headers.Authorization = `Bearer ${apiKey}`;

@@ -4717,11 +4717,116 @@ x-saia-bridge-depth: 2
         away only keeps the rule that makes a rebrand safe: nothing a brand says can add capability.
       </div>
     </section>
+    <section class="feature-page" id="browser-connection"
+             data-title="Browser connection mode"
+             data-category="Platform"
+             data-summary="The user enters the API when front.json names none"
+             data-added="2026-12">
+      <div class="eyebrow">
+        <span>Platform</span>
+        <span class="chip">front/src/apis/connection.js · vite-plugins/chataiRelay.js</span>
+      </div>
+      <h1>Browser connection mode</h1>
+      <p class="lead">
+        A <code>front.json</code> without <code>backendPath</code> and <code>apiKey</code> no longer means a
+        broken app. The front end then asks the user for the API on first load and keeps the answer in that
+        browser: either any OpenAI-compatible endpoint, called directly with an optional key, or the GWDG
+        Chat AI web endpoint with the user's own login session cookie, which has to pass through a
+        same-origin relay in the Vite server. No <code>back</code> service is involved in either case.
+      </p>
+
+      <h2>The 100-foot view</h2>
+      <p class="section-note">Two kinds; only the session-cookie kind needs a server hop.</p>
+
+      <div class="flow-wrap">
+        <div class="flow" role="img"
+             aria-label="The browser reads the stored connection; an OpenAI-compatible endpoint is called directly, while the Chat AI session goes through the Vite server's /__chatai relay to chat-ai.academiccloud.de with the cookie attached.">
+          <div class="node kind-secret">
+            <div class="node-kicker">1 · Browser</div>
+            <div class="node-title">localStorage</div>
+            <div class="node-sub"><code>chatai.connection.v1</code></div>
+            <span class="sees can">key or session cookie</span>
+          </div>
+          <div class="flow-arrow" aria-hidden="true"><span>same origin</span></div>
+          <div class="node kind-opaque">
+            <div class="node-kicker">2 · Relay (chatai only)</div>
+            <div class="node-title"><code>/__chatai</code></div>
+            <div class="node-sub">Vite dev / preview middleware</div>
+            <span class="sees cannot">stores nothing</span>
+          </div>
+          <div class="flow-arrow" aria-hidden="true"><span>cookie</span></div>
+          <div class="node kind-edge">
+            <div class="node-kicker">3 · Upstream</div>
+            <div class="node-title"><code>chat-ai.academiccloud.de</code></div>
+            <div class="node-sub"><code>/api/*</code>, <code>/models</code>, <code>/user</code> · or any <code>/v1</code> API directly</div>
+            <span class="sees can">the user's account</span>
+          </div>
+        </div>
+        <div class="flow-legend">
+          <span><i class="swatch green"></i> holds the credential</span>
+          <span><i class="swatch grey"></i> forwards only</span>
+          <span>An OpenAI-compatible endpoint skips node 2; it must allow CORS (the SAIA <code>/v1</code> API does).</span>
+        </div>
+      </div>
+
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><b>The mode is decided by the build input.</b> <code>isBrowserConnectionMode()</code> is true
+          when <code>VITE_BACKEND_ENDPOINT</code> and <code>VITE_API_KEY</code> are both empty. A deployment
+          with either keeps its configured endpoints, and a stored connection is ignored there.</li>
+        <li><b>Nothing renders until a connection exists.</b> <code>App.jsx</code> shows
+          <code>ConnectionSetupScreen</code> instead of the routes while <code>needsConnectionSetup()</code>.
+          Saving reloads, because the model list and every client read the endpoints at start.</li>
+        <li><b>Every endpoint consumer asks one module.</b> <code>backendEndpoint()</code>,
+          <code>modelsEndpoint()</code>, <code>userDataEndpoint()</code>, <code>connectionApiKey()</code> and
+          <code>connectionHeaders()</code> replace the direct <code>import.meta.env.VITE_*</code> reads in the
+          chat client, the SDK path, the agent, audio, conversion, embeddings, the tunnel and the bridge.</li>
+        <li><b>The cookie kind goes through the relay.</b> A page cannot attach a cookie to another site's
+          request, and the web endpoint sends no CORS headers. The relay takes the value from
+          <code>x-chatai-session</code>, sends it as <code>mod_auth_openidc_session</code> to the fixed
+          upstream, streams the answer back and turns a login redirect or Apache's HTML 401 into a JSON
+          <code>session_expired</code> error.</li>
+      </ol>
+
+      <h2>Components</h2>
+      <table class="table">
+        <thead><tr><th>Piece</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td><code>apis/connection.js</code></td><td>Mode, storage, endpoint and header accessors, model-list test</td></tr>
+          <tr><td><code>components/Connection/*</code></td><td>First-run screen and the shared form</td></tr>
+          <tr><td><code>modals/UserSettings/ConnectionSettings.jsx</code></td><td>Profile → Connection: change or forget</td></tr>
+          <tr><td><code>vite-plugins/chataiRelay.js</code></td><td>The same-origin relay in the dev and preview servers</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Invariants worth keeping</h2>
+      <ul class="checks">
+        <li>No code outside <code>apis/connection.js</code> reads <code>VITE_BACKEND_ENDPOINT</code>,
+          <code>VITE_MODELS_ENDPOINT</code>, <code>VITE_USERDATA_ENDPOINT</code> or <code>VITE_API_KEY</code>.</li>
+        <li>The key and the cookie never leave that browser's storage except in requests to the chosen API:
+          not synced, exported, backed up, or reported to the Meta chat (<code>describeConnection</code>).</li>
+        <li>The relay's upstream origin is fixed, so it cannot be pointed at another host.</li>
+      </ul>
+      <h3>Limits</h3>
+      <ul class="checks limits">
+        <li>A static build has no relay; the cookie kind then cannot be saved, the form says so.</li>
+        <li>The session cookie expires with the Academic Cloud login and has to be pasted again.</li>
+        <li><code>back</code>-only routes (MCP gateway, Arcana Tools, <code>/bridge/*</code>) are absent, as in
+          any direct mode.</li>
+      </ul>
+
+      <h2>Where to look</h2>
+      <ul class="paths">
+        <li><span class="mono">front/src/apis/connection.js</span> - the whole policy</li>
+        <li><span class="mono">front/vite-plugins/chataiRelay.js</span> - the relay and its path map</li>
+        <li><span class="mono">secrets/front-browser.json.sample</span> - the config the README quickstart uses</li>
+      </ul>
+    </section>
     <footer class="page-footer">
       <p>
         Sources: the repository at <span class="mono">gwdg/chat-ai</span>, its developer notes and the
         feature documents under <span class="mono">docs/</span>. Facts are checked against the code on
-        25 November 2026; this page is a reading aid, not a specification.
+        9 December 2026; this page is a reading aid, not a specification.
       </p>
       <p>
         Not covered here on purpose: visual polish and sidebar work, tutorial copy, and internal

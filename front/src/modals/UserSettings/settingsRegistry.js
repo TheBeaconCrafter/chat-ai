@@ -6,6 +6,7 @@ import {
 } from "../../config/brandPolicy";
 import { brandConsentGate } from "../../config/consent";
 import { isFeatureEnabled } from "../../config/deployment";
+import { isBrowserConnectionMode } from "../../apis/connection.js";
 import {
   isAgentsEnabled,
   isChoicesEnabled,
@@ -36,6 +37,15 @@ export const SETTINGS_REGISTRY = [
     section: "user",
     labelKey: "user_settings.profile.sections.user",
     descriptionKey: "user_settings.tabs.profile.description",
+  },
+  {
+    id: "connection",
+    tab: "profile",
+    section: "connection",
+    labelKey: "user_settings.profile.sections.connection",
+    descriptionKey: "connection.setup_intro",
+    extraKeys: ["connection.kind_openai", "connection.kind_chatai", "connection.api_key"],
+    available: () => isBrowserConnectionMode(),
   },
   {
     id: "institution",

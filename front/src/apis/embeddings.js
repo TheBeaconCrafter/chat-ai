@@ -1,4 +1,5 @@
 import { authHeaders } from "./authHeaders";
+import { backendEndpoint } from "./connection.js";
 
 // The documented SAIA embedding model. It is not listed in `/models`, so it is
 // configured (`embeddingModel` in front.json) rather than discovered.
@@ -32,7 +33,7 @@ export async function createEmbeddings(
   signal?.addEventListener?.("abort", onAbort);
   try {
     const response = await fetch(
-      `${import.meta.env.VITE_BACKEND_ENDPOINT}/embeddings`,
+      `${backendEndpoint()}/embeddings`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json", ...authHeaders() },

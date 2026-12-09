@@ -10,6 +10,8 @@ import SyncOnboardingWatcher from "./components/Others/SyncOnboardingWatcher";
 import BrandConsentGate from "./components/Others/BrandConsentGate";
 import { ToastProvider } from "./components/Others/ToastProvider";
 import { ModalProvider } from "./modals/ModalContext";
+import ConnectionSetupScreen from "./components/Connection/ConnectionSetupScreen";
+import { needsConnectionSetup } from "./apis/connection";
 import { FilePreviewProvider } from "./context/FilePreviewContext";
 import { FeatureGuideProvider } from "./context/FeatureGuideContext";
 import { requestPersistentStorage } from "./utils/storagePersistence";
@@ -80,6 +82,9 @@ function App() {
       <ToastProvider/>
       <AgentConflictWatcher />
       <ColdStartWatcher />
+      {needsConnectionSetup() ? (
+        <ConnectionSetupScreen />
+      ) : (
       <ModalProvider>
         <BrandConsentGate />
         {isSyncEnabled() && <SyncOnboardingWatcher />}
@@ -89,6 +94,7 @@ function App() {
           </FeatureGuideProvider>
         </FilePreviewProvider>
       </ModalProvider>
+      )}
     </BrowserRouter>
   );
 }

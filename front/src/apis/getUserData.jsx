@@ -1,5 +1,6 @@
 // Fetches authenticated user's profile data from the server
 import { authHeaders } from "./authHeaders";
+import { userDataEndpoint } from "./connection.js";
 
 // The profile is read by the page and by the brand resolver. Share one request
 // per page load, but never cache a failure: a direct engine may gain the route
@@ -14,7 +15,7 @@ export const getUserDataCached = async () => {
 };
 
 export const getUserData = async () => {
-  const endpoint = import.meta.env.VITE_USERDATA_ENDPOINT;
+  const endpoint = userDataEndpoint();
   // Direct endpoints (a local SAIA engine) have no user/profile route; skip the
   // call instead of requesting an undefined URL. `userData` then stays null.
   if (!endpoint) return null;

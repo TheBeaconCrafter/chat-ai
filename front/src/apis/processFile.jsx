@@ -1,5 +1,6 @@
 // PDF processing function
 import { authHeaders } from "./authHeaders";
+import { backendEndpoint } from "./connection.js";
 
 export const processFile = async (file) => {
   try {
@@ -11,7 +12,7 @@ export const processFile = async (file) => {
     formData.append("include_images", "false");
 
     const response = await fetch(
-      import.meta.env.VITE_BACKEND_ENDPOINT + "/documents/convert/file",
+      backendEndpoint() + "/documents/convert/file",
       {
         method: "POST",
         headers: authHeaders(),

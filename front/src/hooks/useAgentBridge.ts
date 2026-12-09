@@ -33,6 +33,7 @@ import { joinPath } from "../workspace/paths";
 import type { BrowserProvider } from "../workspace/providers/browser";
 import type { FileProvider } from "../workspace/providers/types";
 import { useToast } from "./useToast";
+import { backendEndpoint } from "../apis/connection.js";
 
 type BridgeStatus = "off" | "connecting" | "online" | "offline" | "error";
 
@@ -90,10 +91,7 @@ type BridgeInput = {
   rootProvider: BrowserProvider | null;
 };
 
-const BACKEND = String(import.meta.env.VITE_BACKEND_ENDPOINT || "").replace(
-  /\/+$/,
-  "",
-);
+const backendBase = () => String(backendEndpoint() || "").replace(/\/+$/, "");
 /**
  * The host that serves `/bridge/*` for a direct agent, when it is not `backendPath`.
  *
@@ -138,7 +136,7 @@ export const bridgeBaseFor = (
       backend ||
       (typeof window !== "undefined" ? window.location.origin : "");
 
-const bridgeBase = (agent: any) => bridgeBaseFor(agent, BACKEND);
+const bridgeBase = (agent: any) => bridgeBaseFor(agent, backendBase());
 
 /**
  * Whether this bridge has to travel through the model endpoint.

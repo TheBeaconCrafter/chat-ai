@@ -62,6 +62,7 @@ import {
 } from "../apis/opencodeAgents";
 import { FILE_SEARCH_MARKER, FILE_STAT_MARKER } from "./gitLog";
 import { semanticSearchMessages } from "./semanticSearch";
+import { describeConnection } from "../apis/connection.js";
 
 const MAX_CONVERSATIONS = 400;
 const MAX_CONTEXT_CHARS = 60000;
@@ -103,6 +104,22 @@ function memoryGroupName(userSettings, groupId) {
   return (
     memoryGroupsFor(userSettings).find((group) => group.id === id)?.name || id
   );
+}
+
+/**
+ * The API connection: set by the deployment, or entered in this browser
+ * (Profile → Connection). The key and session cookie never reach the model, and
+ * the Meta chat cannot change the connection, because it carries credentials.
+ */
+function connectionSettingLine() {
+  const info = describeConnection();
+  if (info.mode !== "browser") return "- API connection: configured by this deployment.";
+  if (!info.configured) return "- API connection: browser mode, not configured yet.";
+  const kind =
+    info.kind === "chatai"
+      ? "GWDG Chat AI web endpoint with the user's login session"
+      : `OpenAI-compatible endpoint ${info.endpoint} (${info.hasKey ? "with" : "without"} API key)`;
+  return `- API connection: entered in this browser — ${kind}. Changed only by the user in Settings → Profile → Connection (/settings/profile/connection); never ask for or repeat a key or cookie.`;
 }
 
 function buildSettingsLines(userSettings = {}, interfaceSettings = {}) {
@@ -197,6 +214,7 @@ function buildSettingsLines(userSettings = {}, interfaceSettings = {}) {
       : []),
     `- Request timeout: ${Math.round((userSettings.timeout ?? 300000) / 1000)} seconds`,
     `- End-to-end encryption: ${e2eeKeys.length} key${e2eeKeys.length === 1 ? "" : "s"} configured; encrypted models: ${keyedModels.length ? keyedModels.join(", ") : "none"}`,
+    connectionSettingLine(),
     `- Encrypted server synchronization (settings sync): ${userSettings.sync?.enabled === true ? "enabled" : "disabled"}; automatic sync: ${userSettings.sync?.auto !== false ? "on" : "off"}. The vault key and passphrase are never available to the Meta chat; creating or unlocking the copy happens in Data settings.`,
     `- Suggest follow-up prompts: ${yesNo(userSettings.suggest_user_prompts)}`,
     ...(isAgentsEnabled() || isFeatureEnabled("mcp_servers")
