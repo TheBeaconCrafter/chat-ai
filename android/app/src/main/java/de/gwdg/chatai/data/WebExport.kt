@@ -14,21 +14,29 @@ import kotlinx.serialization.json.put
  * a string or an OpenAI content array; settings are flattened onto the conversation.
  */
 object WebExport {
-    fun export(conversations: List<Conversation>, version: String): JsonObject = buildJsonObject {
+    fun export(conversations: List<Conversation>, version: String, folders: List<Folder> = emptyList()): JsonObject = buildJsonObject {
+        val names = folders.associate { it.id to it.name }
         put("conversations", buildJsonArray {
-            for (c in conversations.filterNot { it.isDraft }) add(conversationJson(c))
+            for (c in conversations.filterNot { it.isDraft }) add(conversationJson(c, names))
         })
         put("version", version)
     }
 
-    private fun conversationJson(c: Conversation): JsonObject = buildJsonObject {
+    private fun conversationJson(c: Conversation, folderNames: Map<String, String>): JsonObject = buildJsonObject {
         put("id", c.id)
         put("title", c.title.ifBlank { "Untitled Chat" })
-        put("folderId", JsonNull)
-        put("folderName", JsonNull)
+        val folderName = c.folderId?.let { folderNames[it] }
+        if (folderName != null) { put("folderId", c.folderId); put("folderName", folderName) }
+        else { put("folderId", JsonNull); put("folderName", JsonNull) }
+        c.persona?.let { p ->
+            put("persona", buildJsonObject {
+                put("title", p.title); put("description", p.description); p.path?.let { put("path", it) }
+            })
+        }
         put("messages", buildJsonArray {
             add(buildJsonObject { put("role", "system"); put("content", c.settings.systemPrompt) })
             for (m in c.messages) {
+                if (m.role == "info") { add(buildJsonObject { put("role", "info"); put("content", m.text) }); continue }
                 if (m.role != "user" && m.role != "assistant") continue
                 val images = m.attachments.mapNotNull { it.dataUrl } + m.images
                 val text = if (m.role == "user") m.text + m.attachments.filter { it.text != null }
@@ -92,9 +100,16 @@ object WebExport {
                     attachments = images.mapIndexed { i, url -> Attachment("image-${i + 1}", url.substringAfter("data:").substringBefore(';'), dataUrl = url) },
                 )
                 "assistant" -> if (text.isNotEmpty() || images.isNotEmpty()) messages += Message(role = "assistant", text = text, images = images)
+                // A persona's greeting (web: role "info", rendered like an answer, never sent).
+                "info" -> if (text.isNotBlank()) messages += Message(role = "info", text = text)
             }
         }
         if (messages.isEmpty()) return null
+        val personaSrc = o["persona"].obj()
+        val persona = when {
+            personaSrc != null -> personaSrc["title"].str()?.let { Persona(personaSrc["path"].str(), it, personaSrc["description"].str().orEmpty()) }
+            else -> null
+        }
         val settingsSrc = o["settings"].obj() ?: o
         val model = settingsSrc["model"].let { it.str() ?: it["id"].str() }?.takeIf { it.isNotBlank() }
         val tools = settingsSrc["tools"].obj()?.mapNotNull { (k, v) -> v.bool()?.let { k to it } }?.toMap()
@@ -115,6 +130,14 @@ object WebExport {
                 enableTools = settingsSrc["enable_tools"].bool() ?: false,
             ),
             messages = messages,
+            folderId = o["folderId"].str(),
+            persona = persona,
         )
+    }
+
+    /** conversation id → topic name, so an import can recreate topics by name like the web. */
+    fun folderNames(json: JsonElement): Map<String, String> {
+        val list = json["conversations"].arr() ?: json.arr() ?: return emptyMap()
+        return list.mapNotNull { c -> val id = c["id"].str(); val n = c["folderName"].str(); if (id != null && !n.isNullOrBlank()) id to n else null }.toMap()
     }
 }

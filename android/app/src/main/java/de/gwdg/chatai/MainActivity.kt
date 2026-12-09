@@ -31,6 +31,13 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.gwdg.chatai.ui.ChatScreen
+import de.gwdg.chatai.ui.LocalHapticsEnabled
+import de.gwdg.chatai.ui.PredictiveBackPage
+import de.gwdg.chatai.ui.WorkspaceScreen
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.runtime.CompositionLocalProvider
 import de.gwdg.chatai.ui.LoginScreen
 import de.gwdg.chatai.ui.SettingsScreen
 import de.gwdg.chatai.ui.theme.ChatAiTheme
@@ -45,10 +52,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             val state by vm.state.collectAsStateWithLifecycle()
-            ChatAiTheme(state.prefs.theme) {
+            ChatAiTheme(state.prefs.theme, state.prefs.pureBlack) {
+              CompositionLocalProvider(LocalHapticsEnabled provides state.prefs.haptics) {
                 val dark = LocalDark.current
                 val web = LocalWeb.current
-                LaunchedEffect(dark) {
+                LaunchedEffect(dark, web.base100) {
                     val transparent = android.graphics.Color.TRANSPARENT
                     enableEdgeToEdge(
                         statusBarStyle = if (dark) SystemBarStyle.dark(transparent) else SystemBarStyle.light(transparent, transparent),
@@ -61,24 +69,43 @@ class MainActivity : ComponentActivity() {
                 val notice: (String) -> Unit = { text -> if (text.isNotBlank()) scope.launch { snackbar.showSnackbar(text) } }
                 LaunchedEffect(Unit) { vm.notices.collect { notice(it) } }
                 var settings by rememberSaveable { mutableStateOf(false) }
+                var workspace by rememberSaveable { mutableStateOf<String?>(null) }
 
                 Box(Modifier.fillMaxSize().background(web.base100)) {
                     if (state.ready) {
-                        val screen = when {
-                            state.connection == null -> "login"
-                            settings -> "settings"
-                            else -> "chat"
-                        }
-                        AnimatedContent(screen, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "screen") { s ->
-                            when (s) {
-                                "login" -> LoginScreen(vm)
-                                "settings" -> SettingsScreen(state, vm, onBack = { settings = false }, onNotice = notice)
-                                else -> ChatScreen(state, vm, onOpenSettings = { settings = true }, onNotice = notice)
+                        AnimatedContent(state.connection == null, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "screen") { login ->
+                            if (login) LoginScreen(vm)
+                            else Box(Modifier.fillMaxSize()) {
+                                // The chat stays composed under every page, so a predictive back
+                                // gesture on a page reveals it instead of an empty frame.
+                                ChatScreen(
+                                    state, vm,
+                                    onOpenSettings = { settings = true },
+                                    onOpenWorkspace = { workspace = it },
+                                    onNotice = notice,
+                                )
+                                val enter = slideInHorizontally { it / 4 } + fadeIn()
+                                val exit = slideOutHorizontally { it / 4 } + fadeOut()
+                                AnimatedVisibility(workspace != null, enter = enter, exit = exit) {
+                                    var shown by remember { mutableStateOf(workspace) }
+                                    workspace?.let { shown = it }
+                                    shown?.let { id ->
+                                        PredictiveBackPage(onBack = { workspace = null }) {
+                                            WorkspaceScreen(state, vm, id, onBack = { workspace = null }, onOpenChat = { workspace = null })
+                                        }
+                                    }
+                                }
+                                AnimatedVisibility(settings, enter = enter, exit = exit) {
+                                    PredictiveBackPage(onBack = { settings = false }) {
+                                        SettingsScreen(state, vm, onBack = { settings = false }, onNotice = notice)
+                                    }
+                                }
                             }
                         }
                     }
                     SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).imePadding().navigationBarsPadding().padding(bottom = 120.dp))
                 }
+              }
             }
         }
     }

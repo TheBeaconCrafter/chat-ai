@@ -66,9 +66,9 @@ import java.time.LocalDate
 fun SettingsScreen(state: UiState, vm: ChatViewModel, onBack: () -> Unit, onNotice: (String) -> Unit) {
     val web = LocalWeb.current
     val context = LocalContext.current
+    val haptics = rememberHaptics()
     var confirmClear by remember { mutableStateOf(false) }
     var confirmSignOut by remember { mutableStateOf(false) }
-    BackHandler(onBack = onBack)
 
     val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         uri ?: return@rememberLauncherForActivityResult
@@ -140,10 +140,23 @@ fun SettingsScreen(state: UiState, vm: ChatViewModel, onBack: () -> Unit, onNoti
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 modes.forEachIndexed { i, (mode, label) ->
                     SegmentedButton(
-                        selected = state.prefs.theme == mode, onClick = { vm.setTheme(mode) },
+                        selected = state.prefs.theme == mode, onClick = { haptics.tick(); vm.setTheme(mode) },
                         shape = SegmentedButtonDefaults.itemShape(i, modes.size), label = { Text(stringResource(label)) },
                     )
                 }
+            }
+
+            Spacer(Modifier.height(10.dp))
+            Card {
+                SwitchRow(
+                    null, stringResource(R.string.settings_pure_black), state.prefs.pureBlack,
+                    { on -> vm.updatePrefs { it.copy(pureBlack = on) } }, hint = stringResource(R.string.settings_pure_black_hint),
+                )
+                HorizontalDivider(color = web.base300.copy(alpha = 0.6f), modifier = Modifier.padding(horizontal = 14.dp))
+                SwitchRow(
+                    null, stringResource(R.string.settings_haptics), state.prefs.haptics,
+                    { on -> vm.updatePrefs { it.copy(haptics = on) } }, hint = stringResource(R.string.settings_haptics_hint),
+                )
             }
 
             // Chat
@@ -199,7 +212,7 @@ private fun webVersion(context: android.content.Context): String = runCatching {
 @Composable
 private fun UsageBar(label: String, limit: Limit) {
     val web = LocalWeb.current
-    val fmt = NumberFormat.getNumberInstance().apply { maximumFractionDigits = 1 }
+    val fmt = NumberFormat.getNumberInstance().apply { minimumFractionDigits = 0; maximumFractionDigits = 2 }
     Column(Modifier.padding(vertical = 4.dp)) {
         Row {
             Text(label, fontSize = 13.sp, modifier = Modifier.weight(1f), color = web.baseContent.copy(alpha = 0.75f))
@@ -217,7 +230,7 @@ private fun UsageBar(label: String, limit: Limit) {
 }
 
 @Composable
-private fun ActionRow(icon: ImageVector, label: String, hint: String? = null, danger: Boolean = false, onClick: () -> Unit) {
+fun ActionRow(icon: ImageVector, label: String, hint: String? = null, danger: Boolean = false, onClick: () -> Unit) {
     val web = LocalWeb.current
     val ink = if (danger) web.error else web.baseContent
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -59,12 +59,14 @@ class ChatApi(
             model: ModelInfo?,
             stream: Boolean = true,
             now: Date = Date(),
+            /** Extra system context, e.g. the files of attached workspaces. */
+            context: String? = null,
         ): JsonObject {
             val settings = conversation.settings
             val modelId = settings.model ?: model?.id
             // External models never get the gateway tools, like the web (brand + data-safety rule).
             val toolsActive = settings.enableTools && model?.external != true
-            var system = settings.systemPrompt
+            var system = settings.systemPrompt + context.orEmpty()
             if (toolsActive) {
                 val date = DateFormat.getDateTimeInstance().format(now)
                 system = "\n\n--- Begin System Context ---\nCurrent Date: $date\n--- End System Context ---$system"

@@ -23,6 +23,16 @@ import de.gwdg.chatai.data.ThemeMode
 import de.gwdg.chatai.data.ThinkText
 import de.gwdg.chatai.data.UserInfo
 import de.gwdg.chatai.data.WebExport
+import de.gwdg.chatai.data.Folder
+import de.gwdg.chatai.data.LibraryStore
+import de.gwdg.chatai.data.Persona
+import de.gwdg.chatai.data.PersonaCatalog
+import de.gwdg.chatai.data.PersonaEntry
+import de.gwdg.chatai.data.Workspace
+import de.gwdg.chatai.data.WorkspaceContext
+import de.gwdg.chatai.data.WorkspaceFile
+import android.net.Uri
+import android.provider.OpenableColumns
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -47,6 +57,11 @@ data class UiState(
     val coldStart: Boolean = false,
     val sessionExpired: Boolean = false,
     val prefs: AppPrefs = AppPrefs(),
+    val folders: List<Folder> = emptyList(),
+    val workspaces: List<Workspace> = emptyList(),
+    val personas: List<PersonaEntry> = emptyList(),
+    val personasLoading: Boolean = false,
+    val personasError: String? = null,
 ) {
     val currentModel: ModelInfo?
         get() = models.firstOrNull { it.id == current.settings.model } ?: models.firstOrNull()
@@ -56,6 +71,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     private val connections = ConnectionStore(app)
     private val store = ConversationStore(app)
     private val prefsStore = PrefsStore(app)
+    private val library = LibraryStore(app)
+    private val personaCatalog = PersonaCatalog(app)
 
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state
@@ -72,9 +89,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 ModelDefaults.load(app)
                 Triple(connections.load(), prefsStore.load(), store.list())
             }
+            val (folders, workspaces) = withContext(Dispatchers.IO) { library.folders() to library.workspaces() }
             _state.update {
                 it.copy(
-                    ready = true, connection = conn, prefs = prefs,
+                    ready = true, connection = conn, prefs = prefs, folders = folders, workspaces = workspaces,
                     conversations = list.filterNot(Conversation::isDraft),
                     current = newConversation(prefs),
                 )
@@ -86,7 +104,13 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun newConversation(prefs: AppPrefs = _state.value.prefs) = Conversation(
+    private fun newConversation(
+        prefs: AppPrefs = _state.value.prefs,
+        folderId: String? = null,
+        workspaceIds: List<String> = emptyList(),
+    ) = Conversation(
+        folderId = folderId,
+        workspaceIds = workspaceIds,
         settings = ChatSettings(
             model = prefs.defaultModel,
             temperature = prefs.temperature,
@@ -175,9 +199,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- chats --------------------------------------------------------------------
 
-    fun newChat() {
+    fun newChat(folderId: String? = null, workspaceId: String? = null) {
         if (_state.value.streaming) stop()
-        val c = newConversation()
+        val c = newConversation(folderId = folderId, workspaceIds = listOfNotNull(workspaceId))
         _state.update { it.copy(current = c) }
         fixModel()
     }
@@ -288,7 +312,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
         sendJob = viewModelScope.launch {
             val acc = StreamAccumulator()
-            val body = ChatApi.buildRequest(start.copy(settings = start.settings.copy(model = modelId)), model)
+            val context = withContext(Dispatchers.IO) { workspaceContext(start) }
+            val body = ChatApi.buildRequest(start.copy(settings = start.settings.copy(model = modelId)), model, context = context)
             var error: String? = null
             var lastPaint = 0L
             fun paint(final: Boolean = false) {
@@ -346,13 +371,163 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     fun exportJson(): String = AppJson.encodeToString(
         kotlinx.serialization.json.JsonObject.serializer(),
-        WebExport.export(_state.value.conversations, BuildConfig.VERSION_NAME),
+        WebExport.export(_state.value.conversations, BuildConfig.VERSION_NAME, _state.value.folders),
     )
 
     fun importJson(text: String): Int {
-        val imported = runCatching { WebExport.import(AppJson.parseToJsonElement(text)) }.getOrElse { return -1 }
-        imported.forEach { persist(it) }
+        val json = runCatching { AppJson.parseToJsonElement(text) }.getOrElse { return -1 }
+        val imported = runCatching { WebExport.import(json) }.getOrElse { return -1 }
+        val names = WebExport.folderNames(json)
+        imported.forEach { c ->
+            // Topics travel by name (the web's folderName); ids of another device mean nothing here.
+            val folderId = names[c.id]?.let { name -> (_state.value.folders.firstOrNull { it.name == name } ?: createFolder(name)).id }
+            persist(c.copy(folderId = folderId, workspaceIds = c.workspaceIds.filter { id -> _state.value.workspaces.any { it.id == id } }))
+        }
         return imported.size
+    }
+
+    // ---- topics -------------------------------------------------------------------
+
+    private fun saveFolders(list: List<Folder>) {
+        _state.update { it.copy(folders = list) }
+        viewModelScope.launch(Dispatchers.IO) { library.saveFolders(list) }
+    }
+
+    fun createFolder(name: String, color: String? = null): Folder {
+        val f = Folder(name = name.trim().ifEmpty { "Topic" }, color = color)
+        saveFolders(_state.value.folders + f)
+        return f
+    }
+
+    fun updateFolder(id: String, block: (Folder) -> Folder) =
+        saveFolders(_state.value.folders.map { if (it.id == id) block(it) else it })
+
+    /** Deleting a topic keeps its chats; they move back to the unsorted list (web behaviour). */
+    fun deleteFolder(id: String) {
+        _state.value.conversations.filter { it.folderId == id }.forEach { mutate(it.id) { c -> c.copy(folderId = null) } }
+        if (_state.value.current.folderId == id) _state.update { it.copy(current = it.current.copy(folderId = null)) }
+        saveFolders(_state.value.folders.filterNot { it.id == id })
+    }
+
+    fun moveToFolder(conversationId: String, folderId: String?) {
+        val s = _state.value
+        if (s.current.id == conversationId && s.current.isDraft) _state.update { it.copy(current = it.current.copy(folderId = folderId)) }
+        else mutate(conversationId) { it.copy(folderId = folderId) }
+    }
+
+    // ---- workspaces ---------------------------------------------------------------
+
+    private fun saveWorkspaces(list: List<Workspace>) {
+        _state.update { it.copy(workspaces = list) }
+        viewModelScope.launch(Dispatchers.IO) { library.saveWorkspaces(list) }
+    }
+
+    fun createWorkspace(name: String, color: String? = null): Workspace {
+        val w = Workspace(name = name.trim().ifEmpty { "Workspace" }, color = color)
+        saveWorkspaces(_state.value.workspaces + w)
+        return w
+    }
+
+    fun updateWorkspace(id: String, block: (Workspace) -> Workspace) =
+        saveWorkspaces(_state.value.workspaces.map { if (it.id == id) block(it).copy(lastModified = System.currentTimeMillis()) else it })
+
+    fun deleteWorkspace(id: String) {
+        val w = _state.value.workspaces.firstOrNull { it.id == id } ?: return
+        _state.value.conversations.filter { id in it.workspaceIds }.forEach { mutate(it.id) { c -> c.copy(workspaceIds = c.workspaceIds - id) } }
+        if (id in _state.value.current.workspaceIds) _state.update { it.copy(current = it.current.copy(workspaceIds = it.current.workspaceIds - id)) }
+        saveWorkspaces(_state.value.workspaces.filterNot { it.id == id })
+        viewModelScope.launch(Dispatchers.IO) { w.files.forEach { library.deleteFile(it.id) } }
+    }
+
+    /** Attaches or detaches the open chat (a draft keeps the link until its first send). */
+    fun toggleWorkspace(workspaceId: String) {
+        val c = _state.value.current
+        val ids = if (workspaceId in c.workspaceIds) c.workspaceIds - workspaceId else c.workspaceIds + workspaceId
+        if (c.isDraft) _state.update { it.copy(current = c.copy(workspaceIds = ids)) } else persist(c.copy(workspaceIds = ids))
+    }
+
+    fun detachChat(workspaceId: String, conversationId: String) =
+        mutate(conversationId) { it.copy(workspaceIds = it.workspaceIds - workspaceId) }
+
+    fun addWorkspaceFiles(workspaceId: String, uris: List<Uri>) {
+        val app = getApplication<Application>()
+        viewModelScope.launch {
+            val added = withContext(Dispatchers.IO) {
+                uris.mapNotNull { uri ->
+                    runCatching {
+                        var name = uri.lastPathSegment ?: "file"
+                        app.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                            if (c.moveToFirst()) c.getString(0)?.let { name = it }
+                        }
+                        val mime = app.contentResolver.getType(uri) ?: "application/octet-stream"
+                        val bytes = app.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@runCatching null
+                        if (bytes.size > MAX_WORKSPACE_FILE) { notify(app.getString(R.string.attach_too_large, name)); return@runCatching null }
+                        val f = WorkspaceFile(name = name, mime = mime, size = bytes.size.toLong())
+                        library.writeFile(f.id, bytes)
+                        f
+                    }.getOrNull()
+                }
+            }
+            if (added.isNotEmpty()) updateWorkspace(workspaceId) { it.copy(files = it.files + added) }
+        }
+    }
+
+    fun removeWorkspaceFile(workspaceId: String, fileId: String) {
+        updateWorkspace(workspaceId) { it.copy(files = it.files.filterNot { f -> f.id == fileId }) }
+        viewModelScope.launch(Dispatchers.IO) { library.deleteFile(fileId) }
+    }
+
+    fun readWorkspaceText(fileId: String): String? =
+        runCatching { library.fileOf(fileId).takeIf { it.exists() }?.readText() }.getOrNull()
+
+    private fun workspaceContext(c: Conversation): String? {
+        val attached = _state.value.workspaces.filter { it.id in c.workspaceIds }
+        return WorkspaceContext.build(attached) { readWorkspaceText(it) }
+    }
+
+    // ---- personas -----------------------------------------------------------------
+
+    fun loadPersonas(force: Boolean = false) {
+        if (_state.value.personasLoading) return
+        if (!force && _state.value.personas.isNotEmpty()) return
+        viewModelScope.launch {
+            _state.update { it.copy(personasLoading = true, personasError = null) }
+            try {
+                val list = personaCatalog.list(force)
+                _state.update { it.copy(personas = list, personasLoading = false) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.update { it.copy(personasLoading = false, personasError = e.message ?: e.toString()) }
+            }
+        }
+    }
+
+    /** Starts a chat from a persona, like the web's `PersonaStartLink` → `useImportConversation`. */
+    fun startPersona(entry: PersonaEntry, folderId: String? = null, workspaceId: String? = null) {
+        if (_state.value.streaming) stop()
+        viewModelScope.launch {
+            try {
+                val data = personaCatalog.load(entry.path)
+                val base = WebExport.import(data).firstOrNull()
+                val prefs = _state.value.prefs
+                val fresh = newConversation(prefs, folderId, listOfNotNull(workspaceId))
+                val c = fresh.copy(
+                    title = entry.title,
+                    persona = Persona(entry.path, entry.title, entry.description),
+                    messages = base?.messages.orEmpty().filter { it.role == "info" },
+                    settings = base?.settings?.let { s ->
+                        s.copy(model = s.model?.takeIf { id -> _state.value.models.any { it.id == id } } ?: fresh.settings.model)
+                    } ?: fresh.settings,
+                )
+                _state.update { it.copy(current = c) }
+                fixModel()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                notify(e.message ?: e.toString())
+            }
+        }
     }
 
     fun clearChats() {
@@ -362,6 +537,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     companion object {
+        const val MAX_WORKSPACE_FILE = 20 * 1024 * 1024
         const val TITLE_PROMPT = "Create a very short title (maximum 4 words) for this conversation that captures its main topic. Respond only with the title - no quotes, punctuation, or additional text."
 
         fun cleanTitle(raw: String): String = ThinkText.answerOnly(raw)

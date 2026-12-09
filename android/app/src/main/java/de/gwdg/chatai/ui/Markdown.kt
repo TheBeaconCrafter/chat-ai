@@ -13,6 +13,7 @@ import com.mikepenz.markdown.compose.elements.MarkdownHighlightedCodeFence
 import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.m3.markdownColor
 import com.mikepenz.markdown.m3.markdownTypography
+import com.mikepenz.markdown.model.rememberMarkdownState
 import de.gwdg.chatai.ui.theme.LocalDark
 import de.gwdg.chatai.ui.theme.LocalWeb
 import dev.snipme.highlights.Highlights
@@ -26,8 +27,11 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier) {
     val highlights = remember(dark) { Highlights.Builder().theme(SyntaxThemes.default(darkMode = dark)) }
     val body = TextStyle(fontSize = 16.sp, lineHeight = 25.sp, color = web.baseContent)
     val code = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 19.sp, color = web.baseContent)
+    // retainState keeps the previous render while the next text is parsed off the main thread,
+    // so a streaming answer grows instead of blanking for a frame on every update.
+    val markdownState = rememberMarkdownState(text, retainState = true)
     Markdown(
-        content = text,
+        markdownState = markdownState,
         modifier = modifier,
         colors = markdownColor(
             text = web.baseContent,

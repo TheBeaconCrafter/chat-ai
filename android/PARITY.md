@@ -34,12 +34,17 @@ Update this table whenever a web feature lands or the app catches up.
 | | Memory mode / groups | — | |
 | | MCP servers | — | |
 | Sidebar | Search, pinned, date buckets, rename, delete | ✅ | |
-| | Topics | — | |
-| | Workspaces, agents, Meta chat | — | browser-only stores on the web |
+| | Topics (create, colour, move, collapse; export/import by name) | ✅ | |
+| | Workspaces | ◐ | local file list; attached chats get the text files in the system prompt (no sources, mounts or agent tools) |
+| | Agents, Meta chat | — | |
+| | New chat by pulling past the end of a chat | ✅ | Android only, with progressive haptics |
 | Settings | Theme (system / light / dark) | ✅ | |
+| | Pure black dark theme, haptic feedback switch | ✅ | Android only |
 | | Send with Enter, title generation | ✅ | |
 | | Usage limits | ✅ | from `/user` |
 | | Export / import (web JSON format) | ✅ | the files work in both directions |
 | | Memories, E2EE, sync, encrypted backup | — | |
 | Other | English and German | ✅ | web strings generated |
-| | Personas, tutorials, feedback, speech output | — | |
+| | Personas (`gwdg/chat-ai-personas` catalogue, greeting, settings) | ✅ | |
+| | Tutorials, feedback, speech output | — | |
+| | Predictive back (drawer, sheets, settings, workspace) | ✅ | Android only |

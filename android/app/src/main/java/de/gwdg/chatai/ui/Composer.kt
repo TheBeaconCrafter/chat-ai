@@ -38,7 +38,6 @@ import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Stop
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -80,20 +79,19 @@ import de.gwdg.chatai.ui.theme.LocalWeb
 fun Composer(
     model: ModelInfo?,
     streaming: Boolean,
-    toolsOn: Boolean,
     sendWithEnter: Boolean,
     draft: String,
     onDraft: (String) -> Unit,
     onSend: (String, List<Attachment>) -> Unit,
     onStop: () -> Unit,
     onOpenModels: () -> Unit,
-    onOpenSettings: () -> Unit,
     onNotice: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val web = LocalWeb.current
     val context = LocalContext.current
     val attachments = remember { mutableStateListOf<Attachment>() }
+    val haptics = rememberHaptics()
     var focused by remember { mutableStateOf(false) }
     var addMenu by remember { mutableStateOf(false) }
     val expanded = focused || draft.isNotEmpty() || attachments.isNotEmpty()
@@ -123,6 +121,7 @@ fun Composer(
 
     fun send() {
         if (streaming || (draft.isBlank() && attachments.isEmpty())) return
+        haptics.click()
         onSend(draft, attachments.toList())
         attachments.clear()
     }
@@ -167,7 +166,7 @@ fun Composer(
             }
             val addButton: @Composable () -> Unit = {
                 Box {
-                    IconButton(onClick = { addMenu = true }) { Icon(Icons.Rounded.Add, stringResource(R.string.action_attach), tint = web.baseContent) }
+                    IconButton(onClick = { haptics.click(); addMenu = true }) { Icon(Icons.Rounded.Add, stringResource(R.string.action_attach), tint = web.baseContent) }
                     DropdownMenu(expanded = addMenu, onDismissRequest = { addMenu = false }) {
                         DropdownMenuItem(text = { Text(stringResource(R.string.attach_photo)) }, leadingIcon = { Icon(Icons.Rounded.Image, null) }, onClick = {
                             addMenu = false
@@ -195,7 +194,7 @@ fun Composer(
                 val canSend = draft.isNotBlank() || attachments.isNotEmpty()
                 val active = streaming || canSend
                 Surface(
-                    onClick = { if (streaming) onStop() else send() },
+                    onClick = { if (streaming) { haptics.click(); onStop() } else send() },
                     enabled = active,
                     shape = CircleShape,
                     color = if (active) web.accent else web.base300,
@@ -223,10 +222,7 @@ fun Composer(
             if (expanded) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     addButton()
-                    ModelChip(model, onOpenModels, Modifier.widthIn(max = 210.dp))
-                    IconButton(onClick = onOpenSettings) {
-                        Icon(Icons.Rounded.Tune, stringResource(R.string.action_chat_settings), tint = if (toolsOn) web.accent else web.baseContent.copy(alpha = 0.75f))
-                    }
+                    ModelChip(model, { haptics.click(); onOpenModels() }, Modifier.widthIn(max = 230.dp))
                     Spacer(Modifier.weight(1f))
                     micButton()
                     sendButton()

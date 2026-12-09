@@ -64,6 +64,10 @@ data class ChatSettings(
     }
 }
 
+/** The persona a chat was started from (web: `conversation.persona`). */
+@Serializable
+data class Persona(val path: String? = null, val title: String, val description: String = "")
+
 @Serializable
 data class Conversation(
     val id: String = UUID.randomUUID().toString(),
@@ -73,6 +77,10 @@ data class Conversation(
     val pinned: Boolean = false,
     val settings: ChatSettings = ChatSettings(),
     val messages: List<Message> = emptyList(),
+    /** Topic id; "folder" in code like the web (AGENTS.md §4.4). */
+    val folderId: String? = null,
+    val workspaceIds: List<String> = emptyList(),
+    val persona: Persona? = null,
 ) {
     /** Like the web's draft rule: nothing sent yet means the chat is not listed. */
     val isDraft: Boolean get() = messages.none { it.role == "user" }

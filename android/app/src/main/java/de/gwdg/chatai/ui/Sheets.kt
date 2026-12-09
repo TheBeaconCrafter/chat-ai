@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -39,6 +41,10 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
+import androidx.compose.material3.FilterChip
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -81,7 +87,7 @@ fun ModelPickerSheet(
     val web = LocalWeb.current
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var query by remember { mutableStateOf("") }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = web.base100) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = web.base100, contentWindowInsets = { WindowInsets(0) }) {
         Column(Modifier.padding(horizontal = 16.dp)) {
             Text(stringResource(R.string.web_shell_models), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 4.dp, bottom = 12.dp))
             Row(
@@ -160,11 +166,18 @@ fun ChatSettingsSheet(
     model: ModelInfo?,
     onChange: ((ChatSettings) -> ChatSettings) -> Unit,
     onDismiss: () -> Unit,
+    folders: List<de.gwdg.chatai.data.Folder> = emptyList(),
+    folderId: String? = null,
+    onFolder: (String?) -> Unit = {},
+    workspaces: List<de.gwdg.chatai.data.Workspace> = emptyList(),
+    workspaceIds: List<String> = emptyList(),
+    onToggleWorkspace: (String) -> Unit = {},
 ) {
     val web = LocalWeb.current
+    val haptics = rememberHaptics()
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = web.base100) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding()) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = web.base100, contentWindowInsets = { WindowInsets(0) }) {
+        Column(Modifier.heightIn(max = sheetMaxHeight()).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding()) {
             Text(stringResource(R.string.action_chat_settings), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 4.dp))
 
             // ---- GWDG tools (web: SettingsPanel/ToolsContainer) ----
@@ -207,11 +220,40 @@ fun ChatSettingsSheet(
                     config.reasoningOptions.forEachIndexed { i, opt ->
                         SegmentedButton(
                             selected = i == current,
-                            onClick = { onChange { it.copy(reasoningEffort = i) } },
+                            onClick = { haptics.tick(); onChange { it.copy(reasoningEffort = i) } },
                             shape = SegmentedButtonDefaults.itemShape(i, config.reasoningOptions.size),
                             label = { Text(opt.replaceFirstChar { it.uppercase() }, fontSize = 12.sp, maxLines = 1) },
                         )
                     }
+                }
+            }
+
+            // ---- organisation: topic and workspaces (web: sidebar topic + prompt-box Workspace menu) ----
+            SectionLabel(stringResource(R.string.topic))
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = folderId == null, onClick = { haptics.tick(); onFolder(null) },
+                    label = { Text(stringResource(R.string.topic_none)) },
+                )
+                folders.forEach { f ->
+                    FilterChip(
+                        selected = folderId == f.id, onClick = { haptics.tick(); onFolder(f.id) },
+                        label = { Text(f.name) },
+                        leadingIcon = { TopicDot(f) },
+                    )
+                }
+            }
+            SectionLabel(stringResource(R.string.workspaces))
+            if (workspaces.isEmpty()) {
+                Text(stringResource(R.string.workspaces_none_hint), fontSize = 13.sp, color = web.baseContent.copy(alpha = 0.55f), modifier = Modifier.padding(start = 4.dp))
+            } else Card {
+                workspaces.forEachIndexed { i, w ->
+                    if (i > 0) HorizontalDivider(color = web.base300.copy(alpha = 0.6f), modifier = Modifier.padding(horizontal = 14.dp))
+                    SwitchRow(
+                        icon = AppIcons.Workspace, label = w.name, checked = w.id in workspaceIds,
+                        onChange = { onToggleWorkspace(w.id) },
+                        hint = pluralStringResource(R.plurals.workspace_files, w.files.size, w.files.size),
+                    )
                 }
             }
 
@@ -241,6 +283,11 @@ fun ChatSettingsSheet(
 }
 
 @Composable
+fun TopicDot(f: de.gwdg.chatai.data.Folder, size: androidx.compose.ui.unit.Dp = 10.dp) {
+    Box(Modifier.size(size).clip(androidx.compose.foundation.shape.CircleShape).background(androidx.compose.ui.graphics.Color(de.gwdg.chatai.data.TopicColors.of(f.id, f.color))))
+}
+
+@Composable
 fun Card(content: @Composable () -> Unit) {
     val web = LocalWeb.current
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(web.chat)) { content() }
@@ -258,8 +305,10 @@ fun SwitchRow(
     hint: String? = null,
 ) {
     val web = LocalWeb.current
+    val haptics = rememberHaptics()
+    val change: (Boolean) -> Unit = { on -> haptics.toggle(on); onChange(on) }
     Row(
-        Modifier.fillMaxWidth().clickable(enabled = enabled) { onChange(!checked) }.padding(horizontal = 14.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().clickable(enabled = enabled) { change(!checked) }.padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
@@ -274,7 +323,7 @@ fun SwitchRow(
             if (hint != null) Text(hint, fontSize = 12.sp, lineHeight = 16.sp, color = web.baseContent.copy(alpha = 0.55f))
         }
         Switch(
-            checked = checked, onCheckedChange = onChange, enabled = enabled,
+            checked = checked, onCheckedChange = change, enabled = enabled,
             colors = SwitchDefaults.colors(
                 checkedTrackColor = web.accent, checkedThumbColor = web.accentContent, checkedBorderColor = web.accent,
                 uncheckedTrackColor = web.base300, uncheckedThumbColor = web.baseContent.copy(alpha = 0.55f),
@@ -299,3 +348,16 @@ private fun SliderRow(label: String, value: Float, range: ClosedFloatingPointRan
     }
 }
 
+
+/**
+ * Tallest a sheet may get: it stays clear of the status bar. A sheet that grows into the
+ * status bar makes Material's top inset come and go while it is dragged, which made the
+ * sheet jump between two positions on every frame.
+ */
+@Composable
+fun sheetMaxHeight(): androidx.compose.ui.unit.Dp {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val window = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height
+    val top = WindowInsets.statusBars.getTop(density)
+    return with(density) { (window - top).toDp() } - 56.dp
+}

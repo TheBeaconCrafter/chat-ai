@@ -62,13 +62,23 @@ private val typography = Typography().let { t ->
 }
 
 @Composable
-fun ChatAiTheme(mode: ThemeMode, content: @Composable () -> Unit) {
+fun ChatAiTheme(mode: ThemeMode, pureBlack: Boolean = false, content: @Composable () -> Unit) {
     val dark = when (mode) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.DARK -> true
         ThemeMode.LIGHT -> false
     }
-    val palette = if (dark) WebTokens.dark else WebTokens.light
+    val palette = when {
+        !dark -> WebTokens.light
+        pureBlack -> WebTokens.dark.copy(
+            // OLED: true black planes; raised surfaces keep a little lift so cards still read.
+            base100 = Color.Black,
+            base200 = Color(0xFF0B0B0B),
+            base300 = Color(0xFF262626),
+            chat = Color(0xFF1A1A1A),
+        )
+        else -> WebTokens.dark
+    }
     CompositionLocalProvider(LocalWeb provides palette, LocalDark provides dark) {
         MaterialTheme(colorScheme = scheme(palette, dark), typography = typography) {
             // Text outside a Surface would otherwise fall back to black, even in dark mode.

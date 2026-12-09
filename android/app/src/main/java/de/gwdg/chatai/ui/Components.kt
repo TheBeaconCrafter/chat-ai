@@ -31,8 +31,9 @@ import de.gwdg.chatai.ui.theme.LocalWeb
 @Composable
 fun RoundButton(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = 44.dp) {
     val web = LocalWeb.current
+    val haptics = rememberHaptics()
     Surface(
-        onClick = onClick,
+        onClick = { haptics.click(); onClick() },
         shape = CircleShape,
         color = web.chat,
         contentColor = web.baseContent,

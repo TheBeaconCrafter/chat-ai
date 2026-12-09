@@ -9,7 +9,9 @@
   - regenerate (also with another model), edit and resend, continue;
   - images and text files, dictation;
   - per-chat model/tools/temperature/system prompt, generated titles, pinned chats;
-  - usage limits;
+  - usage limits (in €);
+  - personas from the persona library, topics and local workspaces whose text files reach the model;
+  - pull past the end of a chat to start a new one, haptics (switchable), a pure black theme and predictive back;
   - export and import in the web's JSON format.
 - `android/scripts/sync-web.mjs` generates strings, model configs, theme tokens and the version
   from `front/`. Run it after changing those on the web; `--check` reports stale files.

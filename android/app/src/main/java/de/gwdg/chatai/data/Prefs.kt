@@ -19,6 +19,9 @@ data class AppPrefs(
     val topP: Double = 0.5,
     val sendWithEnter: Boolean = false,
     val generateTitles: Boolean = true,
+    /** Pure black background whenever the dark palette is used (OLED). */
+    val pureBlack: Boolean = false,
+    val haptics: Boolean = true,
 )
 
 class PrefsStore(context: Context) {
