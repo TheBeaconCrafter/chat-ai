@@ -16,6 +16,7 @@ import { ARTEFACTS, prepareAttachment, uploadPath } from "./prepare";
 import { createWrittenFiles, resultImages } from "./writtenFiles";
 import { addGatewayFields, gatewayFetch, gatewayRequestFields, nameResults, toAgentMessage } from "./gateway";
 import { e2eeFetch } from "../e2ee/fetch";
+import { withConnectionHeaders } from "../apis/connection";
 import { attachmentsNote, hasReadableText, type AttachmentEntry } from "./attachmentContext";
 import i18n from "../i18n";
 import { activeMcpServers, connectMcpServers, McpUnavailableError, type McpServer, type McpToolPolicy, type McpTools } from "./mcp";
@@ -396,7 +397,7 @@ export async function runAgentTurn({
         gatewayMessages.push(toAgentMessage(exchange, { api: model.api, provider: PROVIDER, model: spec.id })),
       // Below the model client: a cold-starting model is waited for (utils/coldStart.js)
       // and every answer's quota headers are recorded (utils/rateLimits.js).
-      coldStartFetch(rateLimitRecordingFetch(e2eeFetch), { model: spec.name || spec.id }),
+      coldStartFetch(rateLimitRecordingFetch(withConnectionHeaders(e2eeFetch)), { model: spec.name || spec.id }),
     );
 
     // The workspace tools also carry file access for sources that are not mounted into the

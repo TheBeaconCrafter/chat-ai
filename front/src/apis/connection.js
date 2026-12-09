@@ -134,6 +134,22 @@ export function connectionHeaders() {
   return isBrowserConnectionMode() ? connectionHeadersFor(readConnection()) : {};
 }
 
+/**
+ * Wraps a fetch so every request carries the connection's extra headers (the
+ * relay's session header). The browser agent builds its own model client that
+ * only sends the API key, so the `chatai` session header would otherwise be
+ * dropped on chat requests. A no-op outside browser connection mode.
+ */
+export function withConnectionHeaders(baseFetch) {
+  return (input, init = {}) => {
+    const extra = connectionHeaders();
+    if (!Object.keys(extra).length) return baseFetch(input, init);
+    const headers = new Headers(init.headers || {});
+    for (const [name, value] of Object.entries(extra)) headers.set(name, value);
+    return baseFetch(input, { ...init, headers });
+  };
+}
+
 /** What the UI and the Meta chat may show: never the key or the session. */
 export function describeConnection(connection = readConnection()) {
   if (!isBrowserConnectionMode()) return { mode: "deployment" };

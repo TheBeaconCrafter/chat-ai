@@ -13,6 +13,7 @@ import {
   saveConnection,
   testConnection,
   userDataEndpoint,
+  withConnectionHeaders,
 } from "../connection";
 import { resolveBaseURL } from "../openaiClient";
 
@@ -87,6 +88,27 @@ describe("browser connection mode", () => {
     expect(JSON.stringify(describeConnection())).not.toContain("sk-secret");
     saveConnection({ kind: "chatai", session: "cookie-secret" });
     expect(JSON.stringify(describeConnection())).not.toContain("cookie-secret");
+  });
+
+  it("injects the session header into a fetch that only carries a key", async () => {
+    browserMode();
+    saveConnection({ kind: "chatai", session: "abc" });
+    const inner = vi.fn(async () => new Response("{}"));
+    const wrapped = withConnectionHeaders(inner);
+    await wrapped("/__chatai/chat/completions", {
+      headers: { Authorization: "Bearer set-by-backend" },
+    });
+    const sent = new Headers(inner.mock.calls[0][1].headers);
+    expect(sent.get("x-chatai-session")).toBe("abc");
+    expect(sent.get("authorization")).toBe("Bearer set-by-backend");
+  });
+
+  it("leaves a deployment fetch untouched", async () => {
+    vi.stubEnv("VITE_BACKEND_ENDPOINT", "http://localhost:8081");
+    const inner = vi.fn(async () => new Response("{}"));
+    const init = { headers: { a: "b" } };
+    await withConnectionHeaders(inner)("/x", init);
+    expect(inner).toHaveBeenCalledWith("/x", init);
   });
 
   it("tests a connection by listing its models", async () => {

@@ -97,6 +97,12 @@ describe("modelFamily", () => {
     expect(modelFamily({ id: "deepseek-v4-flash-0731" })).toBe("deepseek");
     expect(modelFamily({ name: "EuroLLM 22B Instruct 2512" })).toBe("eurollm");
     expect(modelFamily({ id: "glm-5.3-flash", name: "GLM 5.3 Flash" })).toBe("glm");
+    expect(modelFamily({ name: "OpenAI GPT-4.1 Mini (External)" })).toBe("openai");
+    expect(modelFamily({ id: "openai-gpt-5-nano" })).toBe("openai");
+    expect(modelFamily({ id: "o3-mini" })).toBe("openai");
+    expect(modelFamily({ name: "Anthropic Claude Sonnet 4.6 (External)" })).toBe("anthropic");
+    expect(modelFamily({ id: "claude-sonnet-5" })).toBe("anthropic");
+    expect(modelFamily({ name: "Qwen 3 Omni 30B" })).toBe("qwen");
     expect(modelFamily({ name: "Something else" })).toBeNull();
   });
 });
