@@ -76,7 +76,7 @@ describe("data safety warning", () => {
         userData={{}}
       />,
     );
-    expect(screen.getByText(/external model or external tools/i)).toBeInTheDocument();
+    expect(screen.getByText(/external model or tools/i)).toBeInTheDocument();
   });
 
   it("warns when MCP is enabled", () => {
@@ -86,7 +86,7 @@ describe("data safety warning", () => {
         userData={{}}
       />,
     );
-    expect(screen.getByText(/external model or external tools/i)).toBeInTheDocument();
+    expect(screen.getByText(/external model or tools/i)).toBeInTheDocument();
   });
 
   it("stays silent for safe local settings", () => {
@@ -103,10 +103,12 @@ describe("data safety warning", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("renders the warning popover", () => {
+  it("opens the warning popover on click, not on its own", () => {
     renderSafety(makeStore(), { model: { name: "External" }, tools: {} });
-    expect(screen.getByText(/external model or external tools/i)).toBeInTheDocument();
-    expect(screen.getAllByRole("button").length).toBeGreaterThan(0);
+    // The triangle marks the risk, but the panel no longer springs open.
+    expect(screen.queryByText(/external model or tools/i)).toBeNull();
+    fireEvent.click(screen.getByRole("button"));
+    expect(screen.getByText(/external model or tools/i)).toBeInTheDocument();
   });
 
   it("keeps the safe notice closed until the lock is hovered", () => {

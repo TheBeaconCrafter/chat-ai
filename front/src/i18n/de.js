@@ -2521,6 +2521,7 @@ export default {
     no: "Nein, geh zurück",
     yes: "Ja, alles löschen",
     system_prompt_empty: "System-Prompt ist leer. Modell reagiert evtl. nicht.",
+    data_security_warning_short: "Externes Modell oder externe Tools — Ihre Nachrichten verlassen womöglich die GWDG. Keine vertraulichen oder personenbezogenen Daten eingeben.",
     data_security_warning: 
       "Sie verwenden ein externes Modell oder externe Tools. Ihre Nachrichten können außerhalb der GWDG verarbeitet werden. Benutzerdefinierte Einstellungen und GWDG-Tools sind möglicherweise nicht verfügbar. Bitte unterlassen Sie die Eingabe vertraulicher oder personenbezogener Daten.",
     data_security_warning_mpg:

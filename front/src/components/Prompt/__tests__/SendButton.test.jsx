@@ -40,7 +40,7 @@ describe("SendButton", () => {
     expect(handleSend).toHaveBeenCalled();
   });
 
-  it("warns when MCP is enabled", () => {
+  it("stays blue even with MCP enabled (the triangle marks the risk)", () => {
     const { container } = render(
       <SendButton
         localState={makeState({ tools: { mcp: true } })}
@@ -49,7 +49,9 @@ describe("SendButton", () => {
         prompt="hello"
       />,
     );
-    expect(container.querySelector('[data-guide="send"]')).toHaveClass("bg-warning");
+    const btn = container.querySelector('[data-guide="send"]');
+    expect(btn).toHaveClass("bg-accent");
+    expect(btn).not.toHaveClass("bg-warning");
   });
 
   it("stays in place but does nothing while the prompt is empty", () => {

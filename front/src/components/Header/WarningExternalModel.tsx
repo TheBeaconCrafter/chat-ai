@@ -37,19 +37,20 @@ export function DataSafetyText({ localState, userData }) {
   // A brand may drop the data-safety indicator entirely.
   if (!isBrandUiVisible("external_warning")) return null;
   const isSafe = isSafeSettings(localState);
-  if(isSafe) return null;
+  if (isSafe) return null;
+  // A quiet one-line note, not a tinted block. MPG keeps its longer legal text.
   return (
-    <div className="bg-warning/10 border border-warning/30 rounded-md text-warning">
-      <div className="flex items-center gap-2 p-2 text-sm text-warning select-none">
-        <WarningAltFilled size={28} className="shrink-0 text-warning" />
+    <div className="flex items-start gap-1.5 text-xs leading-snug text-warning/90 select-none">
+      <WarningAltFilled size={14} className="mt-0.5 shrink-0" />
+      <span>
         <Trans
-        i18nKey={
+          i18nKey={
             userData?.org === "MPG"
-            ? "alert.data_security_warning_mpg"
-            : "alert.data_security_warning"
-        }
+              ? "alert.data_security_warning_mpg"
+              : "alert.data_security_warning_short"
+          }
         />
-      </div>
+      </span>
     </div>
   );
 }
@@ -98,14 +99,14 @@ export default function WarningExternalModel({
     Boolean(modelId) &&
     isModelKeyed({ keys: e2eeKeys, models: e2eeModels }, modelId);
 
-  // The notice is an aid, not a dialog: it opens on hover or click, and an
-  // unsafe setting opens it once so the warning cannot be missed. Keeping the
-  // safe notice closed at mount and on every model change stops it covering
-  // the conversation (#123).
-  const [showTextBox, setShowTextBox] = useState(!isSafe);
+  // The notice is an aid, not a dialog: it opens on hover or click only. The
+  // warning triangle in the toolbar already marks the risk, so the panel no
+  // longer springs open on an unsafe setting (it covered the conversation and
+  // nagged on every change). It also stays closed at mount and on model changes.
+  const [showTextBox, setShowTextBox] = useState(false);
 
   useEffect(() => {
-    setShowTextBox(!isSafe);
+    setShowTextBox(false);
     setSuppressHoverTooltip(false);
   }, [isSafe]);
   const [isHovering, setIsHovering] = useState(false);
@@ -166,7 +167,7 @@ export default function WarningExternalModel({
       : "alert.data_security_notice"
     : userData?.org === "MPG"
       ? "alert.data_security_warning_mpg"
-      : "alert.data_security_warning";
+      : "alert.data_security_warning_short";
 
   const panel = (
     <div
