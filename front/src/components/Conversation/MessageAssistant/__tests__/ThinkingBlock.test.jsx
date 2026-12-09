@@ -98,3 +98,13 @@ describe("ThinkingBlock streaming status", () => {
     expect(container.querySelector("iframe")).toBeNull();
   });
 });
+
+describe("ThinkingBlock styling", () => {
+  it("uses the same quiet card chrome as the tool steps, not an accent outline", () => {
+    const { container } = render(<ThinkingBlock>{"A thought"}</ThinkingBlock>);
+    const card = container.firstElementChild;
+    expect(card).toHaveClass("rounded-xl", "border-base-300", "bg-base-100");
+    expect(card).not.toHaveClass("border-accent");
+    expect(container.querySelector(".bg-info\\/10, .bg-info\\/5")).toBeNull();
+  });
+});

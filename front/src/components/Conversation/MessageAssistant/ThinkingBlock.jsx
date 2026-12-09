@@ -87,20 +87,22 @@ const ThinkingBlock = memo(
     }, [isStreaming]);
 
     return (
-      <div className="my-1 rounded-lg border border-accent">
-        <div className="flex items-center w-full rounded-t-lg text-xs bg-info/10">
+      // Same quiet chrome as the tool step cards (AgentSteps): neutral border,
+      // base background, muted text, no accent outline or tint.
+      <div className="my-1.5 overflow-hidden rounded-xl border border-base-300 bg-base-100 text-xs">
+        <div className="flex w-full items-center text-base-content/70">
           <button
             onClick={() => {
               setUserOverride(true);
               setIsOpen((open) => !open);
               setAutoOpened(false);
             }}
-            className="cursor-pointer flex flex-1 items-center px-2 py-1 rounded-tl-lg hover:bg-info/20"
+            className="flex flex-1 cursor-pointer items-center gap-1.5 px-3 py-2 text-left transition-colors hover:bg-base-200/60 hover:text-base-content"
             aria-expanded={isOpen}
             aria-controls="thinking-content"
           >
-            {isOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-            <Brain size={14} className="ml-1.5 mr-1.5" />
+            {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+            <Brain size={14} className="text-base-content/50" />
             <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
               <Trans i18nKey="conversation.reasoning" />
               {isStreaming && !isOpen && (
@@ -112,7 +114,7 @@ const ThinkingBlock = memo(
                   />
                   <span
                     aria-hidden="true"
-                    className="reasoning-streaming-status flex flex-wrap items-baseline gap-x-1 text-accent tabular-nums"
+                    className="reasoning-streaming-status flex flex-wrap items-baseline gap-x-1 text-base-content/50 tabular-nums"
                   >
                     <span>{t("conversation.reasoning_streaming_label")},</span>
                     <span>
@@ -136,7 +138,7 @@ const ThinkingBlock = memo(
           <div
             id="thinking-content"
             ref={contentRef}
-            className="px-2.5 py-1.5 text-xs bg-info/5 rounded-b-lg"
+            className="border-t border-base-300 px-3 py-2 text-xs text-base-content/70"
             aria-live="polite"
             aria-busy={isStreaming ? "true" : "false"}
           >
