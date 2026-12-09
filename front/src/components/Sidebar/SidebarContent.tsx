@@ -152,10 +152,10 @@ export default function SidebarContent({
   const collapsedTopicIds = useSelector(selectCollapsedTopics) ?? [];
   const chatsCollapsed = collapsedTopicIds.includes("__chats__");
 
-  const { isDesktop, windowWidth } = useWindowSize();
-  // Below this the sidebar is an overlay drawer (see Sidebar.jsx), which leaves
-  // an anchored bubble nowhere to go — those widths keep the dialog.
-  const sidebarIsDocked = windowWidth >= 1081;
+  const { isDesktop, hasDockedSidebar } = useWindowSize();
+  // Below this the sidebar is an overlay drawer (see SidebarWrapper), which
+  // leaves an anchored bubble nowhere to go — those widths keep the dialog.
+  const sidebarIsDocked = hasDockedSidebar;
   const conversations = useConversationList() || [];
   const folders = useFolderList() || [];
   const [conversationSizes, setConversationSizes] = useState<
@@ -643,14 +643,14 @@ export default function SidebarContent({
     setSelectedConversationId(id); // update selected now for nicer user interaction
     // A chat that lives in a workspace opens its Files panel too; a plain chat has no panel.
     navigate(`/chat/${id}`, { state: { openWorkspacePanel: true } });
-    if (!isDesktop) {
+    if (!hasDockedSidebar) {
       onClose();
     }
   };
 
   const handleOpenTopic = (topicId: string) => {
     navigate(`/topic/${topicId}`);
-    if (!isDesktop) {
+    if (!hasDockedSidebar) {
       onClose();
     }
   };
@@ -955,7 +955,7 @@ export default function SidebarContent({
     >
       {/* The desktop app header carries the brand and the panel toggle; the
           drawer below that breakpoint keeps its own close control. */}
-      {!isDesktop && (
+      {!hasDockedSidebar && (
         <div className="flex items-center justify-between gap-2 px-3 pt-3 pb-1">
           <AiServicesMenu compact />
           <ShortcutTooltip

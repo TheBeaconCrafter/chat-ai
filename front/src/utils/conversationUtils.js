@@ -75,22 +75,29 @@ export const getDefaultSettings = (userSettings = {}) => {
       userSettings?.[key] ?? envSettings?.[key] ?? defaultSettings[key]
     ])
   );
-  const tools = mergedSettings.tools;
-  // `arcana_v2` and `remote_file_access` are the previous names of the toggle.
-  if (tools && typeof tools === "object" && tools.arcana_tools === undefined) {
-    const legacy =
-      tools.arcana_v2 !== undefined ? tools.arcana_v2 : tools.remote_file_access;
-    if (legacy !== undefined) {
-      mergedSettings.tools = { ...tools, arcana_tools: legacy };
-      delete mergedSettings.tools.arcana_v2;
-      delete mergedSettings.tools.remote_file_access;
-    }
-  }
+  // Remembered tool switches (user_settings.tools) cover only the switches the
+  // user changed, so each layer is laid over the one below instead of replacing it.
+  mergedSettings.tools = {
+    ...defaultSettings.tools,
+    ...normalizeLegacyTools(envSettings?.tools),
+    ...normalizeLegacyTools(userSettings?.tools),
+  };
   applyBrandRestrictionsToDefaults(mergedSettings, {
     enable_tools: envSettings?.enable_tools ?? defaultSettings.enable_tools,
     tools: { ...defaultSettings.tools, ...(envSettings?.tools ?? {}) },
   });
   return mergedSettings ;
+};
+
+/** `arcana_v2` and `remote_file_access` are the previous names of `arcana_tools`. */
+const normalizeLegacyTools = (tools) => {
+  if (!tools || typeof tools !== "object" || Array.isArray(tools)) return {};
+  const { arcana_v2, remote_file_access, ...rest } = tools;
+  const legacy = arcana_v2 !== undefined ? arcana_v2 : remote_file_access;
+  if (rest.arcana_tools === undefined && legacy !== undefined) {
+    rest.arcana_tools = legacy;
+  }
+  return rest;
 };
 
 /**

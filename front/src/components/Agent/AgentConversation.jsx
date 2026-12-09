@@ -2163,6 +2163,7 @@ export default function AgentConversation({
               localState={modelState}
               setLocalState={setModelState}
               modelsData={models}
+              rememberChoice={false}
             />
           </div>
           <div className="flex items-center justify-end gap-2">

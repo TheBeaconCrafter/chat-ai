@@ -9,6 +9,9 @@ export function useWindowSize() {
   const isMobile = windowWidth < 640;
   const isTablet = windowWidth < 1280;
   const isDesktop = windowWidth >= 1280;
+  // From Tailwind's md breakpoint the icon rail is shown and the sidebar opens
+  // beside the content instead of sliding over it as a drawer.
+  const hasDockedSidebar = windowWidth >= 768;
   const [isTouch, setIsTouch] = useState(false);
 
   useEffect(() => {
@@ -35,5 +38,5 @@ export function useWindowSize() {
     };
   }, []);
 
-  return { windowWidth, isMobile, isTablet, isDesktop, isTouch };
+  return { windowWidth, isMobile, isTablet, isDesktop, hasDockedSidebar, isTouch };
 }

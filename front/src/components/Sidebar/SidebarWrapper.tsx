@@ -38,7 +38,7 @@ export default function SidebarWrapper({
   // re-bind the shortcut listener each time.
   const localStateRef = useRef(localState);
   localStateRef.current = localState;
-  const { isMobile, isTablet, isDesktop } = useWindowSize();
+  const { isDesktop, hasDockedSidebar } = useWindowSize();
 
   useEffect(() => {
     if (!isDesktop) {
@@ -75,7 +75,7 @@ export default function SidebarWrapper({
         folderId,
       })
     ) {
-      if (!isDesktop) dispatch(closeSidebar());
+      if (!hasDockedSidebar) dispatch(closeSidebar());
       focusPromptInput();
       void pruneDraftConversations([openChat.id]).catch(() => {});
       return;
@@ -99,7 +99,7 @@ export default function SidebarWrapper({
     activeWorkspaceId,
     location.pathname,
     openChatLinks,
-    isDesktop,
+    hasDockedSidebar,
     dispatch,
   ]);
 
@@ -166,7 +166,7 @@ export default function SidebarWrapper({
         {/**<div className={`hidden h-full md:flex ${showSidebar && isDesktop && "md:hidden"}`}> */}
         <div className={`h-full absolute
                       transition-all duration-300 ease-in-out
-                      ${showSidebar && isDesktop ? "w-[13vw] opacity-0 pointer-events-none" : "w-[3.25rem] opacity-100"}
+                      ${showSidebar && hasDockedSidebar ? "w-[13vw] opacity-0 pointer-events-none" : "w-[3.25rem] opacity-100"}
         `}>
           <SidebarRail 
             localState={localState}
@@ -178,7 +178,7 @@ export default function SidebarWrapper({
             handleNewConversation={handleNewConversation} />
         </div>
 
-        {(isDesktop) && (
+        {hasDockedSidebar && (
 
           <div className={`h-full
                         transition-all duration-300 ease-in-out overflow-hidden
@@ -187,7 +187,7 @@ export default function SidebarWrapper({
           </div>
         )}
       </div>
-      {(!isDesktop) && (
+      {!hasDockedSidebar && (
           <SidebarDrawer>{sidebarContent}</SidebarDrawer>
         )}
     </>

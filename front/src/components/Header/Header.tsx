@@ -2,7 +2,6 @@ import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { SidePanelOpen, SidePanelClose } from "@carbon/icons-react";
 
-import HamburgerMenu from "./HamburgerMenu";
 import BrandHeader from "./BrandHeader";
 import LogoContainer from "./LogoContainer";
 import AnnouncementNotice from "./AnnouncementNotice";
@@ -13,15 +12,17 @@ import { useBrand } from "../../config/BrandProvider";
 import { localizeBrandValue, withBase } from "../../config/brands";
 import { useWindowSize } from "../../hooks/useWindowSize";
 import {
+  selectShowSettings,
   selectShowSidebar,
+  toggleSettings,
   toggleSidebar,
 } from "../../Redux/reducers/interfaceSettingsSlice";
 
 /**
  * The app header of every page: the brand mark (with the AI services menu),
  * the service family it belongs to, the deployment's notice and a Help link.
- * Below the desktop breakpoint the sidebar is a drawer, so the header leads
- * with the hamburger instead of the panel toggle.
+ * The panel toggle leads on every screen size; on a phone it opens the
+ * sidebar drawer instead of the docked panel.
  *
  * The model choice lives in the prompt box on every screen size. The header
  * still mounts the selector headless, because its effect is what replaces a
@@ -42,8 +43,9 @@ function Header({
   const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
   const { brand } = useBrand();
-  const { isDesktop } = useWindowSize();
+  const { hasDockedSidebar } = useWindowSize();
   const showSidebar = useSelector(selectShowSidebar);
+  const showSettings = useSelector(selectShowSettings);
 
   // Help prefers the brand's own help file and falls back to its docs.
   const helpUrl = brand?.footer?.help
@@ -68,19 +70,19 @@ function Header({
         data-guide="app-header"
       >
         <div className="flex min-w-0 flex-1 items-center gap-2">
-          {isDesktop ? (
-            <button
-              type="button"
-              onClick={() => dispatch(toggleSidebar())}
-              aria-label={t("shell.toggle_sidebar")}
-              title={t("shell.toggle_sidebar")}
-              className="btn btn-ghost btn-sm btn-square text-base-content/60 hover:text-base-content"
-            >
-              {showSidebar ? <SidePanelClose size={18} /> : <SidePanelOpen size={18} />}
-            </button>
-          ) : (
-            <HamburgerMenu />
-          )}
+          <button
+            type="button"
+            onClick={() => {
+              // The drawer covers the page, so it never opens over the settings panel.
+              if (!hasDockedSidebar && showSettings) dispatch(toggleSettings());
+              dispatch(toggleSidebar());
+            }}
+            aria-label={t("shell.toggle_sidebar")}
+            title={t("shell.toggle_sidebar")}
+            className="btn btn-ghost btn-sm btn-square text-base-content/60 hover:text-base-content"
+          >
+            {showSidebar ? <SidePanelClose size={18} /> : <SidePanelOpen size={18} />}
+          </button>
           <div className="hidden md:flex">
             <AiServicesMenu compact />
           </div>

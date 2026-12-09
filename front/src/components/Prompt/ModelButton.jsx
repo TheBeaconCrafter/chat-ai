@@ -21,6 +21,7 @@ export default function ModelButton({
   localState,
   setLocalState,
   modelsData,
+  rememberChoice = true,
   placement = "top",
 }) {
   const { t } = useTranslation();
@@ -86,6 +87,7 @@ export default function ModelButton({
               localState={localState}
               setLocalState={setLocalState}
               modelsData={modelsData}
+              rememberChoice={rememberChoice}
               listOnly
               compact
               onSelected={close}

@@ -66,6 +66,28 @@ describe("ModelPicker", () => {
   });
 });
 
+describe("ModelPicker capabilities", () => {
+  it("shows the input and thinking capabilities of each model", () => {
+    const list = [
+      { id: "vision-x", name: "Vision X", input: ["text", "image", "video"], output: ["text", "thought"] },
+      { id: "plain-x", name: "Plain X", input: ["text"], output: ["text"] },
+    ];
+    render(<ModelPicker modelsData={list} selectedModel={list[0]} />);
+
+    const vision = screen.getByRole("option", { name: /Vision X/ });
+    const labels = [...vision.querySelectorAll("[data-guide='model-capabilities'] title")].map(
+      (node) => node.textContent,
+    );
+    expect(labels).toEqual([
+      "Image input",
+      "Video input",
+      "Thinking",
+    ]);
+    const plain = screen.getByRole("option", { name: /Plain X/ });
+    expect(plain.querySelector("[data-guide='model-capabilities']")).toBeNull();
+  });
+});
+
 describe("modelFamily", () => {
   it("detects the family from company, name or id", () => {
     expect(modelFamily(models[0])).toBe("qwen");

@@ -1,16 +1,45 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Checkmark, Search } from "@carbon/icons-react";
-import { TriangleAlert } from "lucide-react";
+import { Search } from "@carbon/icons-react";
+import { Brain, Image, Mic, TriangleAlert, Video } from "lucide-react";
 
 import DemandIndicator from "./DemandIndicator";
 import ProviderMark from "./ProviderMark";
 import E2eeLock from "../Others/E2eeLock";
 import { isModelOffline } from "../../utils/modelStatus";
+import { modelSupportsReasoning } from "../../utils/modelCapabilities";
+
+/** Input capabilities shown as quiet icons beside the model name. */
+const CAPABILITIES = [
+  { key: "image", Icon: Image, has: (model) => hasInput(model, "image") },
+  { key: "video", Icon: Video, has: (model) => hasInput(model, "video") },
+  { key: "audio", Icon: Mic, has: (model) => hasInput(model, "audio") },
+  { key: "thinking", Icon: Brain, has: (model) => modelSupportsReasoning(model) },
+];
+
+function hasInput(model, kind) {
+  return Array.isArray(model?.input) && model.input.includes(kind);
+}
+
+function ModelCapabilities({ model }) {
+  const { t } = useTranslation();
+  const present = CAPABILITIES.filter((capability) => capability.has(model));
+  if (present.length === 0) return null;
+  return (
+    <span className="flex shrink-0 items-center gap-1.5 text-base-content/45" data-guide="model-capabilities">
+      {present.map(({ key, Icon }) => (
+        <Icon key={key} size={13} aria-label={t(`shell.capability_${key}`)}>
+          <title>{t(`shell.capability_${key}`)}</title>
+        </Icon>
+      ))}
+    </span>
+  );
+}
 
 /**
  * The composer's model list: a search field and one row per model with its
- * family mark, full name, current load and a check on the selected one.
+ * family mark, full name, input capabilities and current load; the selected
+ * one is marked by its row background.
  *
  * It only lists and reports a choice; `ModelSelectorWrapper` owns what a
  * selection does (offline warning, conversation settings). An external model
@@ -97,10 +126,8 @@ export default function ModelPicker({ modelsData = [], selectedModel, onChange, 
                     </TriangleAlert>
                   )}
                   <E2eeLock modelId={model.id} size={13} />
+                  <ModelCapabilities model={model} />
                   <DemandIndicator demand={model?.demand} status={model?.status} />
-                  <span className="flex w-4 shrink-0 justify-center">
-                    {selected && <Checkmark size={16} className="text-accent" />}
-                  </span>
                 </button>
               </li>
             );

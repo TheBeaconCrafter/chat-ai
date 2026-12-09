@@ -15,7 +15,9 @@ describe("conversation defaults", () => {
     });
     expect(settings.temperature).toBe(1.2);
     expect(settings.tools.codemode).toBe(false);
-    expect(settings.tools.mcp).toBeUndefined();
+    // Remembered switches are laid over the defaults, not instead of them.
+    expect(settings.tools.mcp).toBe(false);
+    expect(settings.tools.browser_storage).toBe(true);
   });
 
   it("defaults the MCP switch off", () => {

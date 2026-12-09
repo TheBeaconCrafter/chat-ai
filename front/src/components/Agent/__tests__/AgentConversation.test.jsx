@@ -74,6 +74,7 @@ vi.mock("../../../agents/agentStore", () => ({
   updateAgent: (...args) => apiMocks.updateAgent(...args),
 }));
 vi.mock("react-redux", () => ({
+  useDispatch: () => () => {},
   useSelector: (selector) =>
     selector({
       user_settings: {},

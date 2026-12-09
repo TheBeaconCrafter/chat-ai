@@ -58,7 +58,20 @@ function baseInitialState() {
     // Data tab explains the encryption before it is switched on; `auto` runs a
     // pass every five minutes while the vault is unlocked in this tab.
     sync: { enabled: false, auto: true },
+    // The tool switches of the chat where they were last changed; a new chat
+    // starts from them. null = never changed, so the deployment default applies.
+    tools: null,
+    enable_tools: null,
   };
+}
+
+/** Keeps only boolean tool switches, so a stored value cannot carry anything else. */
+export function sanitizeRememberedTools(tools) {
+  if (!tools || typeof tools !== "object" || Array.isArray(tools)) return null;
+  const entries = Object.entries(tools).filter(
+    ([key, value]) => typeof key === "string" && typeof value === "boolean",
+  );
+  return entries.length ? Object.fromEntries(entries) : null;
 }
 
 const MEMORY_MODES = [0, 1, 2];
@@ -241,6 +254,8 @@ function importUserSettingsState(state, incoming) {
     state.mcp_tool_policy = incoming.mcp_tool_policy;
   }
   if (incoming.model !== undefined) state.model = incoming.model;
+  if (incoming.tools !== undefined) state.tools = sanitizeRememberedTools(incoming.tools);
+  if (typeof incoming.enable_tools === "boolean") state.enable_tools = incoming.enable_tools;
   if (incoming.sync && typeof incoming.sync === "object" && !Array.isArray(incoming.sync)) {
     state.sync = {
       enabled: incoming.sync.enabled === true,
@@ -422,6 +437,14 @@ const userSettingsSlice = createSlice({
     // Set default model
     setDefaultModel: (state, action) => {
       state.model = action.payload;
+    },
+
+    // The tool switches last changed in a chat; new chats start from them.
+    setRememberedTools: (state, action) => {
+      const { tools, enable_tools } = action.payload || {};
+      const remembered = sanitizeRememberedTools(tools);
+      if (remembered) state.tools = { ...(state.tools || {}), ...remembered };
+      if (typeof enable_tools === "boolean") state.enable_tools = enable_tools;
     },
 
     setMemoryMode: (state, action) => {
@@ -666,7 +689,7 @@ export const {
   addMcpServer, updateMcpServer, removeMcpServer,
   addE2eeKey, updateE2eeKey, removeE2eeKey, clearE2eeKeys, setE2eeModelKey,
   setTimeoutTime, resetTimeoutTime, setTimeoutInSeconds,
-  setDefaultModel, setMemoryMode, setSuggestUserPrompts, setHtmlRenderMode,
+  setDefaultModel, setRememberedTools, setMemoryMode, setSuggestUserPrompts, setHtmlRenderMode,
   setHtmlLoadExternal, setHtmlSanitization, setSetTitleOnce, setRenderTypst,
   setRenderLatex, setRenderGraphviz, setRenderVega, setRenderChartjs,
   setCollapseReasoningWhileStreaming, setDocumentConversionMode,

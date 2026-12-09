@@ -1,20 +1,20 @@
 
 import { memo, useEffect } from 'react'
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import ModelSelectorSimple from "./ModelSelectorSimple";
 import ModelSelectorExtended from "./ModelSelectorExtended";
 import ModelPicker from "./ModelPicker";
 import { useModal } from '../../modals/ModalContext';
-import { selectUserSettings } from '../../Redux/reducers/userSettingsReducer';
+import { selectUserSettings, setDefaultModel } from '../../Redux/reducers/userSettingsReducer';
 import { getDefaultChatAIModel } from '../../utils/conversationUtils';
 import { isBrandLocked, isBrandUiVisible } from '../../config/brandPolicy';
 import E2eeLock from '../Others/E2eeLock';
 import type { ModelInfo } from '../../types/models';
 import { isModelOffline } from "../../utils/modelStatus";
 
-function ModelSelectorWrapper({modelsData, localState, setLocalState, inHeader = false, listOnly = false, compact = false, headless = false, onSelected, selectedModel: selectedModelOverride, onChange}: {modelsData: [ModelInfo], localState: any, setLocalState: any, inHeader?: boolean, listOnly?: boolean, compact?: boolean, headless?: boolean, onSelected?: () => void, selectedModel?: ModelInfo | null, onChange?: (model: ModelInfo) => void}) {
+function ModelSelectorWrapper({modelsData, localState, setLocalState, inHeader = false, listOnly = false, compact = false, headless = false, onSelected, selectedModel: selectedModelOverride, onChange, rememberChoice = true}: {modelsData: [ModelInfo], localState: any, setLocalState: any, inHeader?: boolean, listOnly?: boolean, compact?: boolean, headless?: boolean, onSelected?: () => void, selectedModel?: ModelInfo | null, onChange?: (model: ModelInfo) => void, rememberChoice?: boolean}) {
   /*
   Render ModelSelectorExtended when the models carry SAIA metadata (detected via
   `description` on the first model), otherwise the plain OpenAI-compatible
@@ -23,6 +23,7 @@ function ModelSelectorWrapper({modelsData, localState, setLocalState, inHeader =
   const { openModal } = useModal();
   const { t } = useTranslation();
   const userSettings = useSelector(selectUserSettings);
+  const dispatch = useDispatch();
 
   // When called with an explicit selectedModel/onChange (e.g. the settings
   // panel), drive the selector directly. Otherwise derive from localState.
@@ -65,6 +66,15 @@ function ModelSelectorWrapper({modelsData, localState, setLocalState, inHeader =
         model: newModel,
       },
     }));
+  }
+
+  // A model the user picks in a chat becomes the model of every new chat.
+  // The fallback effect below calls setModel too, but must not change it.
+  function chooseModel(newModel: ModelInfo) {
+    setModel(newModel);
+    if (!controlled && rememberChoice && newModel?.id) {
+      dispatch(setDefaultModel({ id: newModel.id, name: newModel.name }));
+    }
   }
 
   // currentModelId has changed indirectly
@@ -126,7 +136,7 @@ function ModelSelectorWrapper({modelsData, localState, setLocalState, inHeader =
       <ModelPicker
         modelsData={modelsData}
         selectedModel={selectedModel}
-        onChange={setModel}
+        onChange={chooseModel}
         onSelected={onSelected}
       />
     );
@@ -136,9 +146,9 @@ function ModelSelectorWrapper({modelsData, localState, setLocalState, inHeader =
     <>
       {
         hasExtendedModels ? 
-          <ModelSelectorExtended selectedModel={selectedModel} modelsData={modelsData} inHeader={inHeader} listOnly={listOnly} onSelected={onSelected} onChange={setModel} /> 
+          <ModelSelectorExtended selectedModel={selectedModel} modelsData={modelsData} inHeader={inHeader} listOnly={listOnly} onSelected={onSelected} onChange={chooseModel} /> 
         : 
-          <ModelSelectorSimple selectedModel={selectedModel} modelsData={modelsData} inHeader={inHeader} listOnly={listOnly} onSelected={onSelected} onChange={setModel} />
+          <ModelSelectorSimple selectedModel={selectedModel} modelsData={modelsData} inHeader={inHeader} listOnly={listOnly} onSelected={onSelected} onChange={chooseModel} />
       }
     </>
   )

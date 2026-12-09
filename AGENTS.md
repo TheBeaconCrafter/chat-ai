@@ -654,7 +654,10 @@ exists, topic grouping renders the chats as one flat list (`data-guide="flat-cha
 sidebar is an icon rail (`Sidebar/SidebarRail.tsx`, 3.25 rem; `SidebarWrapper` spans both grid rows,
 so the sidebar runs to the window's bottom edge and the footer bar sits under the chat column only): new chat, search, Ask Chatty,
 workspaces, persona, and the user's initials at the bottom. It has no expand button: a click on its
-empty middle opens the sidebar, as does the header's sidebar toggle. The sidebar's usage card
+empty middle opens the sidebar, as does the header's sidebar toggle. From Tailwind's `md` (768 px,
+`useWindowSize#hasDockedSidebar`) the rail is shown and the open sidebar is docked beside the
+content; only below it is the sidebar a sliding drawer (`SidebarDrawer`). The header always leads
+with the same panel toggle (`SidePanelOpen`/`SidePanelClose`), never a hamburger. The sidebar's usage card
 (`SidebarUsageSummary`) is a link to Settings → Usage (`expandable={!onOpenUsage}`), never an
 in-place sheet, and stacks its metrics in one column. Chat search is not inline any more: the top block's
 **Search chats** row (`data-guide="search-chats"`) opens the `searchChats` modal
@@ -695,6 +698,16 @@ the load) in a Headless UI `PopoverPanel`, because the card is an overflow conta
 it below the card in the empty-chat hero (md and up) and above it once the composer is docked. The
 header mounts a `headless` `ModelSelectorWrapper`, which renders nothing but still runs the fallback
 that replaces a stored model the deployment does not offer (§4.12).
+The picker marks the selected row by its background only (no check) and shows each model's input
+capabilities (image, video, audio, thinking) as quiet icons beside the load.
+
+**New chats start from the last choices.** Picking a model in a chat writes it as
+`user_settings.model` (the default model, `setDefaultModel`) through `ModelSelectorWrapper#chooseModel`
+— not from the fallback effect, and not on the agent page (`rememberChoice={false}`). Every switch
+changed in `ToolsContainer` is stored in `user_settings.tools` / `enable_tools`
+(`setRememberedTools`, booleans only, `null` = never changed). `getDefaultSettings` lays the
+remembered switches over the env and built-in tool defaults instead of replacing the whole object,
+so an untouched switch keeps its default; brand locks still win.
 
 ### 4.16 Meta chat works from conversation summaries, not messages
 

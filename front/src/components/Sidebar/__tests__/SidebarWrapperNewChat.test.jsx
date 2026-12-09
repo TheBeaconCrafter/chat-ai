@@ -18,7 +18,7 @@ vi.mock("react-router", () => ({
   useLocation: () => ({ pathname: mocks.pathname }),
 }));
 vi.mock("../../../hooks/useWindowSize", () => ({
-  useWindowSize: () => ({ isMobile: false, isTablet: false, isDesktop: true }),
+  useWindowSize: () => ({ isMobile: false, isTablet: false, isDesktop: true, hasDockedSidebar: true }),
 }));
 vi.mock("../../../hooks/useActiveWorkspaceId", () => ({
   useActiveWorkspaceId: () => mocks.activeWorkspaceId,

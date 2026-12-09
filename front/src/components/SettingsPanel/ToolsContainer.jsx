@@ -1,5 +1,5 @@
 // components/settings/ToolsContainer.jsx
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useModal } from "../../modals/ModalContext";
 import { useDispatch, useSelector } from "react-redux";
@@ -11,6 +11,7 @@ import {
   selectGlobalMcpServers,
   selectMcpToolPolicy,
   selectQuietDisclaimers,
+  setRememberedTools,
 } from "../../Redux/reducers/userSettingsReducer";
 import {
   BookOpen,
@@ -55,7 +56,7 @@ const AGENT_ONLY = new Set([
   "image_analysis",
 ]);
 
-export default function ToolsContainer({ localState, setLocalState }) {
+export default function ToolsContainer({ localState, setLocalState: setChatState }) {
   const { t } = useTranslation();
   const [detailKey, setDetailKey] = useState(null);
   const { openModal } = useModal();
@@ -68,6 +69,15 @@ export default function ToolsContainer({ localState, setLocalState }) {
   const globalMcpServers = useSelector(selectGlobalMcpServers);
   const mcpToolPolicy = useSelector(selectMcpToolPolicy);
   
+  // Every switch changed here also becomes the starting point of the next new
+  // chat: the change is applied to the chat, then the effect below stores the
+  // resulting tool switches (user_settings.tools / enable_tools).
+  const rememberNextToolsRef = useRef(false);
+  const setLocalState = (update) => {
+    rememberNextToolsRef.current = true;
+    setChatState(update);
+  };
+
   const settings = localState?.settings || {};
   const modelName = settings?.model?.name;
   const isExternalModel =
@@ -150,6 +160,26 @@ export default function ToolsContainer({ localState, setLocalState }) {
         (key !== "web_search" || isBrandExternalAllowed("web_search")) &&
         (key !== "mcp" || isBrandExternalAllowed("mcp")),
     );
+
+  const rememberedToolKeys = [...TOOL_DEFS.map(({ key }) => key), "fetch_url"].join(",");
+  useEffect(() => {
+    if (!rememberNextToolsRef.current) return;
+    rememberNextToolsRef.current = false;
+    const keys = new Set(rememberedToolKeys.split(","));
+    const tools = Object.fromEntries(
+      Object.entries(settings.tools || {}).filter(
+        ([key, value]) => keys.has(key) && typeof value === "boolean",
+      ),
+    );
+    dispatch(
+      setRememberedTools({
+        tools,
+        ...(typeof settings.enable_tools === "boolean"
+          ? { enable_tools: settings.enable_tools }
+          : {}),
+      }),
+    );
+  }, [settings.tools, settings.enable_tools, rememberedToolKeys, dispatch]);
 
   // Simple setter for per-tool flags
   const setTools = (patch) => {
@@ -439,7 +469,7 @@ export default function ToolsContainer({ localState, setLocalState }) {
             detailTool.key === "arcana" ? (
               <ArcanaContainer
                 localState={localState}
-                setLocalState={setLocalState}
+                setLocalState={setChatState}
               />
             ) : (
               <div className="space-y-3">
@@ -453,7 +483,7 @@ export default function ToolsContainer({ localState, setLocalState }) {
                 )}
                 <McpServerPicker
                   localState={localState}
-                  setLocalState={setLocalState}
+                  setLocalState={setChatState}
                 />
               </div>
             )
