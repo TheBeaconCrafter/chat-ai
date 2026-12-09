@@ -57,6 +57,27 @@ export function normalizeConnection(value) {
   return null;
 }
 
+/**
+ * Pulls the Chat AI session value out of whatever the user pasted: a bare value,
+ * `mod_auth_openidc_session=…`, or a whole `Cookie:` header with several cookies.
+ * The login cookie is HttpOnly on chat-ai.academiccloud.de, so this is the one
+ * value a signed-in user can copy by hand; a page can never read it for them.
+ */
+export function extractSessionCookie(pasted) {
+  const text = String(pasted || "").trim().replace(/^cookie:\s*/i, "");
+  if (!text) return "";
+  const pairs = text.split(";");
+  for (const pair of pairs) {
+    const eq = pair.indexOf("=");
+    if (eq === -1) continue;
+    if (pair.slice(0, eq).trim() === "mod_auth_openidc_session") {
+      return pair.slice(eq + 1).trim();
+    }
+  }
+  // A bare value with no name: accept it only when it is a single token.
+  return pairs.length === 1 && !/[\s=]/.test(text) ? text : "";
+}
+
 export function readConnection() {
   if (!isBrowserConnectionMode()) return null;
   try {

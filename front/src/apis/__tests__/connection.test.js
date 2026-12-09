@@ -12,6 +12,7 @@ import {
   normalizeConnection,
   saveConnection,
   testConnection,
+  extractSessionCookie,
   userDataEndpoint,
   withConnectionHeaders,
 } from "../connection";
@@ -77,6 +78,14 @@ describe("browser connection mode", () => {
     expect(modelsEndpoint()).toBe("/__chatai/models");
     expect(userDataEndpoint()).toBe("/__chatai/user");
     expect(authHeaders()).toEqual({ "x-chatai-session": "abc" });
+  });
+
+  it("extracts the session value from whatever is pasted", () => {
+    expect(extractSessionCookie("abc")).toBe("abc");
+    expect(extractSessionCookie("mod_auth_openidc_session=abc")).toBe("abc");
+    expect(extractSessionCookie("Cookie: foo=1; mod_auth_openidc_session=abc; bar=2")).toBe("abc");
+    expect(extractSessionCookie("foo=1; bar=2")).toBe("");
+    expect(extractSessionCookie("  ")).toBe("");
   });
 
   it("rejects malformed connections and never describes a secret", () => {

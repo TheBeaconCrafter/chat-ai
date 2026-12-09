@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CircleCheck, TriangleAlert } from "lucide-react";
+import { CircleCheck, ExternalLink, TriangleAlert } from "lucide-react";
 
 import {
   CHATAI_WEB_ORIGIN,
   DEFAULT_OPENAI_BASE_URL,
+  extractSessionCookie,
   isChataiRelayAvailable,
   normalizeConnection,
   saveConnection,
@@ -43,7 +44,7 @@ export default function ConnectionForm({ initial = null, onCancel = null }) {
 
   const draft =
     kind === "chatai"
-      ? { kind, session: session.replace(/^mod_auth_openidc_session=/, "") }
+      ? { kind, session: extractSessionCookie(session) }
       : { kind, baseUrl, apiKey };
   const valid = Boolean(normalizeConnection(draft)) && !(kind === "chatai" && relay === "missing");
 
@@ -122,13 +123,18 @@ export default function ConnectionForm({ initial = null, onCancel = null }) {
           <p className="text-xs text-base-content/70">
             {t("connection.chatai_hint", { endpoint: `${CHATAI_WEB_ORIGIN}/api/chat/completions` })}
           </p>
+          <a
+            href={CHATAI_WEB_ORIGIN}
+            target="_blank"
+            rel="noreferrer"
+            className="btn btn-sm btn-outline w-fit gap-2"
+            data-guide="connection-chatai-login"
+          >
+            <ExternalLink className="h-4 w-4" />
+            {t("connection.chatai_open_login")}
+          </a>
           <ol className="list-decimal space-y-1 pl-5 text-xs text-base-content/70">
-            <li>
-              {t("connection.chatai_step_login")}{" "}
-              <a href={CHATAI_WEB_ORIGIN} target="_blank" rel="noreferrer" className="link link-accent">
-                chat-ai.academiccloud.de
-              </a>
-            </li>
+            <li>{t("connection.chatai_step_login_after")}</li>
             <li>{t("connection.chatai_step_devtools")}</li>
             <li>{t("connection.chatai_step_copy")}</li>
           </ol>

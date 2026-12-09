@@ -40,6 +40,8 @@ export default {
     api_key: "API key",
     api_key_placeholder: "Optional for endpoints without authentication",
     chatai_hint: "Uses the Chat AI web endpoint ({{endpoint}}) with your Academic Cloud login, through a relay on this server.",
+    chatai_open_login: "Open Chat AI to log in",
+    chatai_step_login_after: "Log in there if you are not already (the browser keeps you signed in).",
     chatai_step_login: "Log in at",
     chatai_step_devtools: "Open the developer tools → Application (Storage in Firefox) → Cookies → chat-ai.academiccloud.de.",
     chatai_step_copy: "Copy the value of the mod_auth_openidc_session cookie and paste it below. It expires when that login session ends.",

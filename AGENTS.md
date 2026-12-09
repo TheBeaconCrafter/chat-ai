@@ -2944,8 +2944,13 @@ upstream origin is fixed. A login redirect or Apache's HTML 401 becomes a JSON `
 error. A static build has no relay: the form probes `/__chatai/__health` and refuses the kind there.
 Vite runs a function returned from `configureServer` as a post hook, so the plugin's hook must not
 return `middlewares.use(...)` (it returns the app, and the dev server then crashes on start).
-The Meta chat only reads the kind and endpoint (`describeConnection`), never the key or cookie, and
-cannot change the connection. `secrets/front-browser.json.sample` is the README quickstart config.
+The form's Chat AI tab has an "Open Chat AI to log in" button and `extractSessionCookie` pulls the
+value out of a bare token, `mod_auth_openidc_session=…` or a whole `Cookie:` header. A fully automatic
+federated login into a localhost app is impossible: the cookie is HttpOnly and Keycloak only accepts a
+`redirect_uri` back on `chat-ai.academiccloud.de`, so the paste is the one step a user must do; the
+real OIDC login works only when the app is served on that domain. The Meta chat only reads the kind and
+endpoint (`describeConnection`), never the key or cookie, and cannot change the connection.
+`secrets/front-browser.json.sample` is the README quickstart config.
 
 ## 5. Conventions
 
