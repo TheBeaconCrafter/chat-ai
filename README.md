@@ -132,8 +132,9 @@ No `back` service is needed in this mode.
 
 ## Before and after
 
-All screenshots use the same dummy chats. The left column is upstream `main`; the right column is
-this fork.
+All screenshots use the same dummy chats and mocked API answers. The left column is upstream
+`main`; the right column is this fork. `e2e/scripts/readme-screenshots.mjs` retakes them (see the
+comment at its top).
 
 | | Before (upstream) | After (this fork) |
 | --- | --- | --- |
@@ -141,7 +142,20 @@ this fork.
 | **Model picker** | <img src="assets/readme/before-models.png" alt="Upstream model selector" width="420"> | <img src="assets/readme/after-models.png" alt="Searchable model picker with family marks and load" width="420"> |
 | **Collapsed sidebar** | <img src="assets/readme/before-rail.png" alt="Upstream collapsed sidebar" width="420"> | <img src="assets/readme/after-rail.png" alt="Icon rail" width="420"> |
 | **Light mode** | <img src="assets/readme/before-light.png" alt="Upstream light mode" width="420"> | <img src="assets/readme/after-light.png" alt="Softer light mode" width="420"> |
-| **Usage settings** | <img src="assets/readme/before-usage.png" alt="Upstream usage tab, empty" width="420"> | <img src="assets/readme/after-usage.png" alt="Usage tab with budgets and request limits" width="420"> |
+| **Tools** | <img src="assets/readme/before-tools.png" alt="Upstream GWDG tools popover" width="420"> | <img src="assets/readme/after-tools.png" alt="Compact tools list" width="420"> |
+| **Usage settings** | <img src="assets/readme/before-usage.png" alt="Upstream usage tab" width="420"> | <img src="assets/readme/after-usage.png" alt="Usage tab with budgets and request limits" width="420"> |
+
+### On a phone
+
+The same chats at 390 × 844. The header leads with the panel toggle instead of a hamburger, the
+hallucination banner is gone, the composer keeps the model pill, and the model picker opens as one
+searchable list instead of the full catalogue.
+
+| | Before (upstream) | After (this fork) |
+| --- | --- | --- |
+| **Chat** | <img src="assets/readme/before-mobile-chat.png" alt="Upstream chat on a phone" width="230"> | <img src="assets/readme/after-mobile-chat.png" alt="Chat on a phone" width="230"> |
+| **Sidebar** | <img src="assets/readme/before-mobile-sidebar.png" alt="Upstream sidebar drawer on a phone" width="230"> | <img src="assets/readme/after-mobile-sidebar.png" alt="Sidebar drawer on a phone" width="230"> |
+| **Model picker** | <img src="assets/readme/before-mobile-models.png" alt="Upstream model selector on a phone" width="230"> | <img src="assets/readme/after-mobile-models.png" alt="Model picker on a phone" width="230"> |
 
 The settings search is new, so there is nothing upstream to compare it with:
 
