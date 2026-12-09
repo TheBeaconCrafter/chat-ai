@@ -542,6 +542,36 @@ body {
   }
 }
 
+/* Segmented controls (daisyUI tabs-box): the chosen segment eases in instead
+   of jumping, and colour changes fade. Kept slight on purpose. */
+@keyframes segment-select {
+  from {
+    opacity: 0.6;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.tabs-box > .tab {
+  transition:
+    color 180ms ease-out,
+    background-color 180ms ease-out,
+    box-shadow 180ms ease-out;
+}
+.tabs-box > .tab-active {
+  animation: segment-select 180ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tabs-box > .tab {
+    transition: none;
+  }
+  .tabs-box > .tab-active {
+    animation: none;
+  }
+}
+
 /* Speech mode */
 .speech-mode-overlay {
   background:
