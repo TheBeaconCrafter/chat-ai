@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Chat AI Login Helper",
+  "version": "1.0.0",
+  "description": "Hands your own Chat AI (chat-ai.academiccloud.de) login session to a Chat AI web interface running on localhost, so you log in with your university SSO instead of pasting a cookie.",
+  "permissions": ["cookies"],
+  "host_permissions": ["https://chat-ai.academiccloud.de/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["http://localhost/*", "http://127.0.0.1/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

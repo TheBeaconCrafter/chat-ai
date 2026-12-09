@@ -4786,6 +4786,12 @@ x-saia-bridge-depth: 2
           <code>x-chatai-session</code>, sends it as <code>mod_auth_openidc_session</code> to the fixed
           upstream, streams the answer back and turns a login redirect or Apache's HTML 401 into a JSON
           <code>session_expired</code> error.</li>
+        <li><b>The session is pasted, or read by an optional extension.</b> The cookie is HttpOnly and
+          Keycloak only redirects back to chat-ai.academiccloud.de, so a localhost app cannot do SSO on
+          its own. <code>extensions/chatai-login</code> is the one safe automation: it holds cookie
+          access for that one domain and, over a <code>window</code> postMessage handshake with a
+          content script bound to <code>localhost</code>, hands the app the single cookie after the user
+          logs in normally. No step at all is needed only when the app is served on the chat-ai domain.</li>
       </ol>
 
       <h2>Components</h2>
@@ -4820,6 +4826,7 @@ x-saia-bridge-depth: 2
         <li><span class="mono">front/src/apis/connection.js</span> - the whole policy</li>
         <li><span class="mono">front/vite-plugins/chataiRelay.js</span> - the relay and its path map</li>
         <li><span class="mono">secrets/front-browser.json.sample</span> - the config the README quickstart uses</li>
+        <li><span class="mono">extensions/chatai-login/</span> - the optional one-click login helper extension</li>
       </ul>
     </section>
     <footer class="page-footer">

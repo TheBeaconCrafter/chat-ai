@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CircleCheck, ExternalLink, TriangleAlert } from "lucide-react";
+import { CircleCheck, ExternalLink, TriangleAlert, Wand2 } from "lucide-react";
 
 import {
   CHATAI_WEB_ORIGIN,
@@ -8,6 +8,8 @@ import {
   extractSessionCookie,
   isChataiRelayAvailable,
   normalizeConnection,
+  pingConnectionExtension,
+  requestSessionFromExtension,
   saveConnection,
   testConnection,
 } from "../../apis/connection.js";
@@ -31,16 +33,44 @@ export default function ConnectionForm({ initial = null, onCancel = null }) {
   const [test, setTest] = useState(null);
   const [testing, setTesting] = useState(false);
   const [saveError, setSaveError] = useState("");
+  // The optional login-helper extension (extensions/chatai-login).
+  const [extension, setExtension] = useState(false);
+  const [autoLogin, setAutoLogin] = useState({ busy: false, error: "" });
+  const [manual, setManual] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     isChataiRelayAvailable().then((available) => {
       if (!cancelled) setRelay(available ? "available" : "missing");
     });
+    pingConnectionExtension().then((available) => {
+      if (!cancelled) setExtension(available);
+    });
     return () => {
       cancelled = true;
     };
   }, []);
+
+  // Ask the extension for the current session cookie and connect with no paste.
+  const loginWithExtension = async () => {
+    setAutoLogin({ busy: true, error: "" });
+    const result = await requestSessionFromExtension();
+    if (!result.ok) {
+      const key =
+        result.reason === "not_logged_in"
+          ? "connection.ext_not_logged_in"
+          : "connection.ext_failed";
+      setAutoLogin({ busy: false, error: t(key) });
+      return;
+    }
+    try {
+      saveConnection({ kind: "chatai", session: result.session });
+    } catch {
+      setAutoLogin({ busy: false, error: t("connection.invalid") });
+      return;
+    }
+    window.location.reload();
+  };
 
   const draft =
     kind === "chatai"
@@ -123,34 +153,76 @@ export default function ConnectionForm({ initial = null, onCancel = null }) {
           <p className="text-xs text-base-content/70">
             {t("connection.chatai_hint", { endpoint: `${CHATAI_WEB_ORIGIN}/api/chat/completions` })}
           </p>
-          <a
-            href={CHATAI_WEB_ORIGIN}
-            target="_blank"
-            rel="noreferrer"
-            className="btn btn-sm btn-outline w-fit gap-2"
-            data-guide="connection-chatai-login"
+
+          {extension ? (
+            <div className="flex flex-col gap-2 rounded-lg border border-base-300 bg-base-200/50 p-3">
+              <button
+                type="button"
+                className="btn btn-primary btn-sm w-fit gap-2"
+                onClick={loginWithExtension}
+                disabled={autoLogin.busy || relay === "missing"}
+                data-guide="connection-ext-login"
+              >
+                {autoLogin.busy ? (
+                  <span className="loading loading-spinner loading-xs" />
+                ) : (
+                  <Wand2 className="h-4 w-4" />
+                )}
+                {t("connection.ext_login")}
+              </button>
+              <p className="text-xs text-base-content/60">{t("connection.ext_login_hint")}</p>
+              {autoLogin.error && <p className="text-xs text-error">{autoLogin.error}</p>}
+            </div>
+          ) : (
+            <p className="text-xs text-base-content/60" data-guide="connection-ext-install">
+              {t("connection.ext_install_hint")}
+            </p>
+          )}
+
+          <button
+            type="button"
+            className="btn btn-ghost btn-xs w-fit gap-1 text-base-content/70"
+            onClick={() => setManual((open) => !open)}
+            data-guide="connection-manual-toggle"
+            aria-expanded={manual || !extension}
           >
-            <ExternalLink className="h-4 w-4" />
-            {t("connection.chatai_open_login")}
-          </a>
-          <ol className="list-decimal space-y-1 pl-5 text-xs text-base-content/70">
-            <li>{t("connection.chatai_step_login_after")}</li>
-            <li>{t("connection.chatai_step_devtools")}</li>
-            <li>{t("connection.chatai_step_copy")}</li>
-          </ol>
-          <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium">{t("connection.session")}</span>
-            <input
-              type="password"
-              required
-              className="input w-full font-mono"
-              value={session}
-              onChange={(event) => setSession(event.target.value)}
-              placeholder="mod_auth_openidc_session"
-              autoComplete="off"
-              spellCheck={false}
-            />
-          </label>
+            {manual || !extension
+              ? t("connection.manual_hide")
+              : t("connection.manual_show")}
+          </button>
+
+          {(manual || !extension) && (
+            <>
+              <a
+                href={CHATAI_WEB_ORIGIN}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-sm btn-outline w-fit gap-2"
+                data-guide="connection-chatai-login"
+              >
+                <ExternalLink className="h-4 w-4" />
+                {t("connection.chatai_open_login")}
+              </a>
+              <ol className="list-decimal space-y-1 pl-5 text-xs text-base-content/70">
+                <li>{t("connection.chatai_step_login_after")}</li>
+                <li>{t("connection.chatai_step_devtools")}</li>
+                <li>{t("connection.chatai_step_copy")}</li>
+              </ol>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-sm font-medium">{t("connection.session")}</span>
+                <input
+                  type="password"
+                  className="input w-full font-mono"
+                  value={session}
+                  onChange={(event) => setSession(event.target.value)}
+                  placeholder="mod_auth_openidc_session"
+                  autoComplete="off"
+                  spellCheck={false}
+                />
+              </label>
+            </>
+          )}
+
           {relay === "missing" && (
             <div role="alert" className="alert alert-warning alert-soft text-xs">
               <TriangleAlert className="h-4 w-4 shrink-0" />

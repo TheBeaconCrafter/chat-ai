@@ -216,3 +216,76 @@ export async function testConnection(connection) {
     return { ok: false, message: error?.message || String(error) };
   }
 }
+
+// --- Login-helper browser extension (extensions/chatai-login) -----------------
+//
+// Fully automatic federated login into a localhost app is impossible: the login
+// cookie is HttpOnly (a page cannot read it) and Keycloak only redirects back to
+// chat-ai.academiccloud.de. The optional extension is the one safe way around the
+// manual paste: the user logs into Chat AI normally (their own SSO), and the
+// extension — which has cookie access for that one domain — hands this app the
+// `mod_auth_openidc_session` value on request. The exchange is a `window`
+// postMessage handshake with the extension's content script; nothing leaves the
+// browser.
+
+const EXT_PAGE = "chatai-login-page";
+const EXT_SOURCE = "chatai-login-extension";
+
+const canMessage = () =>
+  typeof window !== "undefined" && typeof window.postMessage === "function";
+
+/** Resolves true if the login-helper extension answers within `timeout` ms. */
+export function pingConnectionExtension(timeout = 400) {
+  if (!canMessage()) return Promise.resolve(false);
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (value) => {
+      if (done) return;
+      done = true;
+      window.removeEventListener("message", onMessage);
+      resolve(value);
+    };
+    const onMessage = (event) => {
+      // event.source is null in jsdom; only reject a genuinely different window.
+      if (event.source && event.source !== window) return;
+      if (event.data?.source === EXT_SOURCE && event.data?.type === "available") {
+        finish(true);
+      }
+    };
+    window.addEventListener("message", onMessage);
+    window.postMessage({ source: EXT_PAGE, type: "ping" }, window.location.origin);
+    setTimeout(() => finish(false), timeout);
+  });
+}
+
+/**
+ * Asks the extension for the current Chat AI session cookie. Resolves
+ * `{ ok, session }` or `{ ok: false, reason }` ("not_logged_in", "no_extension",
+ * "extension_error", "timeout"). Never throws.
+ */
+export function requestSessionFromExtension(timeout = 4000) {
+  if (!canMessage()) return Promise.resolve({ ok: false, reason: "no_extension" });
+  return new Promise((resolve) => {
+    const nonce = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    let done = false;
+    const finish = (value) => {
+      if (done) return;
+      done = true;
+      window.removeEventListener("message", onMessage);
+      resolve(value);
+    };
+    const onMessage = (event) => {
+      if (event.source && event.source !== window) return;
+      const data = event.data;
+      if (data?.source !== EXT_SOURCE || data?.type !== "session" || data?.nonce !== nonce) return;
+      if (data.ok && typeof data.session === "string" && data.session.trim()) {
+        finish({ ok: true, session: data.session.trim() });
+      } else {
+        finish({ ok: false, reason: data.reason || "extension_error" });
+      }
+    };
+    window.addEventListener("message", onMessage);
+    window.postMessage({ source: EXT_PAGE, type: "get-session", nonce }, window.location.origin);
+    setTimeout(() => finish({ ok: false, reason: "timeout" }), timeout);
+  });
+}

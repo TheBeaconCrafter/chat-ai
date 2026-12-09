@@ -2944,11 +2944,17 @@ upstream origin is fixed. A login redirect or Apache's HTML 401 becomes a JSON `
 error. A static build has no relay: the form probes `/__chatai/__health` and refuses the kind there.
 Vite runs a function returned from `configureServer` as a post hook, so the plugin's hook must not
 return `middlewares.use(...)` (it returns the app, and the dev server then crashes on start).
-The form's Chat AI tab has an "Open Chat AI to log in" button and `extractSessionCookie` pulls the
-value out of a bare token, `mod_auth_openidc_session=…` or a whole `Cookie:` header. A fully automatic
-federated login into a localhost app is impossible: the cookie is HttpOnly and Keycloak only accepts a
-`redirect_uri` back on `chat-ai.academiccloud.de`, so the paste is the one step a user must do; the
-real OIDC login works only when the app is served on that domain. The Meta chat only reads the kind and
+The form's Chat AI tab leads with a one-click **Log in with Chat AI** when the optional login-helper
+extension (`extensions/chatai-login`, a 3-file MV3 extension) is present, and otherwise with a small
+toggle to paste the cookie. A fully automatic federated login into a localhost app is impossible
+without an extension: the cookie is HttpOnly (a page cannot read it) and Keycloak only accepts a
+`redirect_uri` back on `chat-ai.academiccloud.de`. The extension is the one safe path — it holds cookie
+access for that one domain, runs a content script only on `http://localhost/*` and `http://127.0.0.1/*`,
+and answers the app's `window` postMessage handshake (`pingConnectionExtension` /
+`requestSessionFromExtension` in `connection.js`) with the single `mod_auth_openidc_session` value;
+nothing leaves the browser. Without it the user logs in at chat-ai.academiccloud.de and pastes the
+cookie (`extractSessionCookie` accepts a bare token, `mod_auth_openidc_session=…` or a whole `Cookie:`
+header). The real OIDC login with no step at all works only when the app is served on that domain. The Meta chat only reads the kind and
 endpoint (`describeConnection`), never the key or cookie, and cannot change the connection.
 `secrets/front-browser.json.sample` is the README quickstart config.
 
