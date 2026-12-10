@@ -11,7 +11,12 @@ import kotlinx.serialization.json.put
  * Per-model defaults from `assets/models/<id>.json`, copied by `scripts/sync-web.mjs`
  * from `front/src/config/models/` — the same data, never a second registry.
  */
-data class ModelConfig(val reasoningEffort: Int?, val reasoningOptions: List<String>)
+data class ModelConfig(
+    val reasoningEffort: Int?,
+    val reasoningOptions: List<String>,
+    /** `"tools": false` marks a model without function-tool support (`modelSupportsTools`). */
+    val tools: Boolean? = null,
+)
 
 object ModelDefaults {
     private val configs = mutableMapOf<String, ModelConfig>()
@@ -29,6 +34,7 @@ object ModelDefaults {
         configs[id] = ModelConfig(
             reasoningEffort = json["reasoning_effort"].num()?.toInt(),
             reasoningOptions = json["reasoning_options"].arr()?.mapNotNull { it.str() } ?: emptyList(),
+            tools = json["tools"].bool(),
         )
     }
 

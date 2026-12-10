@@ -61,6 +61,10 @@ class ChatApi(
             now: Date = Date(),
             /** Extra system context, e.g. the files of attached workspaces. */
             context: String? = null,
+            /** Function tools the app runs itself ([AgentTools]); empty sends the gateway tools. */
+            functionTools: List<String> = emptyList(),
+            /** Tool-call turns of this answer so far (assistant `tool_calls` + `tool` results). */
+            toolTurns: List<JsonObject> = emptyList(),
         ): JsonObject {
             val settings = conversation.settings
             val modelId = settings.model ?: model?.id
@@ -78,6 +82,7 @@ class ChatApi(
                     if (m.role == "assistant" && m.error != null && m.text.isBlank()) continue
                     add(messageJson(m))
                 }
+                toolTurns.forEach { add(it) }
             }
             return buildJsonObject {
                 put("model", modelId)
@@ -87,7 +92,9 @@ class ChatApi(
                 put("stream", stream)
                 if (stream) put("stream_options", buildJsonObject { put("include_usage", true) })
                 ModelDefaults.reasoningParams(modelId, settings.reasoningEffort).forEach { (k, v) -> put(k, v) }
-                if (toolsActive) {
+                if (toolsActive && functionTools.isNotEmpty()) {
+                    put("tools", AgentTools.definitions(functionTools))
+                } else if (toolsActive) {
                     put("enable_tools", true)
                     put("tools", buildJsonArray {
                         settings.tools.filter { it.value }.keys.forEach { key -> add(buildJsonObject { put("type", key) }) }
@@ -95,6 +102,27 @@ class ChatApi(
                     })
                 }
             }
+        }
+
+        /**
+         * One web search through the server's tool gateway, for accounts without `/websearch`:
+         * the gateway searches and the model condenses the pages into findings with URLs.
+         */
+        fun gatewaySearchRequest(model: String, query: String, now: Date = Date()): JsonObject = buildJsonObject {
+            put("model", model)
+            put("stream", true)
+            put("temperature", 0.2)
+            put("messages", buildJsonArray {
+                val date = DateFormat.getDateTimeInstance().format(now)
+                add(buildJsonObject {
+                    put("role", "system")
+                    put("content", "--- Begin System Context ---\nCurrent Date: $date\n--- End System Context ---\nYou are a web search tool. Search once and reply only with the relevant findings as a short list, each with its source URL.")
+                })
+                add(buildJsonObject { put("role", "user"); put("content", "Search the web for: $query") })
+            })
+            ModelDefaults.reasoningParams(model, 0).forEach { (k, v) -> put(k, v) }
+            put("enable_tools", true)
+            put("tools", buildJsonArray { add(buildJsonObject { put("type", "web_search") }) })
         }
 
         private fun messageJson(m: Message): JsonObject = buildJsonObject {
@@ -201,6 +229,49 @@ class ChatApi(
             if (!it.isSuccessful) throw ApiError(it.code, friendlyError(it.code, text))
             val json = AppJson.parseToJsonElement(text)
             json["choices"].arr()?.firstOrNull()?.get("message")?.get("content").str().orEmpty()
+        }
+    }
+
+    private suspend fun postJson(url: String, body: JsonObject): Response = withContext(Dispatchers.IO) {
+        val req = request(url).header("Accept", JSON).post(body.toString().toRequestBody(JSON.toMediaType())).build()
+        val response = client.newCall(req).await()
+        checkSession(response)
+        if (!response.isSuccessful) {
+            val text = response.use { it.body.string() }
+            throw ApiError(response.code, friendlyError(response.code, text))
+        }
+        response
+    }
+
+    /** `POST /websearch` (saia-engine), like `webSearch` in `apis/agentEndpoints.ts`. */
+    suspend fun webSearch(query: String, count: Int? = null, freshness: String? = null): JsonElement = withContext(Dispatchers.IO) {
+        val body = buildJsonObject {
+            put("query", query)
+            count?.let { put("count", it.coerceIn(1, 10)) }
+            freshness?.takeIf { it in setOf("day", "week", "month", "year") }?.let { put("freshness", it) }
+        }
+        postJson(connection.routeUrl("websearch"), body).use { AppJson.parseToJsonElement(it.body.string()) }
+    }
+
+    /** `POST /images/generations`; returns the image as a `data:` URL. */
+    suspend fun generateImage(prompt: String, size: String? = null): String = withContext(Dispatchers.IO) {
+        val body = buildJsonObject {
+            put("prompt", prompt)
+            put("n", 1)
+            size?.takeIf { Regex("\\d+x\\d+").matches(it) }?.let { put("size", it) }
+        }
+        postJson(connection.routeUrl("images/generations"), body).use { r ->
+            val type = r.header("Content-Type").orEmpty()
+            if (!type.contains("json")) {
+                val bytes = r.body.bytes()
+                "data:${type.ifBlank { "image/png" }.substringBefore(';')};base64," +
+                    android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+            } else {
+                val json = AppJson.parseToJsonElement(r.body.string())
+                val b64 = json["data"].arr()?.firstOrNull()?.get("b64_json").str()
+                    ?: throw ApiError(r.code, "The image endpoint returned no image")
+                "data:image/png;base64,$b64"
+            }
         }
     }
 

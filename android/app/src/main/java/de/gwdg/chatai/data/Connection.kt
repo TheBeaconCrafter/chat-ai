@@ -30,6 +30,8 @@ data class Connection(
 
     val modelsUrl: String get() = "$base/models"
     val chatUrl: String get() = if (kind == Kind.CHATAI) "$base/api/chat/completions" else "$base/chat/completions"
+    /** A non-chat route (`websearch`, `images/generations`): the relay maps it under `/api`. */
+    fun routeUrl(path: String): String = if (kind == Kind.CHATAI) "$base/api/$path" else "$base/$path"
     val userUrl: String? get() = if (kind == Kind.CHATAI) "$base/user" else null
 
     fun headers(): Map<String, String> = when (kind) {

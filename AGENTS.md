@@ -2983,6 +2983,9 @@ any of those web sources; `--check` exits 1 when one is stale.
 - `reasoningParams` → `ModelDefaults`;
 - `handleToolEvent` and the `<think>` handling → `StreamAccumulator`;
 - the export format → `WebExport`.
+- the browser agent's `web_search` / `generate_image` tools and their loop → `AgentTools` plus
+  `ChatViewModel#run`. Android does not send these two switches to the tool gateway: the gateway
+  runs one search and ends the turn, so a search could never be followed by an image.
 
 Change those together with their web counterpart. `android/PARITY.md` is the feature matrix: update
 it whenever a user-facing web feature lands. Build with `cd android && ./gradlew :app:assembleDebug`

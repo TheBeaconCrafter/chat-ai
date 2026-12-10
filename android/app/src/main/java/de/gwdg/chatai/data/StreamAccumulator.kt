@@ -22,6 +22,33 @@ class StreamAccumulator {
 
     val currentText: String get() = text.toString()
 
+    private class PendingCall(val id: String, val name: String, val arguments: StringBuilder)
+    private val calls = sortedMapOf<Int, PendingCall>()
+    private val roundContent = StringBuilder()
+
+    /** Function calls the model asked for in the current round. */
+    val toolCalls: List<ToolCall> get() = calls.values.map { ToolCall(it.id, it.name, it.arguments.toString()) }
+
+    /** The answer text of the current round, without reasoning: what goes back into the history. */
+    val roundText: String get() = roundContent.toString()
+
+    /** Starts the next request of a tool loop: text, sources and images carry over. */
+    fun startRound() {
+        calls.clear()
+        roundContent.clear()
+        finishReason = null
+    }
+
+    /** Appends a step of the app's own tool loop to the reasoning block. */
+    fun note(step: String, now: Long = System.currentTimeMillis()) {
+        if (!inThinking) {
+            text.append("<think>")
+            inThinking = true
+            if (thinkingStartedAt == null) thinkingStartedAt = now
+        }
+        text.append(step)
+    }
+
     /** Returns true when the chunk changed something visible. */
     fun accept(chunk: JsonElement, now: Long = System.currentTimeMillis()): Boolean {
         if (chunk["object"].str() == "error") {
@@ -44,14 +71,26 @@ class StreamAccumulator {
         val process = StringBuilder()
         (delta["reasoning"].str() ?: delta["reasoning_content"].str())?.let { process.append(it) }
 
-        delta["tool_calls"].arr()?.firstOrNull()?.get("function")?.let { fn ->
+        delta["tool_calls"].arr()?.forEach { call ->
+            val fn = call["function"] ?: return@forEach
             val name = fn["name"].str()
             val rawArgs = fn["arguments"]
-            val args: JsonElement? = rawArgs.str()?.let { runCatching { AppJson.parseToJsonElement(it) }.getOrNull() } ?: rawArgs.obj()
-            if (name != null && args is JsonObject) {
-                if (name == "websearch.event") sourceFrom(args)?.let { s -> if (sources.none { it.url == s.url }) sources += s }
-                toolEventText(name, args)?.let { process.append(it) }
+            if (name != null && name.endsWith(".event")) {
+                // A status event of the server's tool gateway, complete in one chunk.
+                val args: JsonElement? = rawArgs.str()?.let { runCatching { AppJson.parseToJsonElement(it) }.getOrNull() } ?: rawArgs.obj()
+                if (args is JsonObject) {
+                    if (name == "websearch.event") sourceFrom(args)?.let { s -> if (sources.none { it.url == s.url }) sources += s }
+                    toolEventText(name, args)?.let { process.append(it) }
+                }
+                return@forEach
             }
+            // A function call of ours: the name arrives once, the arguments in pieces.
+            val index = call["index"].num()?.toInt() ?: 0
+            val part = rawArgs.str() ?: rawArgs.obj()?.toString() ?: ""
+            val current = calls[index]
+            if (name != null && current == null) {
+                calls[index] = PendingCall(call["id"].str() ?: "call_${index}_${System.nanoTime()}", name, StringBuilder(part))
+            } else current?.arguments?.append(part)
         }
 
         if (process.isNotEmpty()) {
@@ -68,6 +107,7 @@ class StreamAccumulator {
         if (!contentText.isNullOrEmpty()) {
             closeThinking(now)
             text.append(contentText)
+            roundContent.append(contentText)
         } else if (content is JsonObject && content["type"].str() == "image") {
             content["image_url"].str()?.takeIf { it.startsWith("data:") }?.let { images += it }
         }

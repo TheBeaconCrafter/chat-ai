@@ -19,3 +19,9 @@
 - See `android/README.md` and `android/PARITY.md`.
 - The web-search "References:" block the tool gateway appends to an answer is cut off like on the
   web; its links join the source chips instead of showing scraped page text.
+- Web search and image generation now run as function tools in an app-side loop, like the web's
+  browser agent. The server's tool gateway searches once and then ends the turn, so "search for X
+  and make an image of it" stopped after the search. The app calls `/websearch` (or, where the
+  account has no such route, one gateway search) and `/images/generations` itself and sends the
+  results back until the model answers. A model that rejects function tools falls back to the
+  gateway as before.

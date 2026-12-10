@@ -31,6 +31,7 @@ Update this table whenever a web feature lands or the app catches up.
 | | Dictation | ◐ | system speech recognizer, not `/audio/transcriptions` |
 | Settings per chat | Temperature, top_p, reasoning effort, system prompt | ✅ | |
 | | GWDG Tools (web search, …) with the warning triangle | ✅ | |
+| | Chained tools in one answer (search, then image) | ✅ | web search and image generation run as function tools in an app-side loop like the browser agent; `/websearch` falls back to one gateway search where the account has no such route |
 | | Memory mode / groups | — | |
 | | MCP servers | — | |
 | Sidebar | Search, pinned, date buckets, rename, delete | ✅ | |

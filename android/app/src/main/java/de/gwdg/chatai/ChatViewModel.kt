@@ -3,7 +3,13 @@ package de.gwdg.chatai
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import de.gwdg.chatai.data.AgentTools
 import de.gwdg.chatai.data.ApiError
+import de.gwdg.chatai.data.Source
+import de.gwdg.chatai.data.ToolCall
+import de.gwdg.chatai.data.get
+import de.gwdg.chatai.data.num
+import de.gwdg.chatai.data.str
 import de.gwdg.chatai.data.AppJson
 import de.gwdg.chatai.data.AppPrefs
 import de.gwdg.chatai.data.Attachment
@@ -313,7 +319,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         sendJob = viewModelScope.launch {
             val acc = StreamAccumulator()
             val context = withContext(Dispatchers.IO) { workspaceContext(start) }
-            val body = ChatApi.buildRequest(start.copy(settings = start.settings.copy(model = modelId)), model, context = context)
+            val request = start.copy(settings = start.settings.copy(model = modelId))
+            var functionTools = AgentTools.offered(request.settings, model)
+            val toolTurns = mutableListOf<kotlinx.serialization.json.JsonObject>()
             var error: String? = null
             var lastPaint = 0L
             fun paint(final: Boolean = false) {
@@ -327,10 +335,39 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 else _state.update { s -> if (s.current.id == conversation.id) s.copy(current = conversation) else s }
             }
             try {
-                api.stream(body) { cold -> _state.update { it.copy(coldStart = cold) } }.collect { chunk ->
-                    if (acc.accept(chunk)) {
-                        val now = System.currentTimeMillis()
-                        if (now - lastPaint > 40) { paint(); lastPaint = now }
+                var round = 0
+                var searches = 0
+                while (true) {
+                    val body = ChatApi.buildRequest(request, model, context = context, functionTools = functionTools, toolTurns = toolTurns)
+                    acc.startRound()
+                    try {
+                        api.stream(body) { cold -> _state.update { it.copy(coldStart = cold) } }.collect { chunk ->
+                            if (acc.accept(chunk)) {
+                                val now = System.currentTimeMillis()
+                                if (now - lastPaint > 40) { paint(); lastPaint = now }
+                            }
+                        }
+                    } catch (e: ApiError) {
+                        // A server that rejects function tools: answer through the gateway instead,
+                        // like the web's markToolless retry.
+                        if (round == 0 && functionTools.isNotEmpty() && e.status in 400..422) {
+                            android.util.Log.w("ChatAi", "function tools rejected, falling back to the gateway", e)
+                            functionTools = emptyList()
+                            continue
+                        }
+                        throw e
+                    }
+                    val calls = acc.toolCalls
+                    if (calls.isEmpty() || functionTools.isEmpty()) break
+                    if (++round > AgentTools.MAX_ROUNDS) {
+                        acc.note("Stopped after ${AgentTools.MAX_ROUNDS} rounds of tool calls.\n\n")
+                        break
+                    }
+                    toolTurns += AgentTools.assistantTurn(acc.roundText, calls)
+                    for (call in calls) {
+                        val result = runTool(api, modelId, call, acc, firstSearch = searches == 0, onSearch = { searches++ }) { paint() }
+                        toolTurns += AgentTools.toolResult(call, result)
+                        paint()
                     }
                 }
             } catch (e: CancellationException) {
@@ -348,6 +385,81 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             _state.update { it.copy(streaming = false, coldStart = false) }
             if (firstTurn && error == null && _state.value.prefs.generateTitles) generateTitle(conversation, modelId)
         }
+    }
+
+    /**
+     * Runs one function call of the tool loop and returns the text the model gets back.
+     * Failures are reported to the model (and in the reasoning block), never thrown, so the
+     * model can still answer with what it has.
+     */
+    private suspend fun runTool(
+        api: ChatApi,
+        modelId: String,
+        call: ToolCall,
+        acc: StreamAccumulator,
+        firstSearch: Boolean,
+        onSearch: () -> Unit,
+        paint: () -> Unit,
+    ): String {
+        val args = call.args
+        return when (call.name) {
+            AgentTools.WEB_SEARCH -> {
+                val query = args["query"].str()?.trim().orEmpty()
+                if (query.isEmpty()) return "The web_search call needs a query."
+                if (!firstSearch) return "Web search was already used for this answer; only one search is allowed. Answer with the results you have."
+                onSearch()
+                acc.note("Searching for \"$query\"\n\n")
+                paint()
+                try {
+                    val (text, sources) = webSearch(api, modelId, query, args["count"].num()?.toInt(), args["freshness"].str())
+                    sources.forEach { s -> if (acc.sources.none { it.url == s.url }) acc.sources += s }
+                    acc.note("Web search completed. Found ${sources.size} sources.\n\n")
+                    text
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    acc.note("Websearch Error: ${e.message}\n\n")
+                    "Web search failed: ${e.message}"
+                }
+            }
+            AgentTools.GENERATE_IMAGE -> {
+                val prompt = args["prompt"].str()?.trim().orEmpty()
+                if (prompt.isEmpty()) return "The generate_image call needs a prompt."
+                acc.note("Generating image: \"$prompt\" \n\n")
+                paint()
+                try {
+                    acc.images += api.generateImage(prompt, args["size"].str())
+                    "The image was generated and is shown to the user below your answer. Do not add it as a link or Markdown image; describe it briefly if useful."
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    acc.note("Image generation failed: ${e.message}\n\n")
+                    "Image generation failed: ${e.message}"
+                }
+            }
+            else -> "Unknown tool ${call.name}."
+        }
+    }
+
+    /**
+     * `/websearch`, or — when this account or endpoint has no such route (401/403/404/405) —
+     * one search through the server's tool gateway, whose answer becomes the tool result.
+     */
+    private suspend fun webSearch(api: ChatApi, model: String, query: String, count: Int?, freshness: String?): Pair<String, List<Source>> {
+        try {
+            return AgentTools.searchResultText(query, api.webSearch(query, count, freshness))
+        } catch (e: ApiError) {
+            if (e.status !in setOf(401, 403, 404, 405)) throw e
+            android.util.Log.i("ChatAi", "websearch route unavailable (${e.status}), searching through the gateway")
+        }
+        val sub = StreamAccumulator()
+        api.stream(ChatApi.gatewaySearchRequest(model, query)).collect { sub.accept(it) }
+        sub.finish()
+        val parts = ThinkText.split(sub.currentText)
+        val sources = (sub.sources + parts.references).distinctBy { it.url.trimEnd('/') }
+        val text = parts.answer.ifBlank { "No results for \"$query\"." } +
+            sources.takeIf { it.isNotEmpty() }?.joinToString("\n", prefix = "\n\nSources:\n") { "- ${it.title ?: it.url}: ${it.url}" }.orEmpty()
+        return text to sources
     }
 
     private fun generateTitle(c: Conversation, model: String) {
