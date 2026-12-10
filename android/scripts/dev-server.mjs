@@ -93,7 +93,12 @@ async function forward(req, res, body) {
   const target = upstream + req.url.replace(/^\/v1/, "");
   const r = await fetch(target, {
     method: req.method,
-    headers: { "content-type": "application/json", accept: req.headers.accept || "*/*", authorization: `Bearer ${apiKey()}` },
+    // Keep the caller's content type and bytes: multipart uploads (/images/edits) break as text.
+    headers: {
+      "content-type": req.headers["content-type"] || "application/json",
+      accept: req.headers.accept || "*/*",
+      authorization: `Bearer ${apiKey()}`,
+    },
     body: req.method === "GET" ? undefined : body,
   });
   const headers = {};
@@ -105,11 +110,13 @@ async function forward(req, res, body) {
 }
 
 http.createServer(async (req, res) => {
-  let raw = "";
-  for await (const c of req) raw += c;
+  const parts = [];
+  for await (const c of req) parts.push(c);
+  const bytes = Buffer.concat(parts);
+  const raw = bytes.toString("utf8");
   console.log(new Date().toISOString(), req.method, req.url);
   try {
-    if (proxy) return await forward(req, res, raw);
+    if (proxy) return await forward(req, res, bytes);
     if (req.url.endsWith("/models")) {
       res.writeHead(200, { "content-type": "application/json" });
       return res.end(JSON.stringify({ object: "list", data: MODELS }));

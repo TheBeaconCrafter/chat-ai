@@ -140,4 +140,12 @@
     <string name="settings_haptics">Haptic feedback</string>
     <string name="settings_haptics_hint">Vibrate lightly on taps, toggles and gestures.</string>
     <plurals name="workspace_files"><item quantity="one">%1$d file</item><item quantity="other">%1$d files</item></plurals>
+    <string name="save_to_gallery">Save to gallery</string>
+    <string name="saved_to_gallery">Saved to Pictures</string>
+    <string name="save_failed">Could not save the file</string>
+    <string name="audio_play">Play</string>
+    <string name="audio_pause">Pause</string>
+    <string name="open_file">Open</string>
+    <string name="no_app_for_file">No app on this phone can open this file</string>
+    <string name="image_viewer_hint">Pinch or double-tap to zoom</string>
 </resources>

@@ -1,5 +1,8 @@
 package de.gwdg.chatai.ui
 
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.ImageSearch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -194,17 +197,31 @@ fun ChatSettingsSheet(
                     Triple("image_generation", Icons.Rounded.Palette, R.string.web_settings_label_image_generation),
                     Triple("image_modification", Icons.Rounded.Brush, R.string.web_settings_label_image_modification),
                     Triple("audio_generation", Icons.Rounded.GraphicEq, R.string.web_settings_label_audio_generation),
+                    Triple("image_analysis", Icons.Rounded.ImageSearch, R.string.web_settings_label_image_analysis),
+                    Triple("create_docx", Icons.Rounded.Description, R.string.web_settings_label_create_docx),
+                    Triple("arcana", Icons.AutoMirrored.Rounded.MenuBook, R.string.web_settings_label_arcana),
                 )
                 toolRows.forEach { (key, icon, label) ->
                     HorizontalDivider(color = web.base300.copy(alpha = 0.6f), modifier = Modifier.padding(horizontal = 14.dp))
                     SwitchRow(
                         icon = icon, label = stringResource(label), warn = key == "web_search",
-                        checked = settings.tools[key] == true, enabled = settings.enableTools && !external,
+                        checked = settings.toolOn(key), enabled = settings.enableTools && !external,
                         onChange = { on -> onChange { s -> s.copy(tools = s.tools + (key to on)) } },
                     )
+                    // web: SettingsPanel/ArcanaContainer — the collection the gateway reads.
+                    if (key == "arcana" && settings.enableTools && settings.toolOn("arcana") && !external) {
+                        OutlinedTextField(
+                            value = settings.arcanaId,
+                            onValueChange = { v -> onChange { s -> s.copy(arcanaId = v.trim()) } },
+                            placeholder = { Text(stringResource(R.string.web_settings_placeholder_arcana_id)) },
+                            singleLine = true,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 12.dp),
+                        )
+                    }
                 }
             }
-            if (settings.enableTools && settings.tools["web_search"] == true && !external) {
+            if (settings.enableTools && settings.toolOn("web_search") && !external) {
                 Row(Modifier.padding(top = 8.dp, start = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     WarningTriangle(Modifier.padding(top = 2.dp), 13.dp)
                     Text(stringResource(R.string.web_alert_web_search_usage), fontSize = 12.sp, lineHeight = 16.sp, color = web.baseContent.copy(alpha = 0.6f))

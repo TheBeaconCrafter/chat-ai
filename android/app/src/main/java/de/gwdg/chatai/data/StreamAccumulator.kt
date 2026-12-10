@@ -15,6 +15,8 @@ class StreamAccumulator {
     private var inThinking = false
     val sources = mutableListOf<Source>()
     val images = mutableListOf<String>()
+    val audios = mutableListOf<String>()
+    val files = mutableListOf<Attachment>()
     var usage: Usage? = null; private set
     var finishReason: String? = null; private set
     var thinkingStartedAt: Long? = null; private set
@@ -102,6 +104,14 @@ class StreamAccumulator {
             text.append(process)
         }
 
+        // Gateway audio (web: `delta.audio` in sendMessage.jsx), one whole file per delta.
+        delta["audio"].obj()?.let { audio ->
+            audio["data"].str()?.takeIf { it.isNotEmpty() }?.let { b64 ->
+                val format = audio["format"].str() ?: "wav"
+                audios += "data:${if (format == "mp3") "audio/mpeg" else "audio/$format"};base64,$b64"
+            }
+        }
+
         val content = delta["content"]
         val contentText = content.str()
         if (!contentText.isNullOrEmpty()) {
@@ -111,7 +121,7 @@ class StreamAccumulator {
         } else if (content is JsonObject && content["type"].str() == "image") {
             content["image_url"].str()?.takeIf { it.startsWith("data:") }?.let { images += it }
         }
-        return process.isNotEmpty() || !contentText.isNullOrEmpty() || content is JsonObject
+        return process.isNotEmpty() || !contentText.isNullOrEmpty() || content is JsonObject || delta["audio"] != null
     }
 
     /** Closes an open reasoning block at the end of the stream. */

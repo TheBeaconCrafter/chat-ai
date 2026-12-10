@@ -5,6 +5,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.gwdg.chatai.data.AgentTools
 import de.gwdg.chatai.data.ApiError
+import de.gwdg.chatai.data.ChatImage
+import de.gwdg.chatai.data.Docx
 import de.gwdg.chatai.data.Source
 import de.gwdg.chatai.data.ToolCall
 import de.gwdg.chatai.data.get
@@ -318,15 +320,18 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
         sendJob = viewModelScope.launch {
             val acc = StreamAccumulator()
-            val context = withContext(Dispatchers.IO) { workspaceContext(start) }
+            val workspace = withContext(Dispatchers.IO) { workspaceContext(start) }
             val request = start.copy(settings = start.settings.copy(model = modelId))
             var functionTools = AgentTools.offered(request.settings, model)
+            val priorImages = AgentTools.chatImages(start.messages)
+            val context = workspace.orEmpty() + AgentTools.imageContext(priorImages, functionTools).orEmpty()
             val toolTurns = mutableListOf<kotlinx.serialization.json.JsonObject>()
             var error: String? = null
             var lastPaint = 0L
             fun paint(final: Boolean = false) {
                 val msg = placeholder.copy(
                     text = acc.currentText, images = acc.images.toList(), sources = acc.sources.toList(),
+                    audios = acc.audios.toList(), files = acc.files.toList(),
                     usage = acc.usage, finishReason = acc.finishReason, error = error,
                     thoughtSeconds = acc.thoughtSeconds,
                 )
@@ -337,8 +342,12 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 var round = 0
                 var searches = 0
+                var lastRound = false
                 while (true) {
-                    val body = ChatApi.buildRequest(request, model, context = context, functionTools = functionTools, toolTurns = toolTurns)
+                    val body = ChatApi.buildRequest(
+                        request, model, context = context, functionTools = functionTools, toolTurns = toolTurns,
+                        toolChoice = if (lastRound) "none" else null,
+                    )
                     acc.startRound()
                     try {
                         api.stream(body) { cold -> _state.update { it.copy(coldStart = cold) } }.collect { chunk ->
@@ -358,14 +367,17 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                         throw e
                     }
                     val calls = acc.toolCalls
-                    if (calls.isEmpty() || functionTools.isEmpty()) break
-                    if (++round > AgentTools.MAX_ROUNDS) {
-                        acc.note("Stopped after ${AgentTools.MAX_ROUNDS} rounds of tool calls.\n\n")
-                        break
-                    }
+                    if (calls.isEmpty() || functionTools.isEmpty() || lastRound) break
                     toolTurns += AgentTools.assistantTurn(acc.roundText, calls)
+                    if (++round > AgentTools.MAX_ROUNDS) {
+                        // Answer with what is there instead of ending mid-thought.
+                        acc.note("Stopped after ${AgentTools.MAX_ROUNDS} rounds of tool calls.\n\n")
+                        calls.forEach { toolTurns += AgentTools.toolResult(it, "Not run: the tool-call limit for this answer is reached. Answer now with what you have.") }
+                        lastRound = true
+                        continue
+                    }
                     for (call in calls) {
-                        val result = runTool(api, modelId, call, acc, firstSearch = searches == 0, onSearch = { searches++ }) { paint() }
+                        val result = runTool(api, modelId, call, acc, priorImages, firstSearch = searches == 0, onSearch = { searches++ }) { paint() }
                         toolTurns += AgentTools.toolResult(call, result)
                         paint()
                     }
@@ -397,6 +409,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         modelId: String,
         call: ToolCall,
         acc: StreamAccumulator,
+        priorImages: List<ChatImage>,
         firstSearch: Boolean,
         onSearch: () -> Unit,
         paint: () -> Unit,
@@ -437,6 +450,53 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                     "Image generation failed: ${e.message}"
                 }
             }
+            AgentTools.EDIT_IMAGE, AgentTools.EXPLAIN_IMAGE -> {
+                // Numbered like the system context: the chat's images, then this answer's.
+                val all = priorImages + acc.images.map { ChatImage(it, "generated in this answer") }
+                if (all.isEmpty()) return "There is no image in this chat."
+                val n = args["image"].num()?.toInt() ?: args["image"].str()?.filter { it.isDigit() }?.toIntOrNull() ?: all.size
+                val image = all.getOrNull(n - 1) ?: return "There is no image $n; the chat has ${all.size} image(s)."
+                if (call.name == AgentTools.EDIT_IMAGE) {
+                    val prompt = args["prompt"].str()?.trim().orEmpty()
+                    if (prompt.isEmpty()) return "The edit_image call needs a prompt."
+                    acc.note("Modifying image: $prompt\n\n")
+                    paint()
+                    guard(acc, "Image modification failed") {
+                        val bytes = android.util.Base64.decode(image.dataUrl.substringAfter("base64,"), android.util.Base64.DEFAULT)
+                        acc.images += api.editImage(bytes, "image-$n.png", prompt)
+                        "The edited image (image ${priorImages.size + acc.images.size}) is shown to the user below your answer. Do not add it as a link or Markdown image."
+                    }
+                } else {
+                    val question = args["question"].str()?.trim()?.takeIf { it.isNotEmpty() }
+                        ?: "Describe this image in detail. Quote any text in it verbatim."
+                    acc.note("Looking at image $n\n\n")
+                    paint()
+                    guard(acc, "Image analysis failed") { api.explainImage(image.dataUrl, question) }
+                }
+            }
+            AgentTools.GENERATE_SPEECH -> {
+                val text = args["text"].str()?.trim().orEmpty()
+                if (text.isEmpty()) return "The generate_speech call needs text."
+                acc.note("Generating audio: \"${text.take(80)}${if (text.length > 80) "…" else ""}\" \n\n")
+                paint()
+                guard(acc, "Audio generation failed") {
+                    acc.audios += api.generateSpeech(text, args["voice"].str()?.takeIf { it.isNotBlank() } ?: AgentTools.DEFAULT_VOICE)
+                    "The audio was generated and is shown to the user as a player below your answer. Do not add a link to it."
+                }
+            }
+            AgentTools.CREATE_DOCX -> {
+                val markdown = args["markdown"].str().orEmpty()
+                if (markdown.isBlank()) return "The create_docx call needs markdown."
+                val title = args["title"].str()
+                val name = AgentTools.docxName(args["file_name"].str(), title)
+                acc.note("Creating document: $name\n\n")
+                paint()
+                guard(acc, "Document creation failed") {
+                    val bytes = withContext(Dispatchers.Default) { Docx.fromMarkdown(markdown, title) }
+                    acc.files += Attachment(name, DOCX_MIME, dataUrl = "data:$DOCX_MIME;base64," + android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP))
+                    "Created $name; it is shown to the user as a file below your answer."
+                }
+            }
             else -> "Unknown tool ${call.name}."
         }
     }
@@ -460,6 +520,16 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val text = parts.answer.ifBlank { "No results for \"$query\"." } +
             sources.takeIf { it.isNotEmpty() }?.joinToString("\n", prefix = "\n\nSources:\n") { "- ${it.title ?: it.url}: ${it.url}" }.orEmpty()
         return text to sources
+    }
+
+    /** Runs one tool step; a failure becomes text for the model and a line in the reasoning. */
+    private suspend fun guard(acc: StreamAccumulator, failure: String, block: suspend () -> String): String = try {
+        block()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        acc.note("$failure: ${e.message}\n\n")
+        "$failure: ${e.message}"
     }
 
     private fun generateTitle(c: Conversation, model: String) {
@@ -649,6 +719,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     companion object {
+        const val DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         const val MAX_WORKSPACE_FILE = 20 * 1024 * 1024
         const val TITLE_PROMPT = "Create a very short title (maximum 4 words) for this conversation that captures its main topic. Respond only with the title - no quotes, punctuation, or additional text."
 

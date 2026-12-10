@@ -65,6 +65,8 @@ class ChatApi(
             functionTools: List<String> = emptyList(),
             /** Tool-call turns of this answer so far (assistant `tool_calls` + `tool` results). */
             toolTurns: List<JsonObject> = emptyList(),
+            /** `"none"` makes the model answer with what it has (the tool loop's last round). */
+            toolChoice: String? = null,
         ): JsonObject {
             val settings = conversation.settings
             val modelId = settings.model ?: model?.id
@@ -92,14 +94,21 @@ class ChatApi(
                 put("stream", stream)
                 if (stream) put("stream_options", buildJsonObject { put("include_usage", true) })
                 ModelDefaults.reasoningParams(modelId, settings.reasoningEffort).forEach { (k, v) -> put(k, v) }
+                val arcana = settings.activeArcana?.takeIf { toolsActive }
                 if (toolsActive && functionTools.isNotEmpty()) {
                     put("tools", AgentTools.definitions(functionTools))
+                    toolChoice?.let { put("tool_choice", it) }
+                    // The gateway still reads the Arcana next to function tools (web: gatewayRequestFields).
+                    arcana?.let { id -> put("arcana", buildJsonObject { put("id", id) }) }
                 } else if (toolsActive) {
                     put("enable_tools", true)
                     put("tools", buildJsonArray {
-                        settings.tools.filter { it.value }.keys.forEach { key -> add(buildJsonObject { put("type", key) }) }
+                        ChatSettings.TOOL_KEYS.filter { settings.toolOn(it) && (it != "arcana" || arcana != null) }
+                            .forEach { key -> add(buildJsonObject { put("type", key) }) }
                         INTERNAL_TOOLS.forEach { key -> add(buildJsonObject { put("type", key) }) }
                     })
+                    // web: sendMessage sets limit 3 on the plain path
+                    arcana?.let { id -> put("arcana", buildJsonObject { put("id", id); put("limit", 3) }) }
                 }
             }
         }
@@ -260,19 +269,70 @@ class ChatApi(
             put("n", 1)
             size?.takeIf { Regex("\\d+x\\d+").matches(it) }?.let { put("size", it) }
         }
-        postJson(connection.routeUrl("images/generations"), body).use { r ->
-            val type = r.header("Content-Type").orEmpty()
-            if (!type.contains("json")) {
-                val bytes = r.body.bytes()
-                "data:${type.ifBlank { "image/png" }.substringBefore(';')};base64," +
-                    android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
-            } else {
-                val json = AppJson.parseToJsonElement(r.body.string())
-                val b64 = json["data"].arr()?.firstOrNull()?.get("b64_json").str()
-                    ?: throw ApiError(r.code, "The image endpoint returned no image")
-                "data:image/png;base64,$b64"
-            }
+        postJson(connection.routeUrl("images/generations"), body).use { readImage(it) }
+    }
+
+    /** `POST /images/edits` (multipart, like `editImage`); returns the result as a `data:` URL. */
+    suspend fun editImage(image: ByteArray, name: String, prompt: String): String = withContext(Dispatchers.IO) {
+        val form = okhttp3.MultipartBody.Builder().setType(okhttp3.MultipartBody.FORM)
+            .addFormDataPart("image", name, image.toRequestBody("image/png".toMediaType()))
+            .addFormDataPart("prompt", prompt)
+            .build()
+        val req = request(connection.routeUrl("images/edits")).post(form).build()
+        val response = client.newCall(req).await()
+        checkSession(response)
+        if (!response.isSuccessful) {
+            val text = response.use { it.body.string() }
+            throw ApiError(response.code, friendlyError(response.code, text))
         }
+        response.use { readImage(it) }
+    }
+
+    /** `POST /audio/speech` (Kokoro, mp3); returns a `data:audio/mpeg` URL. */
+    suspend fun generateSpeech(input: String, voice: String = AgentTools.DEFAULT_VOICE): String = withContext(Dispatchers.IO) {
+        val body = buildJsonObject {
+            put("model", AgentTools.SPEECH_MODEL)
+            put("input", input)
+            put("voice", voice)
+            put("response_format", "mp3")
+        }
+        postJson(connection.routeUrl("audio/speech"), body).use { r ->
+            "data:audio/mpeg;base64," + android.util.Base64.encodeToString(r.body.bytes(), android.util.Base64.NO_WRAP)
+        }
+    }
+
+    /** Asks the vision model about an image (`explainImage`). */
+    suspend fun explainImage(dataUrl: String, question: String): String = withContext(Dispatchers.IO) {
+        val body = buildJsonObject {
+            put("model", AgentTools.EXPLAIN_IMAGE_MODEL)
+            put("stream", false)
+            put("messages", buildJsonArray {
+                add(buildJsonObject {
+                    put("role", "user")
+                    put("content", buildJsonArray {
+                        add(buildJsonObject { put("type", "text"); put("text", question) })
+                        add(buildJsonObject { put("type", "image_url"); put("image_url", buildJsonObject { put("url", dataUrl) }) })
+                    })
+                })
+            })
+        }
+        postJson(connection.chatUrl, body).use { r ->
+            AppJson.parseToJsonElement(r.body.string())["choices"].arr()?.firstOrNull()?.get("message")?.get("content").str()
+                ?.trim()?.takeIf { it.isNotEmpty() } ?: throw ApiError(r.code, "The image model returned no description")
+        }
+    }
+
+    private fun readImage(r: Response): String {
+        val type = r.header("Content-Type").orEmpty()
+        if (!type.contains("json")) {
+            val bytes = r.body.bytes()
+            return "data:${type.ifBlank { "image/png" }.substringBefore(';')};base64," +
+                android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+        }
+        val json = AppJson.parseToJsonElement(r.body.string())
+        val b64 = json["data"].arr()?.firstOrNull()?.get("b64_json").str()
+            ?: throw ApiError(r.code, "The image endpoint returned no image")
+        return "data:image/png;base64,$b64"
     }
 
     /**

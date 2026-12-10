@@ -25,3 +25,7 @@
   account has no such route, one gateway search) and `/images/generations` itself and sends the
   results back until the model answers. A model that rejects function tools falls back to the
   gateway as before.
+- The Android tool loop also covers image editing, image analysis, speech generation and Word
+  documents, and sends the Arcana id. Generated audio plays in the chat, images open in a
+  full-screen viewer with pinch and double-tap zoom (save to gallery, share), and generated files
+  open or share through a FileProvider. MCP stays web-only.

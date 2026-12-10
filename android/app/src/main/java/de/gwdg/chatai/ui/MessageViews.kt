@@ -84,13 +84,19 @@ fun UserMessage(message: Message, onEdit: () -> Unit) {
     val web = LocalWeb.current
     val clipboard = LocalClipboardManager.current
     var menu by remember { mutableStateOf(false) }
+    var viewing by remember { mutableStateOf<String?>(null) }
+    viewing?.let { ImageViewer(it) { viewing = null } }
     Column(Modifier.fillMaxWidth().padding(start = 48.dp, top = 6.dp, bottom = 6.dp), horizontalAlignment = Alignment.End) {
         val images = message.attachments.filter { it.dataUrl != null }
         if (images.isNotEmpty()) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 6.dp)) {
                 images.forEach { a ->
                     decodeDataUrl(a.dataUrl!!)?.let {
-                        Image(it, a.name, Modifier.size(112.dp).clip(RoundedCornerShape(14.dp)), contentScale = ContentScale.Crop)
+                        Image(
+                            it, a.name,
+                            Modifier.size(112.dp).clip(RoundedCornerShape(14.dp)).clickable { viewing = a.dataUrl },
+                            contentScale = ContentScale.Crop,
+                        )
                     }
                 }
             }
@@ -158,11 +164,19 @@ fun AssistantMessage(
             ReasoningCard(parts.reasoning, thinking = streaming && (parts.thinking || parts.answer.isEmpty()), seconds = message.thoughtSeconds)
         }
         if (parts.answer.isNotEmpty()) MarkdownText(parts.answer, Modifier.fillMaxWidth())
+        var viewing by remember { mutableStateOf<String?>(null) }
+        viewing?.let { ImageViewer(it) { viewing = null } }
         message.images.forEach { url ->
             decodeDataUrl(url)?.let {
-                Image(it, null, Modifier.padding(top = 8.dp).fillMaxWidth().heightIn(max = 420.dp).clip(RoundedCornerShape(16.dp)), contentScale = ContentScale.Fit)
+                Image(
+                    it, null,
+                    Modifier.padding(top = 8.dp).fillMaxWidth().heightIn(max = 420.dp).clip(RoundedCornerShape(16.dp)).clickable { viewing = url },
+                    contentScale = ContentScale.Fit,
+                )
             }
         }
+        message.audios.forEach { url -> AudioPlayer(url, Modifier.padding(top = 8.dp)) }
+        message.files.forEach { f -> GeneratedFileChip(f, Modifier.padding(top = 8.dp)) }
         val sources = remember(message.sources, parts.references) {
             (message.sources + parts.references).distinctBy { it.url.trimEnd('/') }
         }

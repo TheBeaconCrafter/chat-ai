@@ -32,6 +32,12 @@ Update this table whenever a web feature lands or the app catches up.
 | Settings per chat | Temperature, top_p, reasoning effort, system prompt | ✅ | |
 | | GWDG Tools (web search, …) with the warning triangle | ✅ | |
 | | Chained tools in one answer (search, then image) | ✅ | web search and image generation run as function tools in an app-side loop like the browser agent; `/websearch` falls back to one gateway search where the account has no such route |
+| | Image editing, image analysis, speech and Word documents as tools | ✅ | `edit_image` (`/images/edits`), `explain_image` (vision model), `generate_speech` (`/audio/speech`) and `create_docx` (built on the device) in the same loop; images are numbered across the chat |
+| | Arcana | ✅ | the Arcana id is sent with the request; Arcana file tools stay web-only |
+| | MCP servers | — | |
+| Messages | Generated audio | ✅ | in-line player with seek and share |
+| | Image viewer | ✅ | full screen, pinch and double-tap zoom, save to gallery, share |
+| | Generated files | ✅ | chip that opens or shares the file; not in the JSON export |
 | | Memory mode / groups | — | |
 | | MCP servers | — | |
 | Sidebar | Search, pinned, date buckets, rename, delete | ✅ | |

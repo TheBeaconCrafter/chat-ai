@@ -31,6 +31,10 @@ data class Message(
     /** Images the model returned (`data:` URLs). */
     val images: List<String> = emptyList(),
     val sources: List<Source> = emptyList(),
+    /** Audio the model generated (`data:audio/…` URLs), shown as players. */
+    val audios: List<String> = emptyList(),
+    /** Files the model created, e.g. a Word document from `create_docx` (`dataUrl` set). */
+    val files: List<Attachment> = emptyList(),
     val model: String? = null,
     val usage: Usage? = null,
     val finishReason: String? = null,
@@ -50,16 +54,30 @@ data class ChatSettings(
     val systemPrompt: String = DEFAULT_SYSTEM_PROMPT,
     val tools: Map<String, Boolean> = DEFAULT_TOOLS,
     val enableTools: Boolean = false,
+    /** The Arcana (RAG collection) the gateway reads when the `arcana` tool is on (web: `settings.arcana.id`). */
+    val arcanaId: String = "",
 ) {
+    /** A switch's value; a key an older chat never stored takes the default, like the web. */
+    fun toolOn(key: String): Boolean = tools[key] ?: DEFAULT_TOOLS[key] ?: false
+
+    /** The Arcana id when it is switched on and set, else null. */
+    val activeArcana: String? get() = arcanaId.trim().takeIf { it.isNotEmpty() && enableTools && toolOn("arcana") }
+
     companion object {
         const val DEFAULT_SYSTEM_PROMPT = "You are a helpful assistant."
         /** The gateway tools a phone offers; the defaults match `getDefaultSettings` on the web. */
-        val TOOL_KEYS = listOf("web_search", "image_generation", "image_modification", "audio_generation")
+        val TOOL_KEYS = listOf(
+            "web_search", "image_generation", "image_modification", "audio_generation",
+            "image_analysis", "create_docx", "arcana",
+        )
         val DEFAULT_TOOLS = mapOf(
             "web_search" to false,
             "image_generation" to true,
             "image_modification" to true,
             "audio_generation" to true,
+            "image_analysis" to true,
+            "create_docx" to true,
+            "arcana" to true,
         )
     }
 }

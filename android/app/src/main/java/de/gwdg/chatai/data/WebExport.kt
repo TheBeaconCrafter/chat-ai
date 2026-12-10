@@ -62,6 +62,7 @@ object WebExport {
         val effort = c.settings.reasoningEffort
         if (effort != null) put("reasoning_effort", effort) else put("reasoning_effort", JsonNull)
         put("tools", buildJsonObject { c.settings.tools.forEach { (k, v) -> put(k, v) } })
+        put("arcana", buildJsonObject { put("id", c.settings.arcanaId) })
         put("createdAt", c.createdAt)
         put("lastModified", c.lastModified)
         if (c.pinned) put("pinned", true)
@@ -128,6 +129,7 @@ object WebExport {
                 systemPrompt = system,
                 tools = ChatSettings.DEFAULT_TOOLS + (tools ?: emptyMap()).filterKeys { it in ChatSettings.TOOL_KEYS },
                 enableTools = settingsSrc["enable_tools"].bool() ?: false,
+                arcanaId = settingsSrc["arcana"]["id"].str().orEmpty(),
             ),
             messages = messages,
             folderId = o["folderId"].str(),

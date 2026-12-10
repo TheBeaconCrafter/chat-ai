@@ -6,6 +6,10 @@
     <string name="web_settings_label_image_generation">Bildgenerierung</string>
     <string name="web_settings_label_image_modification">Bildbearbeitung</string>
     <string name="web_settings_label_audio_generation">Audiogenerierung</string>
+    <string name="web_settings_label_image_analysis">Bilder analysieren</string>
+    <string name="web_settings_label_create_docx">Word-Dokument</string>
+    <string name="web_settings_label_arcana">Arcana</string>
+    <string name="web_settings_placeholder_arcana_id">Arcana-ID</string>
     <string name="web_settings_tools_enable_all">Alle aktivieren</string>
     <string name="web_settings_tools_disable_all">Alle deaktivieren</string>
     <string name="web_settings_reasoning_effort_title">Reasoning</string>

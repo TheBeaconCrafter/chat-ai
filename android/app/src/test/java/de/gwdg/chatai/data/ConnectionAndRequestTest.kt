@@ -48,7 +48,12 @@ class ConnectionAndRequestTest {
         assertEquals(true, body["stream"].bool())
         assertEquals(true, body["enable_tools"].bool())
         val tools = body["tools"].arr()!!.map { it["type"].str() }
-        assertEquals(listOf("web_search", "image_generation", "image_modification", "audio_generation", "audio_transcription"), tools)
+        assertEquals(
+            listOf("web_search", "image_generation", "image_modification", "audio_generation", "image_analysis", "create_docx", "audio_transcription"),
+            tools,
+        )
+        // Arcana is only sent with an id
+        assertNull(body["arcana"])
         val messages = body["messages"].arr()!!
         assertTrue(messages[0]["content"].str()!!.startsWith("\n\n--- Begin System Context ---\nCurrent Date: "))
         assertEquals("hi\n\n<attachment name=\"a.md\">\n# A\n</attachment>", messages[1]["content"].str())

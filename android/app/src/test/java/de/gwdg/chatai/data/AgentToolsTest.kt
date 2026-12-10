@@ -13,7 +13,13 @@ class AgentToolsTest {
     @Test
     fun searchAndImageBecomeFunctionToolsInsteadOfTheGateway() {
         val settings = ChatSettings(model = "m", enableTools = true, tools = tools)
-        assertEquals(listOf("web_search", "generate_image"), AgentTools.offered(settings, ModelInfo("m", "M")))
+        assertEquals(
+            listOf("web_search", "generate_image", "edit_image", "explain_image", "generate_speech", "create_docx"),
+            AgentTools.offered(settings, ModelInfo("m", "M")),
+        )
+        // A chat saved before the new switches existed gets their defaults, like the web.
+        val old = settings.copy(tools = mapOf("web_search" to false, "image_generation" to true))
+        assertEquals(listOf("generate_image", "edit_image", "explain_image", "generate_speech", "create_docx"), AgentTools.offered(old, ModelInfo("m", "M")))
         assertEquals(emptyList<String>(), AgentTools.offered(settings.copy(enableTools = false), ModelInfo("m", "M")))
         assertEquals(emptyList<String>(), AgentTools.offered(settings, ModelInfo("m", "M", external = true)))
 
@@ -74,5 +80,58 @@ class AgentToolsTest {
         assertEquals("1. A\n   https://a.org\n   x y", text)
         assertEquals(listOf(Source("https://a.org", "A")), sources)
         assertEquals("No results for \"q\"." to emptyList<Source>(), AgentTools.searchResultText("q", AppJson.parseToJsonElement("""{"results":[]}""")))
+    }
+
+    @Test
+    fun arcanaIdIsSentNextToFunctionToolsAndToTheGateway() {
+        val settings = ChatSettings(model = "m", enableTools = true, tools = tools, arcanaId = "team/notes")
+        val c = Conversation(settings = settings, messages = listOf(Message(role = "user", text = "q")))
+        val fn = ChatApi.buildRequest(c, ModelInfo("m", "M"), functionTools = listOf("web_search"))
+        assertEquals("team/notes", fn["arcana"]["id"].str())
+        val gw = ChatApi.buildRequest(c, ModelInfo("m", "M"))
+        assertEquals(3.0, gw["arcana"]["limit"].num())
+        assertTrue(gw["tools"].arr()!!.any { it["type"].str() == "arcana" })
+        val off = c.copy(settings = settings.copy(tools = tools + ("arcana" to false)))
+        assertNull(ChatApi.buildRequest(off, ModelInfo("m", "M"))["arcana"])
+    }
+
+    @Test
+    fun imagesAreNumberedForEditAndExplain() {
+        val messages = listOf(
+            Message(role = "user", text = "look", attachments = listOf(Attachment("cat.jpg", "image/jpeg", dataUrl = "data:image/jpeg;base64,AA"))),
+            Message(role = "assistant", text = "ok", images = listOf("data:image/png;base64,BB")),
+        )
+        val images = AgentTools.chatImages(messages)
+        assertEquals(2, images.size)
+        val ctx = AgentTools.imageContext(images, listOf("edit_image"))!!
+        assertTrue(ctx.contains("1. cat.jpg (uploaded by the user)"))
+        assertTrue(ctx.contains("2. image generated earlier in this chat"))
+        assertNull(AgentTools.imageContext(images, listOf("web_search")))
+    }
+
+    @Test
+    fun gatewayAudioBecomesAPlayableDataUrl() {
+        val acc = StreamAccumulator()
+        acc.accept(chunk("""{"choices":[{"delta":{"audio":{"data":"SUQz","format":"mp3"}}}]}"""))
+        assertEquals(listOf("data:audio/mpeg;base64,SUQz"), acc.audios)
+    }
+
+    @Test
+    fun docxIsAWordPackageWithTheMarkdown() {
+        val bytes = Docx.fromMarkdown("# Title\n\nSome **bold** and `code`.\n\n- one\n1. first", "T")
+        val entries = mutableMapOf<String, String>()
+        java.util.zip.ZipInputStream(bytes.inputStream()).use { zip ->
+            while (true) {
+                val e = zip.nextEntry ?: break
+                entries[e.name] = zip.readBytes().decodeToString()
+            }
+        }
+        assertTrue(entries.keys.containsAll(listOf("[Content_Types].xml", "_rels/.rels", "word/document.xml", "word/styles.xml")))
+        val doc = entries.getValue("word/document.xml")
+        assertTrue(doc.contains("<w:pStyle w:val=\"Heading1\"/>"))
+        assertTrue(doc.contains("<w:b/></w:rPr><w:t xml:space=\"preserve\">bold</w:t>"))
+        assertTrue(doc.contains("• one"))
+        assertTrue(doc.contains("1. first"))
+        assertEquals("My notes.docx", AgentTools.docxName("../My notes.docx", null))
     }
 }

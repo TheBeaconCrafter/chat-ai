@@ -31,11 +31,14 @@ class WebExportTest {
             {"role":"system","content":"You are a helpful assistant."},
             {"role":"user","content":[{"type":"text","text":"q"}]},
             {"role":"assistant","content":"a"}],
-            "model":{"id":"qwen","name":"Qwen"},"temperature":0.5,"top_p":0.5,"tools":{"web_search":true,"arcana":true}}],"version":"1.2.3"}"""
+            "model":{"id":"qwen","name":"Qwen"},"temperature":0.5,"top_p":0.5,"tools":{"web_search":true,"arcana":true,"mcp":true},"arcana":{"id":"team/notes"}}],"version":"1.2.3"}"""
         val c = WebExport.import(AppJson.parseToJsonElement(web)).single()
         assertEquals("qwen", c.settings.model)
         assertEquals(true, c.settings.tools["web_search"])
-        assertEquals(false, c.settings.tools.containsKey("arcana"))
+        assertEquals(true, c.settings.tools["arcana"])
+        assertEquals("team/notes", c.settings.arcanaId)
+        // Web-only switches (MCP needs the browser's local servers) are not carried over.
+        assertEquals(false, c.settings.tools.containsKey("mcp"))
         assertEquals("q", c.messages[0].text)
     }
 }
