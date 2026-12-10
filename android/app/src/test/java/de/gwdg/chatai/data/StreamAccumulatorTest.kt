@@ -60,4 +60,26 @@ class StreamAccumulatorTest {
         assertNotNull(parts.reasoning)
         assertEquals("", parts.answer)
     }
+
+    /** The gateway's web search appends scraped pages after a dashed rule (GLM 5.3 export, 2026-12-09). */
+    @Test
+    fun gatewayReferencesBlockIsCutAndKeptAsLinks() {
+        val text = "<think>Reading source: https://news.va.gov/</think>Let me get more details.\n" +
+            "-----------------------------------------\nReferences:\n\n" +
+            "[RREF10] [https://news.va.gov/](https://news.va.gov/)\nSkip to content\n\n![U.S.\nflag](data:image/gif;base64,R0lG)\n" +
+            "An official website of the United States government\n\n" +
+            "[RREF11] https://www.scotusblog.com/\n[View All](/columns/)\n... (truncated for length)"
+        val parts = ThinkText.split(text)
+        assertEquals("Let me get more details.", parts.answer)
+        assertEquals(listOf("https://news.va.gov/", "https://www.scotusblog.com/"), parts.references.map { it.url })
+        assertEquals("Let me get more details.", ThinkText.answerOnly(text))
+    }
+
+    @Test
+    fun halfStreamedReferencesSeparatorIsHidden() {
+        assertEquals("Let me check.", ThinkText.split("Let me check.\n----------").answer)
+        assertEquals("Let me check.", ThinkText.split("Let me check.\n----------\nRefer").answer)
+        // A rule followed by real text stays.
+        assertEquals("A\n---\nB", ThinkText.split("A\n---\nB").answer)
+    }
 }

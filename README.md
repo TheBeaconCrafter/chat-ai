@@ -163,6 +163,16 @@ The settings search is new, so there is nothing upstream to compare it with:
 <img alt="Settings search finding a setting across tabs" src="assets/readme/after-settings-search.png" width="70%">
 </p>
 
+## Android app
+
+[`android/`](android/README.md) is a native Kotlin/Compose client in the same design. It signs in
+with the Chat AI login or an API key, streams answers with reasoning and web sources, and exports
+chats in the web app's format. [`android/PARITY.md`](android/PARITY.md) lists what it covers.
+
+| Chat | Reasoning and sources | Chats, topics, workspaces | Settings |
+| --- | --- | --- | --- |
+| <img src="assets/readme/android-chat.png" alt="Android chat with web sources" width="190"> | <img src="assets/readme/android-reasoning.png" alt="Android reasoning card expanded" width="190"> | <img src="assets/readme/android-drawer.png" alt="Android drawer with workspaces, topics and chats" width="190"> | <img src="assets/readme/android-settings.png" alt="Android settings" width="190"> |
+
 ## About the upstream project
 
 Upstream: [Documentation](https://docs.ai.gwdg.de/user/ai-services/chat-ai/index.html) |

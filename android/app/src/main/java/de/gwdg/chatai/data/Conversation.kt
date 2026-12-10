@@ -109,11 +109,24 @@ class ConversationStore(context: Context) {
     }
 }
 
-/** Strip `<think>` blocks before a turn goes back to the model, and split them for display. */
+/**
+ * Strip `<think>` blocks before a turn goes back to the model, and split them for display.
+ * The tool gateway's web search appends a `-----\nReferences:\n[RREFn] …` block of scraped
+ * pages to the answer; like the web's `separateContentAndReferences` it is cut off the
+ * visible text and only its links are kept.
+ */
 object ThinkText {
     private val closed = Regex("<think>([\\s\\S]*?)</think>")
+    private val refsHeader = Regex("(^|\n)[ \\t]*-{5,}[ \\t]*\n\\s*References\\s*:", RegexOption.IGNORE_CASE)
+    private val trailingRule = Regex("\n[ \\t]*-{3,}[ \\t]*(\n\\s*([A-Za-z]{0,10}:?)?)?\\s*$")
+    private val refEntry = Regex("\\[RREF\\d+\\]\\s*(?:\\[[^\\]]*\\]\\()?(https?://[^\\s)\\]]+)", RegexOption.IGNORE_CASE)
 
-    data class Parts(val reasoning: String?, val answer: String, val thinking: Boolean)
+    data class Parts(
+        val reasoning: String?,
+        val answer: String,
+        val thinking: Boolean,
+        val references: List<Source> = emptyList(),
+    )
 
     fun split(text: String): Parts {
         val sb = StringBuilder()
@@ -127,8 +140,22 @@ object ThinkText {
             answer = answer.substring(0, open)
             thinking = true
         }
+        var references = emptyList<Source>()
+        val header = refsHeader.find(answer)
+        if (header != null) {
+            val refs = answer.substring(header.range.last + 1)
+            references = refEntry.findAll(refs).map { Source(it.groupValues[1]) }.distinctBy { it.url }.toList()
+            answer = answer.substring(0, header.range.first)
+        } else {
+            // Mid-stream the separator arrives before "References:"; never show it as a rule
+            // or let it turn the sentence above into a setext heading.
+            trailingRule.find(answer)?.let { m ->
+                val word = m.groupValues[2].trimEnd(':')
+                if ("references".startsWith(word.lowercase())) answer = answer.substring(0, m.range.first)
+            }
+        }
         val reasoning = sb.toString().trim().ifEmpty { null }
-        return Parts(reasoning, answer.trimStart(), thinking)
+        return Parts(reasoning, answer.trim(), thinking, references)
     }
 
     fun answerOnly(text: String): String = split(text).answer

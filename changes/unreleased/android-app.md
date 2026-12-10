@@ -11,9 +11,11 @@
   - per-chat model/tools/temperature/system prompt, generated titles, pinned chats;
   - usage limits (in €);
   - personas from the persona library, topics and local workspaces whose text files reach the model;
-  - pull past the end of a chat to start a new one, haptics (switchable), a pure black theme and predictive back;
+  - pull past the end of a chat to start a new one (a fresh drag from the bottom, so reading to the end never triggers it), haptics (switchable), a pure black theme and predictive back;
   - export and import in the web's JSON format.
 - `android/scripts/sync-web.mjs` generates strings, model configs, theme tokens and the version
   from `front/`. Run it after changing those on the web; `--check` reports stale files.
 - `android/scripts/dev-server.mjs` is a mock or SAIA-proxy endpoint for the emulator.
 - See `android/README.md` and `android/PARITY.md`.
+- The web-search "References:" block the tool gateway appends to an answer is cut off like on the
+  web; its links join the source chips instead of showing scraped page text.

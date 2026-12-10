@@ -159,8 +159,11 @@ fun ChatScreen(
 
             // ---- pull past the end of a chat to start a new one (ChatGPT-Android gesture) ----
             val density = LocalDensity.current
-            val threshold = with(density) { 96.dp.toPx() }
+            val threshold = with(density) { 140.dp.toPx() }
             var pull by remember { mutableFloatStateOf(0f) }
+            // A drag that scrolled the list down to its end must not start the pull as well:
+            // only a fresh drag from the bottom counts, so reading to the end never arms it.
+            var scrolledThisDrag by remember { mutableStateOf(false) }
             var step by remember { mutableIntStateOf(0) }
             val canPull by rememberUpdatedState(messages.any { it.role == "user" } && !state.streaming)
             val pullHaptics by rememberUpdatedState(haptics)
@@ -185,14 +188,16 @@ fun ChatScreen(
                     }
 
                     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                        if (canPull && source == NestedScrollSource.UserInput && available.y < 0f) {
-                            setPull(pull - available.y / 2f) // half speed: the pull resists
+                        if (source == NestedScrollSource.UserInput && consumed.y != 0f && pull == 0f) scrolledThisDrag = true
+                        if (canPull && !scrolledThisDrag && source == NestedScrollSource.UserInput && available.y < 0f) {
+                            setPull(pull - available.y / 3f) // a third of the finger: the pull resists
                             return Offset(0f, available.y)
                         }
                         return Offset.Zero
                     }
 
                     override suspend fun onPreFling(available: Velocity): Velocity {
+                        scrolledThisDrag = false
                         if (pull <= 0f) return Velocity.Zero
                         if (pull >= threshold) {
                             pull = 0f; step = 0

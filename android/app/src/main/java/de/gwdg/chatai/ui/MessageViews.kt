@@ -163,7 +163,10 @@ fun AssistantMessage(
                 Image(it, null, Modifier.padding(top = 8.dp).fillMaxWidth().heightIn(max = 420.dp).clip(RoundedCornerShape(16.dp)), contentScale = ContentScale.Fit)
             }
         }
-        if (message.sources.isNotEmpty()) SourcesRow(message.sources)
+        val sources = remember(message.sources, parts.references) {
+            (message.sources + parts.references).distinctBy { it.url.trimEnd('/') }
+        }
+        if (sources.isNotEmpty()) SourcesRow(sources)
         message.error?.let { err ->
             Row(
                 Modifier.padding(top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(web.error.copy(alpha = 0.12f)).padding(12.dp),
